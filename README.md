@@ -1,23 +1,27 @@
 # 🚀 ₹0/Month Fully Automated YouTube Pipeline (Gemini AI + Google Workspace + GitHub Actions)
 
 [![Cost](https://img.shields.io/badge/Monthly%20Cost-₹0%20%2F%20%240%20Forever-10B981?style=for-the-badge)]()
-[![Trigger Speed](https://img.shields.io/badge/Auto%20Trigger-5%20Seconds-F5C542?style=for-the-badge)]()
+[![Video Styles](https://img.shields.io/badge/Video%20Engine-2D%20%7C%202.5D%20%7C%203D%20Motion-8B5CF6?style=for-the-badge)]()
+[![Audio Engine](https://img.shields.io/badge/AI%20Audio-Studio%20Voiceover-F5C542?style=for-the-badge)]()
+[![Trigger Speed](https://img.shields.io/badge/Auto%20Trigger-5%20Seconds-06B6D4?style=for-the-badge)]()
 [![YouTube API](https://img.shields.io/badge/YouTube%20Data%20API-v3-FF0000?style=for-the-badge&logo=youtube&logoColor=white)]()
-[![GitHub Actions](https://img.shields.io/badge/Compute-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)]()
 [![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-111827?style=for-the-badge)]()
 
-> **Stop paying ₹2,000–₹8,000/month for Zapier, Make.com, or SaaS schedulers.**  
-> This architecture automates **YouTube Shorts & Long-Form publishing, custom thumbnails, AI comment replies, and daily analytics syncing** across multiple channels for **₹0/month** — using only free tiers of **Gemini AI, Google Drive, Google Sheets, Google Apps Script, and GitHub Actions**.
+> **Stop paying ₹5,000–₹20,000/month for Zapier, Make.com, Claude Code, ElevenLabs, and paid video SaaS tools.**  
+> This end-to-end architecture handles **viral hook selection, retention script writing, AI studio audio/voiceover generation, 2D / 2.5D / 3D animated video creation, custom thumbnails, YouTube auto-scheduling, smart comment replies, and daily analytics syncing** across multiple channels for **₹0/month** — powered by **Gemini AI, Google Drive, Google Sheets, Google Apps Script, and GitHub Actions**.
+
+👉 **Want to see how Gemini creates 2D, 2.5D & 3D animated videos, hooks, scripts, and studio audio from a single prompt?**  
+### ➡️ Read the full guide here: [**Video Generation Setup**](./VIDEO_GENERATION_SETUP.md)
 
 ⭐ **If you find this architecture useful, drop a Star on this repo to bookmark it!**
 
 ---
 
-## 🧠 System Architecture (End-to-End Flow)
+## 🧠 Complete System Architecture (Creation → Publishing → Growth)
 
 ```mermaid
 flowchart TD
-    A["1. Gemini AI Studio<br/>Auto-Generates Scripts, Animations & Thumbnails"] --> B["2. Google Drive Queue<br/>Stores Video MP4s & Custom Thumbnails"]
+    A["1. Gemini AI Studio<br/>Hook Selection, Retention Scripts, Studio Audio & 2D/2.5D/3D Animation"] --> B["2. Google Drive Queue<br/>Stores Rendered MP4s, Voiceovers & Custom Thumbnails"]
     B --> C["3. Google Sheets Control Center<br/>Upload_Queue Row Marked 'READY'"]
     C --> D["4. Google Apps Script Trigger<br/>Detects 'READY' Row in 5 Seconds (0 Cost)"]
     D -->|"GitHub Workflow Dispatch API"| E["5. GitHub Actions Runner<br/>Executes Python Automation Bot"]
@@ -30,25 +34,39 @@ flowchart TD
 
 ---
 
-## ⚡ Why This Beats Paid Automation Tools
+## ⚡ Why This Replaces Paid AI & Automation Subscriptions
 
-| Feature | Zapier / Make.com / Paid SaaS | This ₹0 Architecture |
+| Capability | Paid Stack (Zapier / Make / Claude Code / ElevenLabs / Video SaaS) | This ₹0 Architecture |
 | :--- | :--- | :--- |
-| **Monthly Cost** | \$20 – \$99+/month | **₹0 / \$0 Forever** |
-| **Video File Size Limits** | Strict payload/transfer caps | **Handles Full HD Shorts & Long Videos via Drive** |
-| **Trigger Latency** | 15-min polling on free plans | **~5 Seconds (Instant Apps Script Webhook)** |
-| **Custom Thumbnails** | Often requires paid add-on steps | **Built-in via YouTube Data API v3** |
-| **Auto Comment Replies** | Extra task credits per comment | **Automated & Logged in Sheets** |
-| **Live Analytics Sync** | Separate paid connector | **Native Daily Sync to `Analytics_Daily` Tab** |
+| **Monthly Cost** | \$50 – \$200+/month | **₹0 / \$0 Forever** |
+| **2D, 2.5D & 3D Animated Videos** | Paid animation / AI video credits & coding subscriptions | **Generated directly via Gemini AI prompts** ([Video Generation Setup](./VIDEO_GENERATION_SETUP.md)) |
+| **Studio Voiceover & Audio** | Paid TTS tools (e.g., ElevenLabs) | **Native AI Hindi/English Studio Audio via Gemini** |
+| **Script & Viral Hook Writing** | Paid LLM / Claude Code subscriptions | **Prompt-driven Gemini AI Hook & Retention Scripts** |
+| **Video File Size Limits** | Strict webhook payload caps | **Handles Full HD Shorts & Long Videos via Drive** |
+| **Trigger Latency** | 15-min polling on free tiers | **~5 Seconds (Instant Apps Script Webhook)** |
+| **Custom Thumbnails** | Paid add-on steps | **Built-in via YouTube Data API v3** |
+| **Auto Comment Replies & Analytics** | Extra credits / separate connectors | **Automated & Synced Daily to Google Sheets** |
 | **Multi-Channel & Team Support** | Charged per seat / channel | **Unlimited Brand Accounts & Team Editors** |
 
 ---
 
-## 🛠️ Complete Step-by-Step Setup Guide
+## 🎬 Content Creation Engine (2D, 2.5D, 3D & Studio Audio)
+
+Before publishing even starts, **Gemini AI** powers the entire creative production pipeline — eliminating paid coding, voiceover, and animation subscriptions:
+- **2D Animated Storytelling** (mythology, educational explainers, faceless reels)
+- **2.5D Character & Comedy Animation** (multi-character Shorts with expressive motion & scene depth)
+- **3D Motion Graphics** (Apple-Keynote-style finance & SaaS Reels/Shorts)
+- **Native AI Audio Generation** (natural Hindi, Hinglish, and English studio voiceovers with pauses & SFX cues)
+
+👉 **Full prompt templates & step-by-step creation workflow:** [**Video Generation Setup**](./VIDEO_GENERATION_SETUP.md)
+
+---
+
+## 🛠️ Complete Publishing Automation Setup Guide
 
 ### Step 1: Create Your Google Drive Queue Folder
 1. Create a dedicated folder in Google Drive (e.g., `Channel_Upload_Queue`).
-2. Upload your rendered video files (`.mp4`) and custom thumbnails (`.png` / `.jpg`, strictly under YouTube's **2 MB** thumbnail limit).
+2. Upload your Gemini-generated video files (`.mp4`) and custom thumbnails (`.png` / `.jpg`, strictly under YouTube's **2 MB** thumbnail limit).
 3. Copy each file's Drive File ID from its share link (`https://drive.google.com/file/d/<FILE_ID>/view`).
 
 ---
@@ -189,6 +207,12 @@ function checkReadyAndTrigger() {
 4. Open **⏰ Triggers → + Add Trigger** and add **2 installable triggers** for `checkReadyAndTrigger`:
    - **From spreadsheet → On edit** *(instant 5-second trigger on manual edits)*
    - **Time-driven → Minutes timer → Every 5 minutes** *(backup trigger for rows added via API / AI assistants)*
+
+---
+
+## 📚 Documentation Index
+- 📄 [**Main Publishing Architecture (README)**](./README.md)
+- 🎬 [**Video Generation Setup (2D / 2.5D / 3D Animation, Hooks, Scripts & Audio)**](./VIDEO_GENERATION_SETUP.md)
 
 ---
 
