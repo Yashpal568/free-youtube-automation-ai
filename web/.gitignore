@@ -6,6 +6,7 @@ private-owner-only/
 .env.*
 !.env.example
 *.local
+public-deploy/config.js
 
 # OS & editor files
 .DS_Store
