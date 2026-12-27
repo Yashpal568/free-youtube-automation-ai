@@ -1,6 +1,7 @@
 # 🚀 ₹0/Month Fully Automated YouTube Pipeline (Gemini AI + Google Workspace + GitHub Actions)
 
-[![Cost](https://img.shields.io/badge/Monthly%20Cost-₹0%20%2F%20%240%20Forever-10B981?style=for-the-badge)]()
+[![Live Website](https://img.shields.io/badge/Live%20Platform-creatorpilot.quantumesh.in-10B981?style=for-the-badge)](https://creatorpilot.quantumesh.in)
+[![Cost](https://img.shields.io/badge/Monthly%20Cost-₹0%20%2F%20%240%20Forever-059669?style=for-the-badge)]()
 [![Video Styles](https://img.shields.io/badge/Video%20Engine-2D%20%7C%202.5D%20%7C%203D%20Motion-8B5CF6?style=for-the-badge)]()
 [![Audio Engine](https://img.shields.io/badge/AI%20Audio-Studio%20Voiceover-F5C542?style=for-the-badge)]()
 [![Trigger Speed](https://img.shields.io/badge/Auto%20Trigger-5%20Seconds-06B6D4?style=for-the-badge)]()
@@ -10,8 +11,11 @@
 > **Stop paying ₹5,000–₹20,000/month for Zapier, Make.com, Claude Code, ElevenLabs, and paid video SaaS tools.**  
 > This end-to-end architecture handles **viral hook selection, retention script writing, AI studio audio/voiceover generation, 2D / 2.5D / 3D animated video creation, custom thumbnails, YouTube auto-scheduling, smart comment replies, and daily analytics syncing** across multiple channels for **₹0/month** — powered by **Gemini AI, Google Drive, Google Sheets, Google Apps Script, and GitHub Actions**.
 
-👉 **Want to see how Gemini creates 2D, 2.5D & 3D animated videos, hooks, scripts, and studio audio from a single prompt?**  
-### ➡️ Read the full guide here: [**Video Generation Setup**](./VIDEO_GENERATION_SETUP.md)
+### 🌐 Try the Live Web Platform: [**creatorpilot.quantumesh.in**](https://creatorpilot.quantumesh.in)
+*Prefer a ready-to-use multi-tenant dashboard with bulk video scheduling, live YouTube analytics, and zero-markup BYOK setup? Launch directly at **[https://creatorpilot.quantumesh.in](https://creatorpilot.quantumesh.in)**.*
+
+### 🎬 Full AI Creation Guide: [**Video Generation Setup**](./VIDEO_GENERATION_SETUP.md)
+*Learn how Gemini AI handles viral hooks, humanized scripts, studio Hindi/English audio, and 2D / 2.5D / 3D animated video generation from a single prompt.*
 
 ⭐ **If you find this architecture useful, drop a Star on this repo to bookmark it!**
 
@@ -39,6 +43,7 @@ flowchart TD
 | Capability | Paid Stack (Zapier / Make / Claude Code / ElevenLabs / Video SaaS) | This ₹0 Architecture |
 | :--- | :--- | :--- |
 | **Monthly Cost** | \$50 – \$200+/month | **₹0 / \$0 Forever** |
+| **Live Web Dashboard** | Expensive SaaS tiers | [**creatorpilot.quantumesh.in**](https://creatorpilot.quantumesh.in) (Free BYOK + Pro) |
 | **2D, 2.5D & 3D Animated Videos** | Paid animation / AI video credits & coding subscriptions | **Generated directly via Gemini AI prompts** ([Video Generation Setup](./VIDEO_GENERATION_SETUP.md)) |
 | **Studio Voiceover & Audio** | Paid TTS tools (e.g., ElevenLabs) | **Native AI Hindi/English Studio Audio via Gemini** |
 | **Script & Viral Hook Writing** | Paid LLM / Claude Code subscriptions | **Prompt-driven Gemini AI Hook & Retention Scripts** |
@@ -210,7 +215,8 @@ function checkReadyAndTrigger() {
 
 ---
 
-## 📚 Documentation Index
+## 📚 Quick Links & Documentation Index
+- 🌐 [**CreatorPilot Live Platform**](https://creatorpilot.quantumesh.in)
 - 📄 [**Main Publishing Architecture (README)**](./README.md)
 - 🎬 [**Video Generation Setup (2D / 2.5D / 3D Animation, Hooks, Scripts & Audio)**](./VIDEO_GENERATION_SETUP.md)
 
@@ -228,4 +234,4 @@ function checkReadyAndTrigger() {
 **© 2026 Yash Pal. All Rights Reserved.**  
 This repository is published strictly as a public educational showcase and architectural reference. Redistribution, commercial resale, or unauthorized re-hosting of this documentation or associated automation system without explicit written permission is prohibited.
 
-⭐ **Found this helpful? Star this repository and follow for more ₹0 AI automation builds!**
+⭐ **Found this helpful? Star this repository and visit [creatorpilot.quantumesh.in](https://creatorpilot.quantumesh.in)!**

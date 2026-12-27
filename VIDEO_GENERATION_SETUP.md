@@ -1,11 +1,12 @@
 # 🎬 Video & Audio Generation Setup (100% Prompt-Driven via Gemini AI)
 
+[![Live Platform](https://img.shields.io/badge/Live%20Platform-creatorpilot.quantumesh.in-10B981?style=for-the-badge)](https://creatorpilot.quantumesh.in)
 [![Engine](https://img.shields.io/badge/AI%20Engine-Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)]()
 [![Formats](https://img.shields.io/badge/Styles-2D%20%7C%202.5D%20%7C%203D%20Motion-8B5CF6?style=for-the-badge)]()
-[![Audio](https://img.shields.io/badge/Voiceover-Hindi%20%2F%20English%20Studio%20AI-10B981?style=for-the-badge)]()
+[![Audio](https://img.shields.io/badge/Voiceover-Hindi%20%2F%20English%20Studio%20AI-059669?style=for-the-badge)]()
 [![Savings](https://img.shields.io/badge/Saves-Claude%20Code%20%2B%20ElevenLabs%20%2B%20SaaS-F5C542?style=for-the-badge)]()
 
-⬅️ [**Back to Main Architecture (README)**](./README.md)
+⬅️ [**Back to Main Architecture (README)**](./README.md) &nbsp;|&nbsp; 🌐 [**Launch Live Platform: creatorpilot.quantumesh.in**](https://creatorpilot.quantumesh.in)
 
 > **Everything from idea to finished MP4 + studio voiceover + thumbnail is generated inside Gemini using structured prompts** — eliminating the need for paid subscriptions like **Claude Code, ElevenLabs, paid video generators, or expensive SaaS editors**.
 
@@ -124,7 +125,7 @@ Once the animated video, studio audio, and custom high-CTR thumbnail (under **2 
 
 ---
 
-⬅️ [**Back to Main Publishing Architecture (README)**](./README.md)
+⬅️ [**Back to Main Publishing Architecture (README)**](./README.md) &nbsp;|&nbsp; 🌐 [**Try CreatorPilot Live: creatorpilot.quantumesh.in**](https://creatorpilot.quantumesh.in)
 
 **© 2026 Yash Pal. All Rights Reserved.**  
 Published strictly as an educational showcase and workflow reference.
