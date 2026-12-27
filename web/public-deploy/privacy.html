@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — CreatorPilot</title>
+  <meta name="description" content="Privacy Policy for CreatorPilot — BYOK YouTube Automation Platform." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>body{background:#09090b;color:#fafafa;font-family:'Geist',system-ui,sans-serif;} .card{background:#101014;border:1px solid rgba(255,255,255,0.08);}</style>
+</head>
+<body class="min-h-screen antialiased py-12 px-4">
+  <main class="max-w-3xl mx-auto space-y-8">
+    <header class="flex items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <a href="/" class="font-extrabold text-lg tracking-tight">CreatorPilot</a>
+      <a href="/" class="text-xs font-mono text-zinc-400 hover:text-white">← Back to Home</a>
+    </header>
+    <article class="card rounded-3xl p-7 sm:p-10 space-y-6 text-sm text-zinc-300 leading-relaxed">
+      <div>
+        <div class="text-[11px] font-mono text-indigo-400 uppercase tracking-wider">Last Updated: December 27, 2026</div>
+        <h1 class="text-3xl font-extrabold text-white tracking-tight mt-2">Privacy Policy</h1>
+      </div>
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-white">1. Zero-Knowledge BYOK Architecture</h2>
+        <p>CreatorPilot operates on a Bring Your Own Key (BYOK) model. Your Google Gemini API key and YouTube OAuth access token are stored strictly inside your browser's <code class="font-mono text-indigo-300">sessionStorage</code> and are wiped immediately when you sign out or close the tab. CreatorPilot never stores your API keys or OAuth tokens on our servers.</p>
+      </section>
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-white">2. Data We Store</h2>
+        <p>When you create an account, we store only your account email, display name, subscription tier (<code class="font-mono">FREE</code> or <code class="font-mono">PRO</code>), UPI payment verification references (UTR), and lightweight video scheduling metadata (title, description, tags, scheduled time, status, and YouTube video ID). Video files (<code class="font-mono">.mp4</code>, <code class="font-mono">.mov</code>, <code class="font-mono">.webm</code>) are uploaded directly from your browser to YouTube and are never stored in our database.</p>
+      </section>
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-white">3. Google API Services User Data Policy</h2>
+        <p>CreatorPilot's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline">Google API Services User Data Policy</a>, including the Limited Use requirements. We access YouTube Data API v3 solely to display your channel stats, upload/schedule videos you explicitly select, upload custom thumbnails, and read/reply to comments at your request.</p>
+      </section>
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-white">4. Multi-Tenant Security</h2>
+        <p>All database tables enforce Postgres <code class="font-mono text-indigo-300">FORCE ROW LEVEL SECURITY</code> so each user can only access their own data. You may request account deletion anytime by contacting us.</p>
+      </section>
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-white">5. Contact</h2>
+        <p>For privacy questions or data deletion requests, email: <a href="mailto:yash38688@gmail.com" class="text-indigo-400 underline">yash38688@gmail.com</a></p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

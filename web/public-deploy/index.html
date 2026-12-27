@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorPilot — Free &amp; ₹99/mo YouTube Automation with Gemini AI &amp; Claude Workflows</title>
+  <meta name="description" content="Automate YouTube Shorts &amp; video uploads for ₹0 (Free BYOK) or ₹99/mo Pro. Connect your own Google Gemini API key, Claude script workflows, YouTube Data API v3, and private Supabase RLS multi-tenant workspace." />
+  <meta name="keywords" content="youtube automation, google youtube automation, gemini video creation, claude youtube automation, ai youtube shorts scheduler, free youtube automation tool india, byok gemini youtube bot, faceless youtube video creation, youtube data api v3 scheduler, multi tenant youtube saas, 99 rs youtube automation" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="canonical" href="https://creatorpilot.quantumesh.in/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CreatorPilot" />
+  <meta property="og:url" content="https://creatorpilot.quantumesh.in/" />
+  <meta property="og:title" content="CreatorPilot — YouTube Automation with Gemini AI &amp; Claude Video Workflows" />
+  <meta property="og:description" content="Free BYOK tier + ₹99/mo Pro. Real-time YouTube Data API v3 analytics, self-adapting AI audits, bulk Shorts packaging, and strict Supabase FORCE RLS privacy." />
+  <meta property="og:image" content="https://creatorpilot.quantumesh.in/assets/hero-studio.jpg" />
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CreatorPilot — Free &amp; ₹99/mo YouTube Automation" />
+  <meta name="twitter:description" content="Bulk upload YouTube Shorts &amp; videos with BYOK Gemini 2.5 Flash packaging, YouTube Data API v3 scheduling, and Supabase FORCE RLS privacy." />
+  <meta name="twitter:image" content="https://creatorpilot.quantumesh.in/assets/hero-studio.jpg" />
+
+  <!-- JSON-LD: SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CreatorPilot",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "url": "https://creatorpilot.quantumesh.in/",
+    "description": "Multi-tenant YouTube automation platform with BYOK Gemini 2.5 Flash packaging, YouTube Data API v3 resumable uploads, live analytics audits, and Supabase FORCE RLS privacy.",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free BYOK Tier",
+        "price": "0",
+        "priceCurrency": "INR",
+        "description": "1 YouTube channel forever with your own Gemini API key and YouTube OAuth token."
+      },
+      {
+        "@type": "Offer",
+        "name": "Creator Pro",
+        "price": "99",
+        "priceCurrency": "INR",
+        "description": "Unlimited YouTube Brand Accounts, automation workflows, and priority features.",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "99",
+          "priceCurrency": "INR",
+          "billingDuration": 1,
+          "unitCode": "MON"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- JSON-LD: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does CreatorPilot automate YouTube video creation with Gemini AI and Claude?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Bring your own free Google Gemini API key or Claude scripts to auto-generate viral Hinglish/English titles, SEO descriptions, hashtags, and 9:16 thumbnails, then schedule directly via YouTube Data API v3 resumable upload."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the difference between Free Tier (₹0) and Creator Pro (₹99/month)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Free BYOK Tier supports 1 YouTube channel forever with your own API keys at ₹0 cost. Creator Pro is ₹99/month for unlimited Brand Accounts, managed automation workflows, and priority support."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my Gemini API key and YouTube OAuth token stored securely?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both keys are stored strictly in browser sessionStorage (never sent to a shared backend) and are wiped immediately when you sign out. All tenant database tables enforce Supabase Postgres FORCE ROW LEVEL SECURITY."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Public Config (SUPABASE_URL, SUPABASE_ANON_KEY, GOOGLE_OAUTH_CLIENT_ID) -->
+  <script src="./config.js"></script>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =====================================================================
+       Executive Glassmorphism Design Tokens — Light & Dark Modes
+       (Matches Stitch Executive Glassmorphism Dashboard)
+       ===================================================================== */
+    :root {
+      --bg-app: #f5f6fc;
+      --bg-subtle: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.90);
+      --bg-elevated: #f3f4fa;
+      --bg-input: #ffffff;
+      --border-subtle: #e6e8f2;
+      --border-strong: #d4d8eb;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --ring: rgba(79, 70, 229, 0.24);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(79, 70, 229, 0.14);
+      --grid-line: rgba(79, 70, 229, 0.04);
+    }
+    html.dark {
+      --bg-app: #0e1019;
+      --bg-subtle: #121420;
+      --bg-card: rgba(22, 25, 38, 0.80);
+      --bg-elevated: rgba(30, 34, 52, 0.85);
+      --bg-input: #0e1019;
+      --border-subtle: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --ring: rgba(129, 140, 248, 0.30);
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 44px -26px rgba(0, 0, 0, 0.92);
+      --grid-line: rgba(255, 255, 255, 0.025);
+    }
+    /* Dynamic shadcn Studio Primary Button Themes — White text in Light Mode, Crisp Contrast in Dark Mode */
+    html[data-accent="emerald"] { --accent:#059669; --accent-hover:#047857; --accent-soft:rgba(5,150,105,0.10); --accent-glow:rgba(5,150,105,0.28); --accent-border:rgba(5,150,105,0.34); --accent-text:#047857; --accent-fg:#ffffff; }
+    html.dark[data-accent="emerald"] { --accent:#10b981; --accent-hover:#34d399; --accent-soft:rgba(16,185,129,0.14); --accent-glow:rgba(16,185,129,0.36); --accent-border:rgba(16,185,129,0.40); --accent-text:#34d399; --accent-fg:#022c22; }
+    html[data-accent="indigo"] { --accent:#4f46e5; --accent-hover:#4338ca; --accent-soft:rgba(79,70,229,0.10); --accent-glow:rgba(79,70,229,0.28); --accent-border:rgba(79,70,229,0.34); --accent-text:#4338ca; --accent-fg:#ffffff; }
+    html.dark[data-accent="indigo"] { --accent:#6366f1; --accent-hover:#818cf8; --accent-soft:rgba(99,102,241,0.14); --accent-glow:rgba(99,102,241,0.36); --accent-border:rgba(99,102,241,0.40); --accent-text:#818cf8; --accent-fg:#ffffff; }
+    html[data-accent="rose"] { --accent:#e11d48; --accent-hover:#be123c; --accent-soft:rgba(225,29,72,0.10); --accent-glow:rgba(225,29,72,0.28); --accent-border:rgba(225,29,72,0.34); --accent-text:#be123c; --accent-fg:#ffffff; }
+    html.dark[data-accent="rose"] { --accent:#f43f5e; --accent-hover:#fb7185; --accent-soft:rgba(244,63,94,0.14); --accent-glow:rgba(244,63,94,0.36); --accent-border:rgba(244,63,94,0.40); --accent-text:#fb7185; --accent-fg:#ffffff; }
+    html[data-accent="amber"] { --accent:#d97706; --accent-hover:#b45309; --accent-soft:rgba(217,119,6,0.12); --accent-glow:rgba(217,119,6,0.28); --accent-border:rgba(217,119,6,0.36); --accent-text:#b45309; --accent-fg:#ffffff; }
+    html.dark[data-accent="amber"] { --accent:#f59e0b; --accent-hover:#fbbf24; --accent-soft:rgba(245,158,11,0.15); --accent-glow:rgba(245,158,11,0.34); --accent-border:rgba(245,158,11,0.42); --accent-text:#fbbf24; --accent-fg:#1c1917; }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Crisp Executive Typography Hierarchy — Bold only where it earns attention */
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.025em; }
+    h1 { font-weight: 800; }
+    h2 { font-weight: 700; }
+    h3 { font-weight: 600; }
+    p, li, td { font-weight: 400; }
+    label { font-weight: 500; }
+    .font-mono, code, #kpi-sched-count, #kpi-pub-count, #kpi-live-views, #kpi-active-slot { font-variant-numeric: tabular-nums; }
+    .nav-btn { font-weight: 500; }
+    .btn-accent, .btn-header-cta { font-weight: 600; letter-spacing: -0.01em; }
+
+    /* Adaptive Light / Dark Hero Surface */
+    .hero-surface {
+      background: linear-gradient(135deg, #fafafa 0%, #f4f4f5 52%, #eef2ff 100%);
+      color: #09090b;
+    }
+    html.dark .hero-surface {
+      background: #09090b;
+      color: #fafafa;
+    }
+    .hero-overlay {
+      background: linear-gradient(105deg, rgba(250,250,250,0.94) 0%, rgba(244,244,245,0.88) 48%, rgba(238,242,255,0.72) 100%);
+    }
+    html.dark .hero-overlay {
+      background: linear-gradient(105deg, rgba(9,9,11,0.88) 0%, rgba(9,9,11,0.68) 48%, rgba(9,9,11,0.38) 100%);
+    }
+    .hero-bg-art { opacity: 0.14; filter: saturate(0.85) contrast(0.95); }
+    html.dark .hero-bg-art { opacity: 0.72; filter: none; }
+    .hero-card {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #e4e4e7;
+      box-shadow: 0 24px 60px -28px rgba(15,23,42,0.22);
+    }
+    html.dark .hero-card {
+      background: rgba(24,24,27,0.78);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 24px 60px -24px rgba(0,0,0,0.85);
+    }
+    .hero-stat { background: #f4f4f5; border: 1px solid #e4e4e7; }
+    html.dark .hero-stat { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+    .hero-secondary-btn {
+      background: #ffffff;
+      color: #09090b;
+      border: 1px solid #d4d4d8;
+      box-shadow: 0 1px 2px rgba(9,9,11,0.05);
+    }
+    .hero-secondary-btn:hover { background: #f4f4f5; border-color: #a1a1aa; }
+    html.dark .hero-secondary-btn {
+      background: rgba(255,255,255,0.08);
+      color: #fafafa;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    html.dark .hero-secondary-btn:hover { background: rgba(255,255,255,0.14); }
+    .hero-badge {
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    html.dark .hero-badge {
+      background: rgba(99,102,241,0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(129,140,248,0.35);
+    }
+
+    /* Subtle shadcn Grid Background */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Executive Glassmorphism Surface Cards */
+    .card {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+    }
+    .spotlight {
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 65%);
+      transition: opacity 0.35s ease;
+    }
+    .spotlight:hover::before { opacity: 1; }
+    .card-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hover-lift:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-border);
+      box-shadow: 0 22px 46px -20px var(--accent-glow), var(--shadow-card);
+    }
+    .hover-subtle:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    /* shadcn Studio Button — Dynamic Theme Surface + Crisp Specular Highlight */
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-fg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.22);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.22s ease, color 0.2s ease;
+    }
+    /* Executive Glassmorphism Primary Button — Royal Indigo (Light) & Soft Periwinkle (Dark) */
+    html:not(.dark) .btn-accent {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border: 1px solid #4338ca;
+      box-shadow: 0 2px 6px rgba(79,70,229,0.22), 0 10px 22px -10px rgba(79,70,229,0.45), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    html:not(.dark) .btn-accent:hover {
+      background-color: #4338ca;
+      border-color: #3730a3;
+      box-shadow: 0 4px 10px rgba(79,70,229,0.28), 0 14px 26px -10px rgba(79,70,229,0.5);
+    }
+    html:not(.dark) .text-accent { color: #4f46e5; }
+    html:not(.dark) .badge-accent { background-color: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+
+    html.dark .btn-accent {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 10px 26px -10px rgba(99,102,241,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    html.dark .btn-accent:hover {
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+      border-color: rgba(165, 180, 252, 0.65);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5), 0 14px 30px -10px rgba(99,102,241,0.68), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .btn-header-cta {
+      background: linear-gradient(135deg, #5850ec 0%, #4f46e5 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(129,140,248,0.45) !important;
+      box-shadow: 0 2px 8px rgba(79,70,229,0.35), inset 0 1px 0 rgba(255,255,255,0.22) !important;
+    }
+    .btn-header-cta:hover { filter: brightness(1.08); }
+    .btn-accent::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+    }
+    .btn-accent:hover::after { left: 140%; }
+    .btn-accent:hover { background-color: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 12px 28px -10px var(--accent-glow); }
+    .btn-accent:active { transform: translateY(0) scale(0.985); }
+    .btn-accent:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* shadcn Inputs */
+    .input-base {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .input-base::placeholder { color: var(--text-muted); }
+    .input-base:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .badge-accent { background-color: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border); }
+    .text-accent { color: var(--accent-text); }
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+    .border-sub { border-color: var(--border-subtle); }
+
+    /* Sidebar Navigation */
+    .nav-btn { transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease; position: relative; }
+    .nav-btn:hover { background-color: var(--bg-elevated); color: var(--text-primary); }
+    .nav-active { background: #eef2ff !important; color: #3730a3 !important; font-weight: 600; }
+    html.dark .nav-active { background: rgba(99,102,241,0.16) !important; color: #c7d2fe !important; }
+    .nav-active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      border-radius: 999px;
+      background: #4f46e5;
+    }
+    html.dark .nav-active::before { background: #818cf8; }
+
+    /* Animated Pro Border */
+    .pro-ring {
+      position: relative;
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 0 0 1px var(--accent-soft), 0 24px 60px -28px var(--accent-glow);
+    }
+
+    /* Animations & Scroll Reveals */
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes aurora { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.42; } 50% { transform: translate3d(24px, -18px, 0) scale(1.08); opacity: 0.65; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    @keyframes kenBurns { 0%, 100% { transform: scale(1.02); } 50% { transform: scale(1.08); } }
+
+    .animate-float { animation: floatSlow 5.5s ease-in-out infinite; }
+    .animate-fade-up { animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .animate-modal { animation: modalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .animate-aurora { animation: aurora 11s ease-in-out infinite; }
+    .animate-ken { animation: kenBurns 18s ease-in-out infinite; }
+    .skeleton { background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    .delay-1 { animation-delay: 80ms; transition-delay: 80ms; }
+    .delay-2 { animation-delay: 160ms; transition-delay: 160ms; }
+    .delay-3 { animation-delay: 240ms; transition-delay: 240ms; }
+
+    /* Mobile-First Responsive Touch Targets */
+    button, a.btn-touch { touch-action: manipulation; }
+    @media (max-width: 639px) {
+      .mob-full { width: 100%; justify-content: center; }
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       SPLIT-SCREEN SHADCN/UI AUTH MODAL (LOGIN / SIGN UP)
+       ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="card rounded-3xl max-w-4xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-12 relative animate-modal border border-sub">
+      <button type="button" onclick="closeModal('auth-modal')" aria-label="Close modal" class="absolute right-4 top-4 z-20 p-2 rounded-xl text-mut hover:text-accent card-elevated hover-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+
+      <!-- Left Visual Brand Panel -->
+      <div class="hidden md:flex md:col-span-5 relative flex-col justify-between p-7 bg-zinc-950 text-white overflow-hidden">
+        <img src="./assets/hero-studio.jpg" alt="CreatorPilot Studio" class="absolute inset-0 w-full h-full object-cover opacity-55 animate-ken" />
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/75 to-zinc-950/45"></div>
+        <div class="relative z-10 flex items-center gap-2.5">
+          <img class="yt-png-badge w-8 h-8 object-contain" alt="CreatorPilot" />
+          <span class="font-display font-extrabold text-base tracking-tight">CreatorPilot</span>
+        </div>
+        <div class="relative z-10 space-y-5">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-mono font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> MULTI-TENANT RLS
+            </span>
+            <h2 class="font-display font-extrabold text-2xl leading-tight tracking-tight">Automate YouTube.<br/><span class="text-emerald-400">Zero AI Markup.</span></h2>
+            <p class="text-xs text-zinc-300 leading-relaxed">Bulk upload Shorts &amp; videos with your own free Gemini 2.5 Flash key and official YouTube Data API v3.</p>
+          </div>
+          <div class="space-y-2.5 text-[11px] text-zinc-200 border-t border-white/10 pt-4">
+            <div class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>Strict Postgres FORCE RLS isolation</span></div>
+            <div class="flex items-center gap-2.5"><i data-lucide="key-round" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>BYOK keys stay in sessionStorage only</span></div>
+            <div class="flex items-center gap-2.5"><i data-lucide="zap" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>Free forever (₹0) · Creator Pro ₹99/mo</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="md:col-span-7 p-6 sm:p-9 flex flex-col justify-center space-y-6 bg-[var(--bg-card)]">
+        <div class="space-y-1.5 pr-8">
+          <div class="flex items-center gap-2.5 md:hidden mb-3">
+            <img class="yt-png-badge w-8 h-8 object-contain" alt="CreatorPilot" />
+            <span class="font-display font-extrabold text-base">CreatorPilot</span>
+          </div>
+          <h3 id="auth-heading" class="font-display font-extrabold text-2xl tracking-tight">Welcome back</h3>
+          <p id="auth-subheading" class="text-xs text-sec">Sign in to access your private YouTube automation workspace.</p>
+        </div>
+
+        <!-- shadcn Segmented Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl card-elevated">
+          <button id="auth-tab-login" type="button" onclick="setAuthTab('login')" class="py-2 rounded-lg text-xs font-semibold btn-accent">Log In</button>
+          <button id="auth-tab-signup" type="button" onclick="setAuthTab('signup')" class="py-2 rounded-lg text-xs font-medium text-sec hover:text-[var(--text-primary)] transition">Create Free Account</button>
+        </div>
+
+        <!-- Continue with Google (Supabase OAuth) -->
+        <button type="button" onclick="handleGoogleSignIn()" class="w-full min-h-[42px] py-2.5 px-4 rounded-xl card-elevated hover-subtle border border-sub font-semibold text-xs flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="relative flex items-center gap-3 text-[10px] font-mono uppercase text-mut">
+          <div class="flex-1 border-t border-sub"></div>
+          <span>or continue with email</span>
+          <div class="flex-1 border-t border-sub"></div>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)" novalidate class="space-y-4">
+          <div id="auth-name-wrap" class="hidden">
+            <label for="auth-name" class="block text-xs font-medium text-sec mb-1.5">Studio Name</label>
+            <div class="relative">
+              <i data-lucide="sparkles" class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="auth-name" name="studio_name" type="text" placeholder="Your Creator Studio" class="w-full input-base rounded-xl pl-10 pr-3.5 py-2.5 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label for="auth-email" class="block text-xs font-medium text-sec mb-1.5">Email Address</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="creator@domain.com" class="w-full input-base rounded-xl pl-10 pr-3.5 py-2.5 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label for="auth-password" class="block text-xs font-medium text-sec mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Min. 6 characters" class="w-full input-base rounded-xl pl-10 pr-10 py-2.5 text-xs" />
+              <button type="button" onclick="togglePasswordVisibility('auth-password', this)" aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-mut hover:text-accent transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-accent font-semibold text-xs shadow-lg flex items-center justify-center gap-2">
+            <span>Sign In to Creator Dashboard</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+
+        <p class="pt-3 border-t border-sub text-[11px] text-mut text-center flex items-center justify-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-accent"></i>
+          <span>Protected by Supabase Auth &amp; Postgres FORCE RLS.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT MODAL (UPI: yash38687-1@oksbi | ₹99/mo ONLY) -->
+  <div id="pay-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="card rounded-3xl max-w-md w-full p-6 sm:p-7 relative animate-modal space-y-5">
+      <button type="button" onclick="closeModal('pay-modal')" aria-label="Close payment modal" class="absolute right-4 top-4 p-2 rounded-xl card-elevated text-mut hover:text-accent"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="space-y-1.5 pr-6">
+        <span class="px-2.5 py-0.5 rounded-full badge-accent text-[10px] font-mono font-bold">INSTANT UPI · ₹99/MO</span>
+        <h3 class="font-display font-extrabold text-xl tracking-tight pt-1">Upgrade to Creator Pro</h3>
+        <p class="text-xs text-sec leading-relaxed">Pay ₹99 via GPay, PhonePe, or Paytm to our official UPI ID below, then enter your 12-digit UTR reference.</p>
+      </div>
+      <div id="pay-pending-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/12 border border-amber-500/35 text-amber-400 text-xs flex items-center gap-2.5">
+        <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+        <span>Your ₹99 UTR is <strong>Pending Verification</strong>. Pro unlocks automatically once verified.</span>
+      </div>
+      <div class="p-4 rounded-2xl card-elevated space-y-3 border border-sub">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-mut text-[10px] uppercase font-mono">Official UPI ID</div>
+            <div id="upi-id-text" class="font-mono font-bold text-sm text-accent select-all mt-0.5">yash38687-1@oksbi</div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="copy-upi-btn" type="button" onclick="copyUpiId()" class="px-3 py-1.5 rounded-xl card hover-subtle text-[11px] font-semibold">Copy</button>
+            <div class="text-right pl-1">
+              <div class="text-mut text-[10px] uppercase font-mono">Total</div>
+              <div class="font-display font-extrabold text-xl">₹99</div>
+            </div>
+          </div>
+        </div>
+        <a href="upi://pay?pa=yash38687-1@oksbi&amp;pn=CreatorPilot&amp;am=99&amp;cu=INR&amp;tn=CreatorPilot%20Pro%20Monthly" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 transition text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Pay ₹99 Directly via UPI App
+        </a>
+      </div>
+      <form id="pay-form" onsubmit="submitPaymentRequest(event)" novalidate class="space-y-3.5">
+        <div><label for="pay-email" class="block text-xs font-medium text-sec mb-1">Your Registered Email</label><input id="pay-email" name="pay_email" type="email" required placeholder="your@email.com" class="w-full input-base rounded-xl px-3.5 py-2.5 text-xs" /></div>
+        <div><label for="pay-utr" class="block text-xs font-medium text-sec mb-1">UPI UTR / Transaction Reference ID</label><input id="pay-utr" name="pay_utr" type="text" required minlength="6" maxlength="32" pattern="[A-Za-z0-9\-]{6,32}" placeholder="e.g. 436198274612" class="w-full input-base rounded-xl px-3.5 py-2.5 text-xs font-mono" /></div>
+        <button id="pay-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-accent font-semibold text-xs shadow-lg">Submit ₹99 Payment for Activation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- WIPE MODAL -->
+  <div id="wipe-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="card rounded-3xl max-w-sm w-full p-6 space-y-4 animate-modal">
+      <div class="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center"><i data-lucide="trash-2" class="w-5 h-5"></i></div>
+      <div class="space-y-1">
+        <h3 class="font-display font-bold text-base">Wipe Browser Session &amp; Keys?</h3>
+        <p class="text-xs text-sec leading-relaxed">Clears your YouTube OAuth token, Gemini BYOK key, and cached workspace state immediately.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('wipe-modal')" class="px-4 py-2 rounded-xl card-elevated hover-subtle text-xs font-medium">Cancel</button>
+        <button type="button" onclick="confirmWipeVault()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold transition">Yes, Wipe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODE 1: PREMIUM MARKETING WEBSITE
+       ===================================================================== -->
+  <div id="mode-marketing" class="min-h-screen flex flex-col">
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl border-b border-sub" style="background:color-mix(in srgb,var(--bg-app) 80%,transparent);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#" class="flex items-center gap-2.5 group">
+          <img class="yt-png-badge w-8 h-8 object-contain transition-transform group-hover:scale-105" alt="CreatorPilot" />
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-base tracking-tight">CreatorPilot</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md badge-accent hidden sm:inline">FREE + ₹99 PRO</span>
+          </div>
+        </a>
+        <nav class="hidden lg:flex items-center gap-7 text-xs font-medium text-sec">
+          <a href="#mkt-video-demo" class="hover:text-[var(--text-primary)] transition">How It Works</a>
+          <a href="#mkt-visuals" class="hover:text-[var(--text-primary)] transition">Architecture</a>
+          <a href="#mkt-tutorial" class="hover:text-[var(--text-primary)] transition">Setup Guide</a>
+          <a href="#mkt-pricing" class="hover:text-[var(--text-primary)] transition">Pricing</a>
+          <a href="#mkt-faq" class="hover:text-[var(--text-primary)] transition">FAQ</a>
+        </nav>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" onclick="toggleThemeMode()" aria-label="Toggle theme" class="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl card-elevated hover-subtle text-sec hover:text-accent"><i data-lucide="sun-moon" class="w-4 h-4"></i></button>
+          <button id="mkt-login-btn" type="button" onclick="openAuthModal('login')" class="px-3 py-2 rounded-xl text-xs font-semibold text-sec hover:text-[var(--text-primary)] transition hidden sm:inline-block">Log In</button>
+          <button id="mkt-primary-cta" type="button" onclick="openAuthModal('signup')" class="px-3 sm:px-4 py-2 min-h-[38px] rounded-xl btn-accent text-xs font-semibold shadow-lg whitespace-nowrap">Get Started →</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO SECTION (Fully Synced with Both Light & Dark Modes · Indigo + Crimson Palette) -->
+    <section class="hero-surface relative pt-10 sm:pt-20 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-sub overflow-hidden bg-grid transition-colors duration-300">
+      <!-- Ambient Aurora Glows -->
+      <div class="absolute -top-24 left-1/4 w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] rounded-full blur-[120px] pointer-events-none animate-aurora" style="background:rgba(99,102,241,0.20);"></div>
+      <div class="absolute top-12 right-1/4 w-[280px] sm:w-[400px] h-[280px] sm:h-[400px] rounded-full blur-[120px] pointer-events-none animate-aurora" style="background:rgba(225,29,72,0.12);animation-delay:-4s;"></div>
+      <img src="./assets/hero-bg.png" alt="YouTube Automation Studio Background" class="hero-bg-art absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none animate-ken transition-opacity duration-300" />
+      <div class="hero-overlay absolute inset-0 pointer-events-none transition-colors duration-300"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-5 sm:space-y-6">
+          <div class="hero-badge animate-fade-up inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold backdrop-blur-md max-w-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse shrink-0"></span>
+            <span class="truncate">YOUTUBE v3 · GEMINI 2.5 FLASH · CLAUDE</span>
+          </div>
+          <h1 class="animate-fade-up delay-1 font-display font-extrabold text-[34px] sm:text-5xl lg:text-[62px] tracking-[-0.035em] leading-[1.06]">
+            Automate <span class="text-red-500">YouTube</span><br/>at Warp Speed.<br/><span class="text-indigo-600 dark:text-indigo-400">Zero AI Markup.</span>
+          </h1>
+          <p class="animate-fade-up delay-2 text-xs sm:text-base text-sec leading-relaxed max-w-xl">
+            Bulk-upload Shorts &amp; long videos, generate viral Hinglish/English titles &amp; tags using your own free <strong class="text-[var(--text-primary)]">Google Gemini API key</strong>, and schedule directly to YouTube inside a private RLS-isolated Creator Dashboard.
+          </p>
+          <div class="animate-fade-up delay-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+            <button type="button" onclick="openUserDashboard('packager')" class="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-2xl btn-accent font-semibold text-sm flex items-center justify-center gap-2 shadow-xl">
+              <i data-lucide="upload-cloud" class="w-4 h-4 shrink-0"></i><span>Start Free (₹0)</span>
+            </button>
+            <button type="button" onclick="openAuthModal('signup')" class="hero-secondary-btn w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 backdrop-blur-md transition">
+              <i data-lucide="crown" class="w-4 h-4 text-amber-500 shrink-0"></i><span>Create Pro Account · ₹99/mo</span>
+            </button>
+          </div>
+          <div class="animate-fade-up delay-3 flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[11px] sm:text-xs text-sec">
+            <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>Direct Browser Upload</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>IST → UTC Scheduling</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>Zero Fake Data</span>
+          </div>
+        </div>
+
+        <!-- Right Floating Auto-Sliding 4-Slide Studio Carousel -->
+        <div class="lg:col-span-5 relative animate-float">
+          <div id="hero-carousel" onmouseenter="pauseHeroCarousel(true)" onmouseleave="pauseHeroCarousel(false)" class="hero-card spotlight hover-lift rounded-3xl p-3 backdrop-blur-xl group">
+            <div class="relative rounded-2xl overflow-hidden border border-sub bg-zinc-950 h-56 sm:h-72">
+              <div id="hero-carousel-track" class="flex h-full transition-transform duration-700" style="transition-timing-function:cubic-bezier(0.22,1,0.36,1);">
+                <div class="min-w-full h-full relative shrink-0">
+                  <img src="./assets/feature-analytics.jpg" alt="YouTube Data API v3 Live Analytics" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-indigo-300 backdrop-blur flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>YT v3 LIVE</span>
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-white backdrop-blur">BYOK · ₹0 MARKUP</span>
+                  </div>
+                </div>
+                <div class="min-w-full h-full relative shrink-0">
+                  <img src="./assets/feature-gemini.jpg" alt="Gemini 2.5 Flash Packaging" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-violet-300 backdrop-blur flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse"></span>GEMINI 2.5 AI</span>
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-white backdrop-blur">VIRAL TITLES &amp; TAGS</span>
+                  </div>
+                </div>
+                <div class="min-w-full h-full relative shrink-0">
+                  <img src="./assets/hero-studio.jpg" alt="Bulk Video Auto-Scheduler" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-sky-300 backdrop-blur flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>BULK SCHEDULER</span>
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-white backdrop-blur">IST → UTC AUTO</span>
+                  </div>
+                </div>
+                <div class="min-w-full h-full relative shrink-0">
+                  <img src="./assets/feature-security.jpg" alt="Force RLS Multi-Tenant Security" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono">
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-emerald-300 backdrop-blur flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>FORCE RLS VAULT</span>
+                    <span class="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-white backdrop-blur">ZERO-KNOWLEDGE</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Subtle Hover Prev / Next Controls -->
+              <button type="button" onclick="stepHeroSlide(-1)" aria-label="Previous slide" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition backdrop-blur-sm"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button type="button" onclick="stepHeroSlide(1)" aria-label="Next slide" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition backdrop-blur-sm"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+            <!-- Carousel Dots -->
+            <div id="hero-carousel-dots" class="flex items-center justify-center gap-1.5 pt-2.5">
+              <button type="button" onclick="goHeroSlide(0)" aria-label="Slide 1" class="hero-dot h-1.5 w-6 rounded-full bg-indigo-500 transition-all duration-300"></button>
+              <button type="button" onclick="goHeroSlide(1)" aria-label="Slide 2" class="hero-dot h-1.5 w-1.5 rounded-full bg-zinc-400/50 transition-all duration-300"></button>
+              <button type="button" onclick="goHeroSlide(2)" aria-label="Slide 3" class="hero-dot h-1.5 w-1.5 rounded-full bg-zinc-400/50 transition-all duration-300"></button>
+              <button type="button" onclick="goHeroSlide(3)" aria-label="Slide 4" class="hero-dot h-1.5 w-1.5 rounded-full bg-zinc-400/50 transition-all duration-300"></button>
+            </div>
+            <div class="mt-2.5 px-1 pb-1 grid grid-cols-3 gap-2 text-center">
+              <div class="hero-stat p-2 rounded-xl">
+                <div class="font-display font-extrabold text-sm">₹0</div>
+                <div class="text-[10px] text-mut">Free BYOK</div>
+              </div>
+              <div class="hero-stat p-2 rounded-xl">
+                <div class="font-display font-extrabold text-sm text-indigo-600 dark:text-indigo-400">₹99/mo</div>
+                <div class="text-[10px] text-mut">Creator Pro</div>
+              </div>
+              <div class="hero-stat p-2 rounded-xl">
+                <div class="font-display font-extrabold text-sm">RLS</div>
+                <div class="text-[10px] text-mut">Isolated DB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANIMATED 4-SCENE WALKTHROUGH -->
+    <section id="mkt-video-demo" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-10 reveal">
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-accent font-semibold">Interactive Walkthrough</div>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">From Raw Clip to Scheduled Short in 4 Steps</h2>
+        <p class="text-xs sm:text-sm text-sec">See how CreatorPilot turns a folder of raw videos into a self-adapting YouTube publishing engine.</p>
+      </div>
+      <div class="card spotlight rounded-3xl overflow-hidden max-w-5xl mx-auto">
+        <div class="relative bg-zinc-950 text-white p-6 sm:p-10 min-h-[360px] flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs z-10">
+            <span id="vid-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">SCENE 01 / 04</span>
+            <button type="button" onclick="toggleDemoVideoPlay()" id="vid-play-btn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold transition">Pause Demo</button>
+          </div>
+          <div id="vid-stage-body" class="my-6 z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center"></div>
+          <div class="space-y-2.5 z-10">
+            <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+              <div id="vid-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-500" style="width:25%"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <button type="button" onclick="jumpDemoScene(0)" data-scene="0" class="scene-btn text-left p-2.5 rounded-xl bg-white/10 border border-emerald-400/50 text-[11px] font-semibold transition">1. Drop Raw Videos</button>
+              <button type="button" onclick="jumpDemoScene(1)" data-scene="1" class="scene-btn text-left p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-zinc-400 transition">2. Gemini AI Pack</button>
+              <button type="button" onclick="jumpDemoScene(2)" data-scene="2" class="scene-btn text-left p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-zinc-400 transition">3. Auto-Schedule</button>
+              <button type="button" onclick="jumpDemoScene(3)" data-scene="3" class="scene-btn text-left p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-zinc-400 transition">4. Self-Adapt Slot</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO VISUAL ARCHITECTURE (BESPOKE 3D IMAGES) -->
+    <section id="mkt-visuals" class="py-24 px-4 sm:px-6 lg:px-8 border-y border-sub" style="background:var(--bg-subtle);">
+      <div class="max-w-7xl mx-auto space-y-12">
+        <div class="text-center max-w-2xl mx-auto space-y-2.5 reveal">
+          <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-accent font-semibold">Studio Visual Architecture</div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">Built for Real-Time Speed &amp; Zero-Knowledge Privacy</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="card spotlight hover-lift rounded-3xl overflow-hidden flex flex-col reveal delay-1 group">
+            <div class="relative overflow-hidden border-b border-sub h-56 bg-zinc-950">
+              <img src="./assets/feature-analytics.jpg" alt="YouTube Data API v3 Live Analytics" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div class="p-6 space-y-2">
+              <div class="flex items-center gap-2"><img class="yt-png-badge w-5 h-5 object-contain" alt="YT" /><h3 class="font-display font-bold text-base tracking-tight">Direct YouTube Data API v3</h3></div>
+              <p class="text-xs text-sec leading-relaxed">Zero fake analytics. Pulls live channel views, subscribers, and scheduled uploads straight from Google's official API.</p>
+            </div>
+          </article>
+          <article class="card spotlight hover-lift rounded-3xl overflow-hidden flex flex-col reveal delay-2 group">
+            <div class="relative overflow-hidden border-b border-sub h-56 bg-zinc-950">
+              <img src="./assets/feature-gemini.jpg" alt="Gemini 2.5 Flash Packaging" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div class="p-6 space-y-2">
+              <div class="flex items-center gap-2"><img class="gemini-png-badge w-5 h-5 object-contain" alt="Gemini" /><h3 class="font-display font-bold text-base tracking-tight">Gemini &amp; Claude Packaging</h3></div>
+              <p class="text-xs text-sec leading-relaxed">Bring your own free Gemini API key to generate viral Hinglish/English titles, SEO descriptions, hashtags, and 9:16 thumbnails.</p>
+            </div>
+          </article>
+          <article class="card spotlight hover-lift rounded-3xl overflow-hidden flex flex-col reveal delay-3 group">
+            <div class="relative overflow-hidden border-b border-sub h-56 bg-zinc-950">
+              <img src="./assets/feature-security.jpg" alt="Force RLS Multi-Tenant Security" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div class="p-6 space-y-2">
+              <div class="flex items-center gap-2"><img class="rls-png-badge w-5 h-5 object-contain" alt="RLS" /><h3 class="font-display font-bold text-base tracking-tight">Force RLS Multi-Tenant Vault</h3></div>
+              <p class="text-xs text-sec leading-relaxed">Strict Postgres Row-Level Security guarantees zero cross-tenant reads. User A can never see User B's data.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-MINUTE SETUP GUIDE -->
+    <section id="mkt-tutorial" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-12 reveal">
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-accent font-semibold">5-Minute Setup</div>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">Go Live in 4 Simple Steps</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+        <div class="card spotlight hover-lift rounded-3xl p-6 space-y-3"><div class="w-9 h-9 rounded-xl btn-accent font-mono font-bold flex items-center justify-center">01</div><h3 class="font-display font-bold text-sm">Create Free Account</h3><p class="text-sec leading-relaxed">Sign up in seconds — your isolated multi-tenant workspace is provisioned automatically.</p><button type="button" onclick="openAuthModal('signup')" class="text-accent font-semibold hover:underline inline-block">Sign Up Free →</button></div>
+        <div class="card spotlight hover-lift rounded-3xl p-6 space-y-3"><div class="w-9 h-9 rounded-xl btn-accent font-mono font-bold flex items-center justify-center">02</div><h3 class="font-display font-bold text-sm">Authorize YouTube</h3><p class="text-sec leading-relaxed">Connect your YouTube channel securely via official Google OAuth — zero passwords stored.</p><button type="button" onclick="openUserDashboard('vault')" class="text-accent font-semibold hover:underline inline-block">Open Settings →</button></div>
+        <div class="card spotlight hover-lift rounded-3xl p-6 space-y-3"><div class="w-9 h-9 rounded-xl btn-accent font-mono font-bold flex items-center justify-center">03</div><h3 class="font-display font-bold text-sm">Free Gemini API Key</h3><p class="text-sec leading-relaxed">Generate your personal key at Google AI Studio (₹0 cost) and save in browser sessionStorage.</p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-accent font-semibold hover:underline inline-block">Google AI Studio ↗</a></div>
+        <div class="card spotlight hover-lift rounded-3xl p-6 space-y-3"><div class="w-9 h-9 rounded-xl btn-accent font-mono font-bold flex items-center justify-center">04</div><h3 class="font-display font-bold text-sm">Bulk Upload &amp; Scale</h3><p class="text-sec leading-relaxed">Drop multiple videos, auto-generate SEO metadata, and schedule directly to YouTube.</p><button type="button" onclick="openUserDashboard('packager')" class="text-accent font-semibold hover:underline">Open Uploader →</button></div>
+      </div>
+    </section>
+
+    <!-- PRICING (STRICTLY FREE ₹0 & CREATOR PRO ₹99/MO) -->
+    <section id="mkt-pricing" class="py-24 px-4 sm:px-6 lg:px-8 border-t border-sub" style="background:var(--bg-subtle);">
+      <div class="max-w-5xl mx-auto space-y-12 reveal">
+        <div class="text-center max-w-xl mx-auto space-y-2.5">
+          <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-accent font-semibold">Transparent Pricing</div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">Start Free. Go Pro for ₹99/Month.</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="card spotlight hover-lift rounded-3xl p-8 flex flex-col justify-between space-y-7">
+            <div>
+              <span class="text-xs font-mono font-semibold text-mut">FREE TIER (BYOK)</span>
+              <div class="mt-2.5 flex items-baseline gap-1.5"><span class="font-display font-extrabold text-5xl tracking-tight">₹0</span><span class="text-xs text-sec">/ forever</span></div>
+              <ul class="mt-6 space-y-3 text-xs text-sec">
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>1 Connected YouTube Channel (Live API v3)</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>Bulk Video Staging + 9:16 Thumbnails</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>BYOK Gemini 2.5 Flash SEO Packaging</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>Strict Supabase FORCE RLS Privacy</li>
+              </ul>
+            </div>
+            <button type="button" onclick="openAuthModal('signup')" class="w-full py-3 rounded-2xl card-elevated hover-subtle font-semibold text-xs">Start Free Forever (₹0)</button>
+          </div>
+          <div class="card spotlight pro-ring hover-lift rounded-3xl p-8 flex flex-col justify-between space-y-7 relative">
+            <span class="absolute right-6 top-6 px-2.5 py-1 rounded-full badge-accent text-[10px] font-mono font-bold">PRO · ₹99 ONLY</span>
+            <div>
+              <span class="text-xs font-mono font-semibold text-accent">CREATOR PRO</span>
+              <div class="mt-2.5 flex items-baseline gap-1.5"><span class="font-display font-extrabold text-5xl tracking-tight">₹99</span><span class="text-xs text-sec">/ month</span></div>
+              <ul class="mt-6 space-y-3 text-xs text-sec">
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>Unlimited YouTube Brand Accounts &amp; Switcher</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>24/7 Auto-Rescue CTR Engine</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>Self-Adapting AI Slot Audits (Gemini 2.5)</li>
+                <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-accent shrink-0 mt-0.5"></i><span>Comment Automation + Direct UPI (<code class="font-mono text-accent whitespace-nowrap">yash38687-1@oksbi</code>)</span></li>
+              </ul>
+            </div>
+            <button type="button" onclick="openPayModal()" class="w-full py-3 rounded-2xl btn-accent font-semibold text-xs shadow-lg">Upgrade to Creator Pro — ₹99 / Month</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="mkt-faq" class="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full space-y-6 reveal">
+      <div class="text-center"><h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">Frequently Asked Questions</h2></div>
+      <div class="space-y-3 text-xs">
+        <details class="card rounded-2xl p-5 cursor-pointer hover-subtle" open><summary class="font-display font-bold text-sm">How does CreatorPilot automate YouTube video creation with Gemini AI &amp; Claude?</summary><p class="text-sec mt-2.5 leading-relaxed">Bring your own free Google Gemini API key or Claude scripts to auto-generate viral titles, SEO descriptions, hashtags, and 9:16 thumbnails, then schedule directly via YouTube Data API v3 resumable upload.</p></details>
+        <details class="card rounded-2xl p-5 cursor-pointer hover-subtle"><summary class="font-display font-bold text-sm">What is the difference between Free Tier (₹0) and Creator Pro (₹99/month)?</summary><p class="text-sec mt-2.5 leading-relaxed">Free Tier supports 1 channel forever with your own API keys. Creator Pro is ₹99/month for unlimited Brand Accounts, Auto-Rescue CTR, and Self-Adapting AI Slot Audits.</p></details>
+        <details class="card rounded-2xl p-5 cursor-pointer hover-subtle"><summary class="font-display font-bold text-sm">Are my Gemini API key and YouTube OAuth token stored securely?</summary><p class="text-sec mt-2.5 leading-relaxed">Yes. Both keys live strictly in browser <code class="font-mono text-accent">sessionStorage</code> and are wiped immediately on Sign Out. Supabase tables enforce Postgres <code class="font-mono text-accent">FORCE ROW LEVEL SECURITY</code>.</p></details>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-sub py-10 px-4 sm:px-6 lg:px-8 text-xs text-mut">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 font-display font-bold text-sec"><img class="yt-png-badge w-6 h-6 object-contain" alt="YT" /> CreatorPilot · Free &amp; ₹99/mo YouTube Automation</div>
+        <div class="flex flex-wrap items-center gap-5"><a href="./privacy.html" class="hover:text-accent transition">Privacy Policy</a><a href="./terms.html" class="hover:text-accent transition">Terms</a><button type="button" onclick="openUserDashboard('vault')" class="hover:text-accent transition">Setup Guide</button><button type="button" onclick="openPayModal()" class="hover:text-accent transition">Upgrade Pro (₹99)</button><button id="mkt-footer-cta" type="button" onclick="openAuthModal('login')" class="text-accent font-semibold hover:underline">Log In →</button></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODE 2: PREMIUM SHADCN/UI CREATOR DASHBOARD
+       ===================================================================== -->
+  <div id="mode-app" class="hidden min-h-screen">
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+    <div class="flex min-h-screen">
+      <!-- Refined Sidebar -->
+      <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 border-r border-sub flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0" style="background:var(--bg-subtle);">
+        <div class="h-16 px-4 flex items-center justify-between border-b border-sub">
+          <button type="button" onclick="switchMode('marketing')" class="flex items-center gap-2.5 text-left group">
+            <img class="yt-png-badge w-7 h-7 object-contain transition-transform duration-200 group-hover:scale-105" alt="YT" />
+            <div class="leading-tight">
+              <div class="font-display font-semibold text-[15px] tracking-[-0.025em]">CreatorPilot</div>
+              <div class="text-[11px] font-normal text-mut flex items-center gap-0.5 mt-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition">
+                <i data-lucide="chevron-left" class="w-3 h-3"></i><span>Back to site</span>
+              </div>
+            </div>
+          </button>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close sidebar" class="lg:hidden p-1.5 text-mut"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="p-3.5 border-b border-sub space-y-2.5">
+          <button type="button" onclick="navigate('vault')" class="w-full text-left rounded-xl p-2.5 flex items-center gap-2.5 border border-sub bg-[var(--bg-elevated)] hover:border-indigo-500/40 transition-all duration-200 group">
+            <div class="w-8 h-8 rounded-lg bg-red-500/12 border border-red-500/20 text-red-500 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="youtube" class="w-4 h-4"></i></div>
+            <div class="min-w-0 flex-1">
+              <div id="sb-ch-name" class="text-[12.5px] font-medium tracking-[-0.01em] truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition">Connect YouTube</div>
+              <div id="sb-ch-subs" class="text-[11px] font-normal text-mut truncate">Authorize channel</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-mut group-hover:text-indigo-400 group-hover:translate-x-0.5 transition shrink-0"></i>
+          </button>
+          <div id="plan-status-pill" class="px-2.5 py-1 flex items-center justify-between text-[11.5px]">
+            <span class="flex items-center gap-2 text-sec font-normal min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+              <span id="plan-label" class="truncate">Free Plan · 1 ch</span>
+            </span>
+            <span id="plan-badge" class="font-mono text-[10px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 px-2 py-0.5 rounded-full shrink-0">₹0</span>
+          </div>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1">
+          <div class="px-3 pt-1 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-mut">Workspace</div>
+          <button type="button" onclick="navigate('schedule')" data-nav="schedule" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-sec">
+            <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Creator Dashboard</span>
+            <span id="nav-queue-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md card-elevated">0</span>
+          </button>
+          <button type="button" onclick="navigate('packager')" data-nav="packager" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-sec">
+            <span class="flex items-center gap-2.5"><i data-lucide="upload-cloud" class="w-4 h-4"></i>Bulk Video Upload</span>
+            <span id="nav-staged-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md badge-accent hidden">0</span>
+          </button>
+          <button type="button" onclick="navigate('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-sec">
+            <span class="flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Live Analytics &amp; Audit</span>
+            <span id="nav-analytics-lock" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">PRO</span>
+          </button>
+          <div class="px-3 pt-4 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-mut">Automation</div>
+          <button type="button" onclick="navigate('pro')" data-nav="pro" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-sec">
+            <span class="flex items-center gap-2.5"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>Pro Studio Hub</span>
+            <span id="nav-pro-badge" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">LOCKED</span>
+          </button>
+          <button type="button" onclick="navigate('vault')" data-nav="vault" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-sec">
+            <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i>Settings &amp; Guide</span>
+            <span id="vault-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+        </nav>
+
+        <div class="p-3 border-t border-sub space-y-2.5">
+          <button id="sidebar-upgrade-btn" type="button" onclick="openPayModal()" class="w-full py-2.5 px-3 rounded-xl btn-accent text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Upgrade Pro · ₹99/mo
+          </button>
+          <div class="flex items-center justify-between px-1.5 py-1 rounded-xl card-elevated">
+            <div class="min-w-0 pl-1">
+              <div id="user-display-name" class="text-xs font-semibold truncate">Creator Workspace</div>
+              <div id="tenant-id-display" class="text-[10px] font-mono text-mut truncate">Free BYOK Tier</div>
+            </div>
+            <button type="button" onclick="handleSignOutOrLogin()" title="Sign Out &amp; Wipe Session Keys" class="p-2 rounded-lg text-sec hover:text-rose-500 hover:bg-rose-500/10 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main App Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <header class="sticky top-0 z-20 h-16 backdrop-blur-xl border-b border-sub px-4 lg:px-8 flex items-center justify-between gap-3" style="background:color-mix(in srgb,var(--bg-app) 84%,transparent);">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden p-2 rounded-xl card-elevated text-sec"><i data-lucide="menu" class="w-4 h-4"></i></button>
+            <h1 id="page-title" class="font-display text-sm sm:text-base font-bold truncate tracking-tight">Creator Dashboard</h1>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="header-pending-badge" class="hidden px-2.5 py-1.5 rounded-full text-[11px] bg-amber-500/15 border border-amber-500/35 text-amber-400 font-semibold">Pending Verification</span>
+            <button type="button" onclick="navigate('vault')" id="header-yt-pill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-mono card-elevated hover-subtle text-sec">YouTube: Off</button>
+            <button type="button" onclick="navigate('vault')" id="header-sb-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-mono card-elevated hover-subtle text-sec">Supabase: Off</button>
+            <button type="button" onclick="toggleThemeMode()" aria-label="Toggle theme" class="p-2 rounded-xl card-elevated hover-subtle text-sec hover:text-accent"><i data-lucide="sun-moon" class="w-4 h-4"></i></button>
+            <button type="button" onclick="navigate('packager')" class="btn-header-cta px-3.5 py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Bulk Upload</button>
+          </div>
+        </header>
+
+        <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+          <!-- VIEW 1: SCHEDULE DASHBOARD -->
+          <section id="view-schedule" class="view-section space-y-6 animate-fade-up">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="card spotlight hover-subtle rounded-2xl p-4 sm:p-5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-sec"><span class="truncate">Scheduled Queue</span><div class="w-7 h-7 rounded-lg bg-indigo-500/12 border border-indigo-500/20 flex items-center justify-center shrink-0"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400"></i></div></div>
+                <div id="kpi-sched-count" class="font-display text-3xl font-extrabold tracking-tight font-mono">0</div>
+                <div class="text-[10px] text-mut">Ready for batch scheduling</div>
+              </div>
+              <div class="card spotlight hover-subtle rounded-2xl p-4 sm:p-5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-sec"><span class="truncate">Published Videos</span><div class="w-7 h-7 rounded-lg bg-violet-500/12 border border-violet-500/20 flex items-center justify-center shrink-0"><i data-lucide="video" class="w-3.5 h-3.5 text-violet-500 dark:text-violet-400"></i></div></div>
+                <div id="kpi-pub-count" class="font-display text-3xl font-extrabold tracking-tight font-mono">—</div>
+                <div class="text-[10px] text-mut">Sync live data to populate</div>
+              </div>
+              <div class="card spotlight hover-subtle rounded-2xl p-4 sm:p-5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-sec"><span class="truncate">Active AI Slot</span><div class="w-7 h-7 rounded-lg bg-amber-500/12 border border-amber-500/25 flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i></div></div>
+                <div id="kpi-active-slot" class="font-display text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tracking-tight font-mono">19:00 IST</div>
+                <div class="text-[10px] text-mut">Optimal engagement window</div>
+              </div>
+              <div class="card spotlight hover-subtle rounded-2xl p-4 sm:p-5 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-sec"><span class="truncate">Channel Views</span><div class="w-7 h-7 rounded-lg bg-emerald-500/12 border border-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400"></i></div></div>
+                <div id="kpi-live-views" class="font-display text-3xl font-extrabold tracking-tight font-mono">—</div>
+                <div id="kpi-live-subs" class="text-[10px] font-mono text-mut">Connect YouTube</div>
+              </div>
+            </div>
+
+            <div class="card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 text-xs text-sec"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span>Real-Time Multi-Tenant Dashboard · <span id="plan-channel-note" class="text-accent font-mono font-semibold">1 Channel Free Tier</span></span></div>
+              <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <button type="button" onclick="navigate('packager')" class="w-full sm:w-auto min-h-[40px] px-3.5 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold text-accent">+ Drop Bulk Videos</button>
+                <button type="button" onclick="syncAllRealTimeData()" class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl btn-accent text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Live Data</button>
+              </div>
+            </div>
+
+            <!-- FREE vs PRO FEATURE STRIP -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="pro-feature-strip"></div>
+            <div id="schedule-calendar-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+          </section>
+
+          <!-- VIEW: VIDEO DETAIL PAGE (Thumbnail, Metadata, Analytics, Live Comments & Replies) -->
+          <section id="view-video-detail" class="view-section hidden space-y-5 animate-fade-up">
+            <!-- Clean Single-Row Top Bar -->
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="navigate('schedule')" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold text-sec hover:text-accent shrink-0">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Back</span>
+              </button>
+              <button type="button" onclick="refreshCurrentVideoDetail()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl btn-accent text-xs font-semibold shrink-0">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync Live</span>
+              </button>
+            </div>
+
+            <!-- Segmented Quick-Jump / Section Bar (Overview | Analytics | Comments) -->
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl card-elevated text-xs">
+              <button type="button" onclick="focusDetailSection('overview')" data-vdtab="overview" class="vd-tab-btn py-2 rounded-lg font-semibold btn-accent">Overview</button>
+              <button type="button" onclick="focusDetailSection('analytics')" data-vdtab="analytics" class="vd-tab-btn py-2 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition">Analytics</button>
+              <button type="button" onclick="focusDetailSection('comments')" data-vdtab="comments" class="vd-tab-btn py-2 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition">Comments</button>
+            </div>
+
+            <div id="vd-sec-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Thumbnail & Balanced 2x2 Action Grid -->
+              <div class="lg:col-span-5 space-y-3">
+                <div class="card rounded-3xl overflow-hidden">
+                  <div id="vd-thumb-wrap" class="relative aspect-video bg-zinc-950 flex items-center justify-center overflow-hidden"></div>
+                  <div class="px-4 py-3 flex items-center justify-between gap-2 border-t border-sub text-[11px] font-mono">
+                    <span id="vd-id-label" class="text-accent font-bold truncate">VID-—</span>
+                    <span id="vd-format-badge" class="px-2 py-0.5 rounded-md card-elevated text-sec shrink-0">Short 9:16</span>
+                  </div>
+                </div>
+                <div id="vd-header-actions" class="grid grid-cols-2 gap-2.5"></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" onclick="copyDetailField('id')" class="min-h-[42px] px-3 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Copy ID</button>
+                  <button type="button" onclick="copyDetailField('tags')" class="min-h-[42px] px-3 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="hash" class="w-3.5 h-3.5"></i>Copy Tags</button>
+                </div>
+              </div>
+
+              <!-- Right: Title, Timing, Description, Tags -->
+              <div class="lg:col-span-7 card rounded-3xl p-6 space-y-5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="vd-status-badge" class="badge-accent px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold">SCHEDULED</span>
+                  <span id="vd-yt-badge" class="hidden px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/25 text-[10px] font-mono font-bold">YOUTUBE LINKED</span>
+                </div>
+                <h2 id="vd-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-snug">Video Title</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-2xl card-elevated space-y-1">
+                    <div class="text-[10px] font-mono uppercase text-mut flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-accent"></i><span>Schedule Time (IST)</span></div>
+                    <div id="vd-time-ist" class="font-mono font-semibold">—</div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl card-elevated space-y-1">
+                    <div class="text-[10px] font-mono uppercase text-mut flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i><span>Publish Time (UTC)</span></div>
+                    <div id="vd-time-utc" class="font-mono font-semibold text-sec">—</div>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-mut">Description</div>
+                  <p id="vd-description" class="text-xs sm:text-sm text-sec leading-relaxed whitespace-pre-line p-4 rounded-2xl card-elevated border border-sub">No description saved for this video yet.</p>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-mut">Tags &amp; Hashtags</div>
+                  <div id="vd-tags-wrap" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Analytics Section -->
+            <div id="vd-sec-analytics" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-base flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-accent"></i> Video Analytics</h3>
+                <button type="button" onclick="navigate('analytics')" class="px-3 py-1.5 rounded-xl card-elevated hover-subtle text-xs font-semibold text-accent">Open Full Analytics →</button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="card spotlight rounded-2xl p-4 sm:p-5 space-y-1">
+                  <div class="text-[11px] text-sec flex items-center justify-between"><span>Views</span><i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i></div>
+                  <div id="vd-stat-views" class="font-display text-2xl sm:text-3xl font-extrabold font-mono">—</div>
+                </div>
+                <div class="card spotlight rounded-2xl p-4 sm:p-5 space-y-1">
+                  <div class="text-[11px] text-sec flex items-center justify-between"><span>Likes</span><i data-lucide="thumbs-up" class="w-4 h-4 text-sky-400"></i></div>
+                  <div id="vd-stat-likes" class="font-display text-2xl sm:text-3xl font-extrabold font-mono">—</div>
+                </div>
+                <div class="card spotlight rounded-2xl p-4 sm:p-5 space-y-1">
+                  <div class="text-[11px] text-sec flex items-center justify-between"><span>Comments</span><i data-lucide="message-square" class="w-4 h-4 text-amber-400"></i></div>
+                  <div id="vd-stat-comments" class="font-display text-2xl sm:text-3xl font-extrabold font-mono">—</div>
+                </div>
+                <div class="card spotlight rounded-2xl p-4 sm:p-5 space-y-1">
+                  <div class="text-[11px] text-sec flex items-center justify-between"><span>Engagement</span><i data-lucide="trending-up" class="w-4 h-4 text-accent"></i></div>
+                  <div id="vd-stat-eng" class="font-display text-2xl sm:text-3xl font-extrabold font-mono text-accent">—</div>
+                </div>
+              </div>
+              <div class="card rounded-2xl p-5 space-y-3">
+                <div class="text-xs font-semibold text-sec">Performance Breakdown (Live YouTube Data)</div>
+                <div id="vd-chart-empty" class="py-8 text-center text-xs text-mut">Connect YouTube OAuth to plot live Views, Likes &amp; Comments breakdown.</div>
+                <div id="vd-chart-wrap" class="hidden relative h-52 w-full"><canvas id="vdChart"></canvas></div>
+              </div>
+            </div>
+
+            <!-- Live Comments & Reply Section -->
+            <div id="vd-sec-comments" class="card rounded-3xl overflow-hidden">
+              <div class="p-5 border-b border-sub flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-display font-bold text-base flex items-center gap-2"><i data-lucide="message-square-text" class="w-4 h-4 text-accent"></i> Live Comments &amp; Replies</h3>
+                  <p class="text-[11px] text-mut mt-0.5">Fetched directly from YouTube Data API v3 — zero fake comments.</p>
+                </div>
+                <button type="button" onclick="refreshCurrentVideoDetail()" class="px-3.5 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Refresh</button>
+              </div>
+              <div id="vd-comments-wrap" class="p-5 space-y-4 text-xs"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: PRO STUDIO HUB -->
+          <section id="view-pro" class="view-section hidden space-y-6 animate-fade-up">
+            <div id="pro-locked-banner" class="card spotlight pro-ring rounded-3xl p-6 sm:p-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="crown" class="w-6 h-6"></i></div>
+                  <div>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-mono font-bold">CREATOR PRO · ₹99 / MONTH</span>
+                    <h2 id="pro-hub-title" class="font-display font-extrabold text-xl sm:text-2xl mt-1 tracking-tight">Unlock Pro Studio Dashboard</h2>
+                  </div>
+                </div>
+                <div id="pro-hub-cta-wrap">
+                  <button type="button" onclick="openPayModal()" class="px-5 py-2.5 rounded-2xl btn-accent font-semibold text-xs shadow-lg flex items-center gap-2"><i data-lucide="lock-open" class="w-4 h-4"></i> Pay ₹99 via UPI to Unlock</button>
+                </div>
+              </div>
+              <p id="pro-hub-desc" class="text-xs text-sec max-w-2xl leading-relaxed">Free Tier gives you 1 YouTube channel &amp; bulk video staging forever. Upgrade to Creator Pro (₹99/mo via UPI <strong class="font-mono text-accent">yash38687-1@oksbi</strong>) to unlock all automation engines below once verified by the owner.</p>
+            </div>
+            <div id="pro-modules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+          </section>
+
+          <!-- VIEW 2: BULK VIDEO UPLOAD & AI PACKAGER -->
+          <section id="view-packager" class="view-section hidden space-y-5 animate-fade-up">
+            <div class="card rounded-3xl p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 class="font-display font-extrabold text-xl tracking-tight">Bulk Video Upload &amp; AI Auto-Packager</h2>
+                  <p class="text-xs text-sec mt-1">Drop multiple .mp4, .mov, or .webm videos, attach optional 9:16 thumbnails, package SEO metadata via BYOK Gemini 2.5 Flash, and upload directly via YouTube Data API v3.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full badge-accent text-[10px] font-mono font-bold">IST → UTC AUTO-CONVERT</span>
+              </div>
+              <div id="dropzone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropFiles(event)" class="group border-2 border-dashed border-sub hover:border-emerald-500/70 transition-all duration-300 card-elevated rounded-2xl p-12 text-center cursor-pointer space-y-3">
+                <input id="file-input" type="file" multiple accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" class="hidden" onchange="handleFileSelect(event)" />
+                <div class="w-12 h-12 rounded-2xl badge-accent mx-auto flex items-center justify-center transition-transform duration-300 group-hover:scale-110"><i data-lucide="upload-cloud" class="w-6 h-6"></i></div>
+                <div class="text-sm font-bold">Drag &amp; drop multiple videos here, or click to browse</div>
+                <div class="text-[11px] text-mut">Supports .mp4, .mov, .webm · Auto-extracts preview frame &amp; file size</div>
+              </div>
+            </div>
+            <div id="packager-toolbar" class="hidden card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="batch-count-pill" class="badge-accent px-3 py-1 rounded-full text-xs font-mono font-bold">0 videos staged</span>
+                <button type="button" onclick="autoSpaceSchedules()" class="min-h-[38px] px-3 py-1.5 rounded-xl card-elevated hover-subtle text-[11px] font-semibold text-sec hover:text-accent">Auto-Space IST Dates</button>
+              </div>
+              <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+                <button id="btn-gen-packages" type="button" onclick="generateAllPackages()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">Auto-Package with BYOK Gemini</button>
+                <button id="btn-upload-yt" type="button" onclick="uploadAllToYouTube()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition">Upload &amp; Schedule on YouTube</button>
+                <button type="button" onclick="approveAllToQueue()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Save All to Queue</button>
+              </div>
+            </div>
+            <div id="packager-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </section>
+
+          <!-- VIEW 3: LIVE ANALYTICS & SELF-ADAPTING AUDIT -->
+          <section id="view-analytics" class="view-section hidden space-y-6 animate-fade-up">
+            <div class="card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+              <div><h2 class="font-display font-extrabold text-xl tracking-tight">Live YouTube Audit → Auto-Adapted Strategy</h2><p class="text-xs text-sec mt-1">Fetches real video performance from YouTube Data API v3, runs BYOK Gemini 2.5 Flash audit, and updates your winning IST slot.</p></div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                <div class="flex p-1 rounded-xl card-elevated text-[11px] w-full sm:w-auto justify-center">
+                  <button id="chart-type-bar" type="button" onclick="setChartType('bar')" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-semibold btn-accent">Bar</button>
+                  <button id="chart-type-line" type="button" onclick="setChartType('line')" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-medium text-sec">Line</button>
+                </div>
+                <button id="btn-run-audit" type="button" onclick="runRealYouTubeAudit()" class="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-xl btn-accent text-xs font-semibold">Run Live AI Audit</button>
+              </div>
+            </div>
+            <div class="card rounded-2xl p-6"><div id="chart-empty-state" class="py-12 text-center text-xs text-sec">Connect YouTube OAuth in Settings to plot your real video views.</div><div id="chart-canvas-wrap" class="hidden relative h-72 w-full"><canvas id="analyticsChart"></canvas></div></div>
+            <div id="audit-reports-list" class="space-y-3"></div>
+          </section>
+
+          <!-- VIEW 4: SETTINGS & SETUP GUIDE (ZERO INTERNAL SUPABASE KEYS EXPOSED) -->
+          <section id="view-vault" class="view-section hidden space-y-6 animate-fade-up">
+            <!-- Top 3 Equal-Height Glass Config Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+              <!-- Card 1: Private Workspace -->
+              <div class="card spotlight rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-mono font-bold tracking-wide">1. PRIVATE WORKSPACE</span>
+                    <span id="sb-status-badge" class="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">Off</span>
+                  </div>
+                  <div class="p-4 rounded-2xl card-elevated border border-sub space-y-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-primary">
+                      <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                      <span>Cloud Security Active</span>
+                    </div>
+                    <p id="sb-config-note" class="text-[11px] text-sec leading-relaxed">Your account is isolated using Postgres FORCE ROW LEVEL SECURITY. Backend credentials are managed securely by CreatorPilot and never exposed.</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-mut pt-2 border-t border-sub">
+                  <span>Region: ap-south-1 (Mumbai)</span>
+                  <span class="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">Encrypted TLS</span>
+                </div>
+              </div>
+
+              <!-- Card 2: YouTube API -->
+              <div class="card spotlight rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-3.5">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border border-rose-500/20 text-[10px] font-mono font-bold tracking-wide">2. YOUTUBE API</span>
+                    <span id="yt-status-badge" class="text-[11px] font-mono font-medium text-sec">Off</span>
+                  </div>
+                  <div id="yt-oauth-status-note" class="text-[11px] text-sec card-elevated rounded-xl px-3.5 py-2.5 border border-sub leading-relaxed">Google OAuth ready — click Authorize to connect your YouTube channel.</div>
+                  <button type="button" onclick="authorizeYouTubeOAuth()" class="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white dark:bg-rose-300 dark:hover:bg-rose-200 dark:text-rose-950 text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-2">
+                    <span>Authorize YouTube OAuth</span>
+                  </button>
+                  <div class="flex gap-2">
+                    <input id="yt-token-input" type="password" placeholder="Or paste Access Token (ya29...)" class="flex-1 min-w-0 input-base rounded-xl px-3 py-2 text-xs font-mono" />
+                    <button type="button" onclick="connectYouTubeToken()" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold shrink-0">Load</button>
+                  </div>
+                </div>
+                <p class="text-[10px] text-mut pt-2 border-t border-sub">Token stored strictly in sessionStorage; wiped on Sign Out.</p>
+              </div>
+
+              <!-- Card 3: BYOK Gemini -->
+              <div class="card spotlight rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div class="space-y-4">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-mono font-bold tracking-wide">3. BYOK GEMINI</span>
+                    <span id="vault-status-badge" class="text-[11px] font-mono font-medium text-sec">Off</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="flex-1 min-w-0 input-base rounded-xl px-3 py-2.5 text-xs font-mono" />
+                    <button type="button" onclick="saveAndTestKey()" class="px-4 py-2.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Save</button>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center gap-2.5">
+                      <button type="button" aria-label="Indigo accent" onclick="setAccent('indigo')" class="w-5 h-5 rounded-full bg-indigo-600 ring-2 ring-offset-2 ring-offset-transparent ring-transparent hover:ring-indigo-400 hover:scale-110 transition"></button>
+                      <button type="button" aria-label="Emerald accent" onclick="setAccent('emerald')" class="w-5 h-5 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-offset-transparent ring-transparent hover:ring-emerald-400 hover:scale-110 transition"></button>
+                      <button type="button" aria-label="Rose accent" onclick="setAccent('rose')" class="w-5 h-5 rounded-full bg-rose-500 ring-2 ring-offset-2 ring-offset-transparent ring-transparent hover:ring-rose-400 hover:scale-110 transition"></button>
+                      <button type="button" aria-label="Amber accent" onclick="setAccent('amber')" class="w-5 h-5 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-offset-transparent ring-transparent hover:ring-amber-400 hover:scale-110 transition"></button>
+                    </div>
+                    <button type="button" onclick="openModal('wipe-modal')" class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold hover:underline">Wipe Session</button>
+                  </div>
+                </div>
+                <p class="text-[10px] text-mut pt-2 border-t border-sub">Key stored strictly in sessionStorage; zero backend sharing.</p>
+              </div>
+            </div>
+
+            <!-- Complete Guide Card -->
+            <div class="card rounded-3xl p-6 sm:p-7 space-y-6">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-mono font-bold tracking-wide">₹0/MO WORKFLOW · NO CODING REQUIRED</span>
+                  <h2 class="font-display text-lg sm:text-xl font-extrabold tracking-tight pt-0.5">Complete CreatorPilot &amp; YouTube Automation Guide</h2>
+                  <p class="text-xs text-sec max-w-2xl leading-relaxed">Manual setup (Google Drive + Sheets + Apps Script + GitHub Actions) is hard for non-tech creators. CreatorPilot wraps that entire ₹0 pipeline into a simple 1-click dashboard.</p>
+                </div>
+                <!-- Tappable GitHub Repo Card with PNG Icon -->
+                <a href="https://github.com/Yashpal568/free-youtube-automation-ai" target="_blank" rel="noopener noreferrer" class="shrink-0 flex items-center gap-3 px-4 py-3 rounded-2xl card-elevated hover-subtle border border-sub group w-full md:w-auto">
+                  <img class="github-png-badge w-9 h-9 object-contain shrink-0 transition-transform group-hover:scale-105" alt="GitHub" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold flex items-center gap-1.5 group-hover:text-accent transition"><span>Full Guide on GitHub</span><i data-lucide="external-link" class="w-3 h-3 shrink-0"></i></div>
+                    <div class="text-[10px] font-mono text-mut truncate">Yashpal568/free-youtube-automation-ai</div>
+                  </div>
+                </a>
+              </div>
+
+              <!-- 4 Step Cards -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs items-stretch">
+                <div class="card-elevated hover-subtle rounded-2xl p-5 border border-sub flex flex-col justify-between gap-2.5">
+                  <div class="space-y-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-6 h-6 rounded-lg btn-accent font-mono font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
+                      <h3 class="font-bold text-[13px]">Create Videos with Gemini AI (₹0)</h3>
+                    </div>
+                    <p class="text-sec leading-relaxed">Generate viral hooks, retention scripts, Hindi/Hinglish/English studio voiceovers, and 2D / 2.5D / 3D animated videos directly using Gemini prompts — zero paid video or TTS tools needed.</p>
+                  </div>
+                  <a href="https://github.com/Yashpal568/free-youtube-automation-ai/blob/main/VIDEO_GENERATION_SETUP.md" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-accent font-semibold hover:underline w-fit">Video Generation Prompt Templates ↗</a>
+                </div>
+
+                <div class="card-elevated hover-subtle rounded-2xl p-5 border border-sub space-y-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg btn-accent font-mono font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
+                    <h3 class="font-bold text-[13px]">Add Your Free Gemini API Key</h3>
+                  </div>
+                  <ol class="list-decimal list-inside space-y-1.5 text-sec leading-relaxed">
+                    <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-accent font-medium hover:underline">Google AI Studio ↗</a> &amp; click <strong>Create API key</strong>.</li>
+                    <li>Paste your <code class="font-mono text-accent">AIzaSy...</code> key in card <strong>3. BYOK GEMINI</strong> above.</li>
+                    <li>Stored strictly in browser <code class="font-mono text-accent">sessionStorage</code> (wiped on Sign Out).</li>
+                  </ol>
+                </div>
+
+                <div class="card-elevated hover-subtle rounded-2xl p-5 border border-sub space-y-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg btn-accent font-mono font-bold text-[11px] flex items-center justify-center shrink-0">3</span>
+                    <h3 class="font-bold text-[13px]">Connect Your YouTube Channel</h3>
+                  </div>
+                  <ol class="list-decimal list-inside space-y-1.5 text-sec leading-relaxed">
+                    <li>Click <strong>Authorize YouTube OAuth</strong> in card <strong>2. YOUTUBE API</strong> above (or paste a token from <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noopener noreferrer" class="text-accent font-medium hover:underline">OAuth Playground ↗</a>).</li>
+                    <li>Pick your channel — Free Tier supports <strong>1 channel</strong>; Pro (₹99/mo) unlocks unlimited Brand Accounts.</li>
+                  </ol>
+                </div>
+
+                <div class="card-elevated hover-subtle rounded-2xl p-5 border border-sub space-y-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg btn-accent font-mono font-bold text-[11px] flex items-center justify-center shrink-0">4</span>
+                    <h3 class="font-bold text-[13px]">Bulk Upload, Schedule &amp; Reply</h3>
+                  </div>
+                  <p class="text-sec leading-relaxed">Open <strong>Bulk Video Upload</strong>, drop your <code class="font-mono">.mp4</code> videos + 9:16 thumbnails (&lt;2 MB), click <strong>Auto-Package with BYOK Gemini</strong>, then <strong>Upload &amp; Schedule on YouTube</strong> (auto IST → UTC). Click any video card to view live analytics &amp; reply to comments!</p>
+                </div>
+              </div>
+
+              <!-- Architecture Reference Comparison & Brand Account Pro Tip -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs items-stretch">
+                <div class="lg:col-span-7 p-5 rounded-2xl card-elevated border border-sub flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="font-bold text-indigo-700 dark:text-indigo-300 font-mono text-[10px] tracking-wide uppercase">Manual GitHub Stack vs. CreatorPilot Web App</div>
+                    <p class="text-sec leading-relaxed">Under the hood, CreatorPilot replaces the manual setup of <strong>Google Drive queues → Google Sheets control center → 5-sec Apps Script trigger → GitHub Actions Python bot</strong> with one browser-direct, zero-markup dashboard. Want to self-host the raw bot? Check the complete open guide on GitHub.</p>
+                  </div>
+                  <a href="https://github.com/Yashpal568/free-youtube-automation-ai" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl btn-accent font-semibold text-xs w-fit">
+                    <img class="github-png-badge w-4 h-4 object-contain invert dark:invert-0" alt="GH" />
+                    <span>Open Detailed GitHub Guide</span>
+                  </a>
+                </div>
+                <div class="lg:col-span-5 p-5 rounded-2xl border space-y-2 bg-amber-50/90 border-amber-200/80 dark:bg-amber-500/10 dark:border-amber-500/30">
+                  <div class="font-bold text-amber-700 dark:text-amber-400 font-mono text-[10px] tracking-wide uppercase flex items-center gap-1.5">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Pro Tip: Brand Account Managers</span>
+                  </div>
+                  <p class="text-amber-950/80 dark:text-amber-100/80 leading-relaxed">YouTube Studio's newer Permissions don't allow API OAuth for invited managers. To grant API access: open <strong>YouTube Studio → Settings → Permissions → Opt out</strong>, then add them under <strong>Google Brand Accounts → Manager</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OFFICIAL_UPI_ID = 'yash38687-1@oksbi';
+    const GLOBAL_CFG = window.CREATORPILOT_CONFIG || {};
+
+    // Procedural icon badges (crisp vector-rendered PNGs)
+    function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+    function drawYouTubeEmblem(ctx,cx,cy,scale=1){ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);ctx.shadowColor='rgba(239,68,68,0.6)';ctx.shadowBlur=28;ctx.shadowOffsetY=8;const g=ctx.createLinearGradient(0,-48,0,48);g.addColorStop(0,'#ff3b3b');g.addColorStop(0.5,'#e50914');g.addColorStop(1,'#991b1b');ctx.fillStyle=g;roundRect(ctx,-68,-48,136,96,26);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-16,-22);ctx.lineTo(26,0);ctx.lineTo(-16,22);ctx.closePath();ctx.fill();ctx.restore();}
+    function drawGeminiStar(ctx,cx,cy,r=46){ctx.save();ctx.translate(cx,cy);ctx.shadowColor='rgba(99,102,241,0.7)';ctx.shadowBlur=30;const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#38bdf8');g.addColorStop(0.5,'#818cf8');g.addColorStop(1,'#34d399');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*0.12,-r*0.12,r,0);ctx.quadraticCurveTo(r*0.12,r*0.12,0,r);ctx.quadraticCurveTo(-r*0.12,r*0.12,-r,0);ctx.quadraticCurveTo(-r*0.12,-r*0.12,0,-r);ctx.closePath();ctx.fill();ctx.restore();}
+    function drawRLSShield(ctx,cx,cy,scale=1){ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);ctx.shadowColor='rgba(16,185,129,0.6)';ctx.shadowBlur=30;const g=ctx.createLinearGradient(-50,-62,50,62);g.addColorStop(0,'#34d399');g.addColorStop(0.5,'#10b981');g.addColorStop(1,'#4f46e5');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-64);ctx.lineTo(54,-40);ctx.lineTo(54,8);ctx.bezierCurveTo(54,44,24,62,0,72);ctx.bezierCurveTo(-24,62,-54,44,-54,8);ctx.lineTo(-54,-40);ctx.closePath();ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='rgba(6,10,16,0.72)';ctx.beginPath();ctx.moveTo(0,-50);ctx.lineTo(42,-31);ctx.lineTo(42,6);ctx.bezierCurveTo(42,34,18,49,0,58);ctx.bezierCurveTo(-18,49,-42,34,-42,6);ctx.lineTo(-42,-31);ctx.closePath();ctx.fill();ctx.strokeStyle='#34d399';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,-10,13,Math.PI,0);ctx.stroke();ctx.fillStyle='#34d399';roundRect(ctx,-19,-6,38,30,7);ctx.fill();ctx.restore();}
+    function generateYouTubeBadgePNG(){const c=document.createElement('canvas');c.width=160;c.height=160;drawYouTubeEmblem(c.getContext('2d'),80,80,0.92);return c.toDataURL('image/png');}
+    function generateGeminiBadgePNG(){const c=document.createElement('canvas');c.width=160;c.height=160;drawGeminiStar(c.getContext('2d'),80,80,64);return c.toDataURL('image/png');}
+    function generateRLSBadgePNG(){const c=document.createElement('canvas');c.width=160;c.height=160;drawRLSShield(c.getContext('2d'),80,80,0.95);return c.toDataURL('image/png');}
+    function generateGitHubBadgePNG(){const c=document.createElement('canvas');c.width=160;c.height=160;const ctx=c.getContext('2d');ctx.fillStyle='#18181b';roundRect(ctx,8,8,144,144,36);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=4;roundRect(ctx,8,8,144,144,36);ctx.stroke();ctx.fillStyle='#ffffff';ctx.save();ctx.translate(80,80);ctx.scale(5.2,5.2);const p=new Path2D('M0-12C-6.63-12-12-6.63-12 0c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.28-.01-1.04-.02-2.04-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.83.58C8.56 9.8 12 5.3 12 0 12-6.63 6.63-12 0-12Z');ctx.fill(p);ctx.restore();return c.toDataURL('image/png');}
+
+    // 4-Scene Animated Walkthrough using real bespoke studio images
+    const DEMO_SCENES = [
+      { badge:'SCENE 01 / 04 · BULK DROP', title:'Drop Raw Shorts & Long Videos Once', desc:'Upload multiple .mp4/.mov/.webm clips with auto-extracted preview frames & custom 9:16 thumbnails.', tag:'Auto Preview Frame', col:'text-emerald-400', img:'./assets/hero-studio.jpg' },
+      { badge:'SCENE 02 / 04 · BYOK GEMINI AI', title:'Your Free Gemini Key Packages Everything', desc:'Generates viral Hinglish/English Titles, SEO Descriptions & Hashtags with ₹0 markup.', tag:'Gemini 2.5 Flash · BYOK', col:'text-violet-400', img:'./assets/feature-gemini.jpg' },
+      { badge:'SCENE 03 / 04 · AUTO-SCHEDULE', title:'Hands-Free YouTube Data API v3 Publishing', desc:'Direct browser resumable upload with IST→UTC scheduling and FORCE RLS isolation.', tag:'Force RLS Protected', col:'text-sky-400', img:'./assets/feature-security.jpg' },
+      { badge:'SCENE 04 / 04 · SELF-ADAPTING', title:'Reads Live Analytics & Rewrites Its Rules', desc:'Audits real video performance and upgrades your winning IST slot automatically.', tag:'Auto-Adapts Strategy', col:'text-amber-400', img:'./assets/feature-analytics.jpg' }
+    ];
+    let currentScene = 0, demoPlaying = true, demoTimer = null;
+    function renderDemoScene(){
+      const s = DEMO_SCENES[currentScene];
+      document.getElementById('vid-badge').textContent = s.badge;
+      document.getElementById('vid-progress-bar').style.width = `${(currentScene+1)*25}%`;
+      document.getElementById('vid-stage-body').innerHTML = `
+        <div class="md:col-span-6 space-y-3 animate-fade-up">
+          <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-tight">${escapeHtml(s.title)}</h3>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${escapeHtml(s.desc)}</p>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-[11px] font-bold ${s.col}">${escapeHtml(s.tag)}</div>
+        </div>
+        <div class="md:col-span-6 animate-fade-up">
+          <div class="rounded-2xl overflow-hidden border border-white/15 bg-zinc-900 shadow-2xl">
+            <img src="${s.img}" alt="${escapeHtml(s.title)}" class="w-full h-56 sm:h-64 object-cover transition-transform duration-700 hover:scale-105"/>
+          </div>
+        </div>`;
+      document.querySelectorAll('.scene-btn').forEach(b => {
+        b.className = Number(b.dataset.scene) === currentScene
+          ? 'scene-btn text-left p-2.5 rounded-xl bg-white/15 border border-emerald-400/60 text-[11px] font-semibold text-white transition'
+          : 'scene-btn text-left p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-zinc-400 hover:bg-white/10 transition';
+      });
+    }
+    function startDemoLoop(){ if(demoTimer)clearInterval(demoTimer); demoTimer = setInterval(()=>{ if(demoPlaying){ currentScene=(currentScene+1)%DEMO_SCENES.length; renderDemoScene(); } }, 4200); }
+    function jumpDemoScene(i){ currentScene=i; renderDemoScene(); }
+    function toggleDemoVideoPlay(){ demoPlaying=!demoPlaying; document.getElementById('vid-play-btn').textContent = demoPlaying ? 'Pause Demo' : 'Play Demo'; }
+
+    // Hero Auto-Sliding 4-Slide Carousel
+    let heroSlide = 0, heroPaused = false, heroTimer = null;
+    function goHeroSlide(idx) {
+      const total = 4;
+      heroSlide = ((idx % total) + total) % total;
+      const track = document.getElementById('hero-carousel-track');
+      if (track) track.style.transform = `translateX(-${heroSlide * 100}%)`;
+      document.querySelectorAll('.hero-dot').forEach((d, i) => {
+        d.className = i === heroSlide
+          ? 'hero-dot h-1.5 w-6 rounded-full bg-indigo-500 transition-all duration-300'
+          : 'hero-dot h-1.5 w-1.5 rounded-full bg-zinc-400/50 hover:bg-zinc-400 transition-all duration-300';
+      });
+    }
+    function stepHeroSlide(delta) { goHeroSlide(heroSlide + delta); }
+    function pauseHeroCarousel(p) { heroPaused = p; }
+    function startHeroCarousel() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => { if (!heroPaused) stepHeroSlide(1); }, 3500);
+    }
+
+    // Spotlight Mouse Glow & Scroll Reveal Observers
+    function initSpotlightAndReveal(){
+      document.addEventListener('pointermove', e => {
+        const card = e.target.closest?.('.spotlight');
+        if(!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }, { passive: true });
+
+      if('IntersectionObserver' in window){
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(en => { if(en.isIntersecting){ en.target.classList.add('is-visible'); obs.unobserve(en.target); } });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn){
+      const el = document.getElementById(inputId);
+      if(!el) return;
+      const show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      if(window.lucide) lucide.createIcons();
+    }
+
+    const STORE = {THEME:'cp6_theme',ACCENT:'cp6_accent',SB_URL:'cp6_sb_url',SB_ANON:'cp6_sb_anon',YT_CID:'cp6_yt_cid',PAYS:'cp6_pays',USERS:'cp6_users',QUEUE:'cp6_queue',STRATEGY:'cp6_strategy',AUDITS:'cp6_audits'};
+    const SESS = {API:'cp6_gemini',YT_TOKEN:'cp6_yt_tok',MODE:'cp6_mode',VIEW:'cp6_view'};
+    let supabaseClient=null, analyticsChartInst=null;
+    let state = {
+      mode:'marketing',activeView:'schedule',theme:'dark',accent:'indigo',authTab:'login',
+      sbUrl:'',sbAnon:'',sbConnected:false,
+      ytClientId:'',ytAccessToken:'',ytConnected:false,
+      apiKey:'',user:null,profilePlan:'FREE',pendingUtr:false,
+      pendingDashboardView:null,pendingOpenPay:false,
+      liveChannel:null,connectedChannelIds:[],liveVideos:[],
+      scheduledQueue:[],auditReports:[],stagedClips:[],
+      chartType:'bar',isPackaging:false,isUploading:false,
+      aiStrategy:{version:'v1.0',defaultSlotIST:'19:00'}
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const ytUri = generateYouTubeBadgePNG(), gemUri = generateGeminiBadgePNG(), rlsUri = generateRLSBadgePNG(), ghUri = generateGitHubBadgePNG();
+      document.querySelectorAll('.yt-png-badge').forEach(i => i.src = ytUri);
+      document.querySelectorAll('.gemini-png-badge').forEach(i => i.src = gemUri);
+      document.querySelectorAll('.rls-png-badge').forEach(i => i.src = rlsUri);
+      document.querySelectorAll('.github-png-badge').forEach(i => i.src = ghUri);
+
+      try {
+        const t=localStorage.getItem(STORE.THEME), a=localStorage.getItem(STORE.ACCENT);
+        const su=GLOBAL_CFG.SUPABASE_URL||'', sa=GLOBAL_CFG.SUPABASE_ANON_KEY||'', cid=GLOBAL_CFG.GOOGLE_OAUTH_CLIENT_ID||'';
+        const k=sessionStorage.getItem(SESS.API)||'', yt=sessionStorage.getItem(SESS.YT_TOKEN)||'';
+        if(t)state.theme=t; if(a)state.accent=a;
+        if(su)state.sbUrl=su; if(sa)state.sbAnon=sa; if(cid)state.ytClientId=cid;
+        if(k){state.apiKey=k;document.getElementById('gemini-key-input').value=k;}
+        if(yt){state.ytAccessToken=yt;document.getElementById('yt-token-input').value=yt;}
+        const oauthNote=document.getElementById('yt-oauth-status-note');
+        if(oauthNote)oauthNote.textContent=cid?'Google OAuth ready — click Authorize to connect your YouTube channel.':'Google OAuth not configured yet — paste an access token below.';
+      } catch(e){}
+
+      applyThemeAndAccent();
+      renderDemoScene();
+      startDemoLoop();
+      startHeroCarousel();
+      initSpotlightAndReveal();
+      if(state.sbUrl&&state.sbAnon)initSupabaseClient(true);
+      if(state.ytAccessToken)fetchRealYouTubeChannelData(true);
+      updateConnectionBadges();
+      renderAll();
+      if(window.lucide)lucide.createIcons();
+    });
+
+    function openModal(id){const m=document.getElementById(id);m.classList.remove('hidden');m.classList.add('flex');if(window.lucide)lucide.createIcons();}
+    function closeModal(id){const m=document.getElementById(id);m.classList.add('hidden');m.classList.remove('flex');}
+
+    function switchMode(m){
+      if(m==='app' && !state.user){openAuthModal('login');showToast('Please log in to access your Creator Dashboard.','info');return;}
+      state.mode=m;
+      try{sessionStorage.setItem(SESS.MODE,m);}catch(e){}
+      ['marketing','app'].forEach(k=>document.getElementById(`mode-${k}`).classList.toggle('hidden',m!==k));
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(m==='app')navigate(state.activeView||'schedule');
+      if(window.lucide)lucide.createIcons();
+    }
+    function openUserDashboard(v='schedule'){
+      if(!state.user){state.pendingDashboardView=v;openAuthModal('login');return;}
+      closeModal('auth-modal');state.activeView=v;switchMode('app');
+    }
+    function navigate(v){
+      if(!state.user){state.pendingDashboardView=v;openAuthModal('login');return;}
+      state.activeView=v;
+      try{sessionStorage.setItem(SESS.MODE,'app');if(v!=='video-detail')sessionStorage.setItem(SESS.VIEW,v);}catch(e){}
+      document.querySelectorAll('.view-section').forEach(el=>el.classList.add('hidden'));
+      document.getElementById(`view-${v}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('nav-active',b.dataset.nav===v));
+      const titles={schedule:'Creator Dashboard',packager:'Bulk Video Upload',analytics:'Live Analytics & Audit',pro:'Pro Studio Hub',vault:'Settings & Guide','video-detail':'Video Details'};
+      document.getElementById('page-title').textContent=titles[v]||'Creator Dashboard';
+      toggleMobileSidebar(false);if(v==='analytics')renderLiveChart();if(v==='pro')renderProDashboard();if(window.lucide)lucide.createIcons();
+    }
+    function toggleMobileSidebar(o){document.getElementById('sidebar').classList.toggle('-translate-x-full',!o);document.getElementById('mobile-backdrop').classList.toggle('hidden',!o);}
+
+    function applyThemeAndAccent(){document.documentElement.classList.toggle('dark',state.theme==='dark');document.documentElement.setAttribute('data-accent',state.accent);}
+    function toggleThemeMode(){state.theme=state.theme==='dark'?'light':'dark';try{localStorage.setItem(STORE.THEME,state.theme);}catch(e){}applyThemeAndAccent();}
+    function setAccent(a){state.accent=a;try{localStorage.setItem(STORE.ACCENT,a);}catch(e){}applyThemeAndAccent();}
+
+    function copyUpiId(){
+      const done=()=>{showToast(`Copied UPI ID: ${OFFICIAL_UPI_ID}`,'success');const btn=document.getElementById('copy-upi-btn');if(btn){btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500);}};
+      if(navigator.clipboard?.writeText){navigator.clipboard.writeText(OFFICIAL_UPI_ID).then(done).catch(()=>fallbackCopy(OFFICIAL_UPI_ID,done));}
+      else fallbackCopy(OFFICIAL_UPI_ID,done);
+    }
+    function fallbackCopy(text,cb){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){showToast('Copy failed — select manually','warn');}ta.remove();}
+
+    function openPayModal(){
+      if(!state.user){state.pendingOpenPay=true;openAuthModal('login');showToast('Please sign in first to link your ₹99 Pro upgrade to your account.','info');return;}
+      if(state.user?.email)document.getElementById('pay-email').value=state.user.email;
+      document.getElementById('pay-pending-banner').classList.toggle('hidden',!state.pendingUtr);
+      openModal('pay-modal');
+    }
+    function requireProFeature(featureName){
+      if(state.profilePlan==='PRO')return true;
+      showToast(`${featureName} is a Creator Pro (₹99/mo) feature — upgrade via UPI to unlock!`,'warn');
+      openPayModal();
+      return false;
+    }
+
+    async function submitPaymentRequest(e){
+      e.preventDefault();
+      if(!state.user){openAuthModal('login');return;}
+      const email=document.getElementById('pay-email').value.trim().toLowerCase();
+      const utr=document.getElementById('pay-utr').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast('Enter a valid email address.','warn');return;}
+      if(!/^[A-Za-z0-9\-]{6,32}$/.test(utr)){showToast('UTR must be 6–32 alphanumeric characters.','warn');return;}
+      const btn=document.getElementById('pay-submit-btn');btn.disabled=true;btn.textContent='Submitting...';
+      const req={id:'PAY-'+Date.now().toString(36).toUpperCase(),user_id:state.user.id,user_email:email,plan_name:'Creator Pro',amount_inr:99,upi_id:OFFICIAL_UPI_ID,utr_ref:utr,status:'PENDING',created_at:new Date().toISOString()};
+      if(supabaseClient&&state.sbConnected){
+        try{
+          const {error}=await supabaseClient.from('payment_requests').insert(req);
+          if(error){btn.disabled=false;btn.textContent='Submit ₹99 Payment for Activation';showToast(`Could not submit payment: ${error.message}`,'warn');return;}
+        }catch(err){btn.disabled=false;btn.textContent='Submit ₹99 Payment for Activation';showToast('Network error submitting payment.','warn');return;}
+      }
+      state.pendingUtr=true;
+      btn.disabled=false;btn.textContent='Submit ₹99 Payment for Activation';
+      document.getElementById('pay-utr').value='';
+      document.getElementById('pay-pending-banner').classList.remove('hidden');
+      updateConnectionBadges();
+      renderProDashboard();
+      closeModal('pay-modal');
+      showToast(`₹99 Pro UTR (${utr}) submitted — Owner notified for verification!`,'success');
+    }
+
+    function openAuthModal(tab='login'){setAuthTab(tab);openModal('auth-modal');}
+    function setAuthTab(tab){
+      state.authTab=tab;const s=tab==='signup';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden',!s);
+      document.getElementById('auth-heading').textContent=s?'Create your free account':'Welcome back';
+      document.getElementById('auth-subheading').textContent=s?'Launch your private YouTube automation workspace in seconds.':'Sign in to access your private YouTube automation workspace.';
+      document.getElementById('auth-submit-btn').innerHTML=`<span>${s?'Create Free Account':'Sign In to Creator Dashboard'}</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>`;
+      document.getElementById('auth-tab-login').className=s?'py-2 rounded-lg text-xs font-medium text-sec hover:text-[var(--text-primary)] transition':'py-2 rounded-lg text-xs font-semibold btn-accent';
+      document.getElementById('auth-tab-signup').className=s?'py-2 rounded-lg text-xs font-semibold btn-accent':'py-2 rounded-lg text-xs font-medium text-sec hover:text-[var(--text-primary)] transition';
+      if(window.lucide)lucide.createIcons();
+    }
+
+    async function initSupabaseClient(silent=false){
+      if(!state.sbUrl||!state.sbAnon||typeof window.supabase==='undefined')return;
+      try{
+        supabaseClient=window.supabase.createClient(state.sbUrl,state.sbAnon);
+        state.sbConnected=true;
+        const {data:{session}}=await supabaseClient.auth.getSession();
+        if(session?.user){
+          state.user={id:session.user.id,email:session.user.email,name:session.user.user_metadata?.display_name||session.user.email.split('@')[0]};
+          await loadTenantDataFromSupabase();
+          let savedMode='',savedView='schedule';
+          try{savedMode=sessionStorage.getItem(SESS.MODE)||'';savedView=sessionStorage.getItem(SESS.VIEW)||'schedule';}catch(e){}
+          const fromOAuth=window.location.hash.includes('access_token=');
+          if(fromOAuth){
+            try{history.replaceState(null,'',window.location.pathname);}catch(e){}
+            state.activeView='schedule';
+            switchMode('app');
+          }else if(savedMode!=='marketing'){
+            state.activeView=savedView;
+            switchMode('app');
+          }
+        }
+        updateConnectionBadges();renderAll();
+        if(!silent)showToast('Workspace connected securely!','success');
+      }catch(e){state.sbConnected=false;updateConnectionBadges();}
+    }
+
+    async function loadTenantDataFromSupabase(){
+      if(!supabaseClient||!state.user)return;
+      try{
+        const [profRes,payRes,queueRes,auditRes,stratRes] = await Promise.all([
+          supabaseClient.from('profiles').select('plan,status,display_name').eq('id',state.user.id).maybeSingle(),
+          supabaseClient.from('payment_requests').select('status').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(5),
+          supabaseClient.from('upload_queue').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(50),
+          supabaseClient.from('analytics_audits').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(20),
+          supabaseClient.from('ai_strategy').select('*').eq('user_id',state.user.id).maybeSingle()
+        ]);
+        if(profRes.data){state.profilePlan=(profRes.data.plan||'FREE').toUpperCase();if(profRes.data.display_name)state.user.name=profRes.data.display_name;}
+        if(payRes.data)state.pendingUtr=payRes.data.some(p=>p.status==='PENDING')&&state.profilePlan!=='PRO';
+        if(queueRes.data?.length){state.scheduledQueue=queueRes.data.map(r=>({id:r.id,title:r.title,description:r.description||'',tags:r.tags||'',schedule:r.schedule_ist,status:r.status,views:r.youtube_video_id?`YT: ${r.youtube_video_id}`:'Queued',youtubeVideoId:r.youtube_video_id||''}));}
+        if(auditRes.data?.length){state.auditReports=auditRes.data.map(a=>({title:a.title,summary:a.summary,slot:a.recommended_slot_ist,createdAt:a.created_at}));}
+        if(stratRes.data){state.aiStrategy={version:stratRes.data.version||'v1.0',defaultSlotIST:stratRes.data.default_slot_ist||'19:00'};}
+      }catch(e){}
+    }
+
+    async function handleGoogleSignIn(){
+      if(!supabaseClient||!state.sbConnected){showToast('Workspace connection unavailable. Please try again.','warn');return;}
+      try{
+        const redirectTo=`${window.location.origin}${window.location.pathname}`;
+        const {error}=await supabaseClient.auth.signInWithOAuth({
+          provider:'google',
+          options:{redirectTo,queryParams:{prompt:'select_account'}}
+        });
+        if(error){showToast(error.message||'Google sign-in unavailable — enable Google provider in Supabase Auth.','warn');}
+      }catch(e){showToast('Could not start Google Sign-In.','warn');}
+    }
+
+    async function handleAuthSubmit(e){
+      e.preventDefault();
+      if(!supabaseClient||!state.sbConnected){showToast('Workspace connection unavailable. Please try again.','warn');return;}
+      const email=document.getElementById('auth-email').value.trim().toLowerCase();
+      const pw=document.getElementById('auth-password').value;
+      const name=document.getElementById('auth-name').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast('Enter a valid email address.','warn');return;}
+      if(pw.length<6){showToast('Password must be at least 6 characters.','warn');return;}
+      const btn=document.getElementById('auth-submit-btn');btn.disabled=true;
+      try{
+        const res=state.authTab==='signup'
+          ? await supabaseClient.auth.signUp({email,password:pw,options:{data:{display_name:name||email.split('@')[0]}}})
+          : await supabaseClient.auth.signInWithPassword({email,password:pw});
+        if(res.error){showToast(res.error.message,'warn');return;}
+        if(res.data?.user){
+          state.user={id:res.data.user.id,email:res.data.user.email,name:name||email.split('@')[0]};
+          state.scheduledQueue=[];state.auditReports=[];state.liveVideos=[];state.liveChannel=null;
+          await loadTenantDataFromSupabase();
+          closeModal('auth-modal');
+          const nextView=state.pendingDashboardView||'schedule';
+          state.pendingDashboardView=null;
+          openUserDashboard(nextView);
+          updateConnectionBadges();renderAll();
+          if(state.pendingOpenPay){state.pendingOpenPay=false;openPayModal();}
+          showToast(state.authTab==='signup'?'Account created! Check email if confirmation is enabled.':'Signed in securely!','success');
+        }
+      } finally { btn.disabled=false; }
+    }
+
+    async function handleSignOutOrLogin(){
+      if(supabaseClient){try{await supabaseClient.auth.signOut();}catch(e){}}
+      state.user=null;state.profilePlan='FREE';state.pendingUtr=false;
+      state.liveChannel=null;state.liveVideos=[];state.connectedChannelIds=[];
+      state.scheduledQueue=[];state.auditReports=[];state.stagedClips=[];
+      state.ytAccessToken='';state.ytConnected=false;state.apiKey='';
+      try{
+        sessionStorage.removeItem(SESS.YT_TOKEN);sessionStorage.removeItem(SESS.API);sessionStorage.removeItem(SESS.MODE);sessionStorage.removeItem(SESS.VIEW);
+        localStorage.removeItem(STORE.QUEUE);localStorage.removeItem(STORE.AUDITS);localStorage.removeItem(STORE.STRATEGY);localStorage.removeItem(STORE.PAYS);localStorage.removeItem(STORE.USERS);
+      }catch(e){}
+      const gk=document.getElementById('gemini-key-input');if(gk)gk.value='';
+      const yt=document.getElementById('yt-token-input');if(yt)yt.value='';
+      updateConnectionBadges();renderAll();switchMode('marketing');
+      showToast('Signed out & session keys wiped.','info');
+    }
+
+    function authorizeYouTubeOAuth(){
+      const cid=state.ytClientId||GLOBAL_CFG.GOOGLE_OAUTH_CLIENT_ID||'';
+      if(!cid.includes('.apps.googleusercontent.com')){showToast('Google OAuth Client ID is not configured yet — paste an access token below.','warn');return;}
+      if(typeof google==='undefined'||!google.accounts?.oauth2){showToast('Google Identity script not loaded — paste Access Token below.','warn');return;}
+      google.accounts.oauth2.initTokenClient({
+        client_id:cid,
+        scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl',
+        callback:r=>{if(r.access_token){state.ytAccessToken=r.access_token;try{sessionStorage.setItem(SESS.YT_TOKEN,r.access_token);}catch(e){}fetchRealYouTubeChannelData(false);}}
+      }).requestAccessToken();
+    }
+    function connectYouTubeToken(){
+      const t=document.getElementById('yt-token-input').value.trim();
+      if(t.length<20){showToast('Paste a valid OAuth access token (ya29...)','warn');return;}
+      state.ytAccessToken=t;try{sessionStorage.setItem(SESS.YT_TOKEN,t);}catch(e){}
+      fetchRealYouTubeChannelData(false);
+    }
+
+    async function fetchRealYouTubeChannelData(silent=false){
+      if(!state.ytAccessToken)return;
+      const headers={Authorization:`Bearer ${state.ytAccessToken}`};
+      try{
+        const r=await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true',{headers});
+        if(r.status===401){
+          state.ytAccessToken='';state.ytConnected=false;
+          try{sessionStorage.removeItem(SESS.YT_TOKEN);}catch(e){}
+          const ytInp=document.getElementById('yt-token-input');if(ytInp)ytInp.value='';
+          updateConnectionBadges();
+          if(!silent)showToast('YouTube token expired — please reconnect in Settings.','warn');
+          return;
+        }
+        if(!r.ok){if(!silent)showToast(`YouTube API error (${r.status}): check OAuth token & scopes.`,'warn');return;}
+        const ch=(await r.json()).items?.[0];
+        if(!ch){if(!silent)showToast('No YouTube channel found for this Google account.','warn');return;}
+        if(state.profilePlan!=='PRO' && state.connectedChannelIds.length>=1 && !state.connectedChannelIds.includes(ch.id)){
+          showToast('Free Tier supports 1 channel. Upgrade to Creator Pro (₹99/mo) for unlimited Brand Accounts!','warn');
+          openPayModal();return;
+        }
+        if(!state.connectedChannelIds.includes(ch.id))state.connectedChannelIds.push(ch.id);
+        state.liveChannel={id:ch.id,title:ch.snippet.title,subscribers:Number(ch.statistics.subscriberCount||0),views:Number(ch.statistics.viewCount||0),videoCount:Number(ch.statistics.videoCount||0),uploads:ch.contentDetails?.relatedPlaylists?.uploads};
+        state.ytConnected=true;
+        if(state.liveChannel.uploads){
+          const pl=await(await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=12&playlistId=${encodeURIComponent(state.liveChannel.uploads)}`,{headers})).json();
+          const ids=(pl.items||[]).map(i=>i.contentDetails?.videoId).filter(Boolean);
+          if(ids.length){
+            const vd=await(await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=${encodeURIComponent(ids.join(','))}`,{headers})).json();
+            state.liveVideos=(vd.items||[]).map(v=>({id:v.id,title:v.snippet.title,thumbUrl:v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.default?.url||'',schedule:(v.status?.publishAt||v.snippet.publishedAt||'').replace('T',' ').slice(0,16),status:v.status?.privacyStatus==='private'&&v.status?.publishAt?'SCHEDULED':'PUBLISHED',viewsNum:Number(v.statistics?.viewCount||0),views:`${Number(v.statistics?.viewCount||0).toLocaleString()} views`}));
+          }
+        }
+        updateConnectionBadges();renderAll();
+        if(!silent)showToast(`Loaded LIVE data for "${state.liveChannel.title}"!`,'success');
+      }catch(e){if(!silent)showToast('Network error fetching YouTube channel data.','warn');}
+    }
+    async function syncAllRealTimeData(){
+      if(!state.ytAccessToken){showToast('Connect YouTube in Settings first!','warn');navigate('vault');return;}
+      await fetchRealYouTubeChannelData(false);
+    }
+
+    function istToUtcIso(istStr){
+      const m=String(istStr||'').trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?/);
+      if(!m)return null;
+      const d=new Date(`${m[1]}T${m[2]}:${m[3]||'00'}+05:30`);
+      return isNaN(d.getTime())?null:d.toISOString();
+    }
+
+    function handleDragOver(e){e.preventDefault();document.getElementById('dropzone').classList.add('border-emerald-500');}
+    function handleDragLeave(){document.getElementById('dropzone').classList.remove('border-emerald-500');}
+    function handleDropFiles(e){e.preventDefault();handleDragLeave();stageFiles(e.dataTransfer?.files);}
+    function handleFileSelect(e){stageFiles(e.target.files);e.target.value='';}
+
+    function extractVideoFrame(file){
+      return new Promise(resolve=>{
+        try{
+          const url=URL.createObjectURL(file),video=document.createElement('video');
+          video.preload='metadata';video.muted=true;video.playsInline=true;video.src=url;
+          const cleanup=()=>{try{URL.revokeObjectURL(url);}catch(e){}};
+          video.onloadeddata=()=>{video.currentTime=Math.min(1,video.duration?video.duration*0.1:0.5);};
+          video.onseeked=()=>{try{const c=document.createElement('canvas');c.width=320;c.height=180;c.getContext('2d').drawImage(video,0,0,c.width,c.height);const dataUrl=c.toDataURL('image/jpeg',0.72);cleanup();resolve(dataUrl);}catch(e){cleanup();resolve('');}};
+          video.onerror=()=>{cleanup();resolve('');};
+          setTimeout(()=>{cleanup();resolve('');},3500);
+        }catch(e){resolve('');}
+      });
+    }
+
+    async function stageFiles(fl){
+      const files=Array.from(fl||[]).filter(f=>/\.(mp4|mov|webm)$/i.test(f.name)||f.type.startsWith('video/'));
+      if(!files.length){showToast('Please select .mp4, .mov, or .webm video files.','warn');return;}
+      const base=new Date();
+      for(const f of files){
+        const d=new Date(base.getTime()+(state.stagedClips.length+1)*86400000);
+        const dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${state.aiStrategy.defaultSlotIST}`;
+        const clip={uid:'VID-'+Math.random().toString(36).slice(2,7).toUpperCase(),file:f,filename:f.name,sizeMB:(f.size/1048576).toFixed(1),previewUrl:'',thumbFile:null,thumbPreviewUrl:'',title:f.name.replace(/\.[^/.]+$/,'').replace(/[_-]+/g,' ').trim(),description:'',tags:'#shorts #youtube',isShort:true,schedule:dt,progress:0,uploadStatus:'READY',youtubeVideoId:'',error:'',packaging:false};
+        state.stagedClips.push(clip);
+        renderPackager();
+        extractVideoFrame(f).then(img=>{if(img){clip.previewUrl=img;renderPackager();}});
+      }
+      showToast(`Staged ${files.length} video(s) for packaging & upload.`,'success');
+    }
+
+    function autoSpaceSchedules(){
+      const base=new Date();
+      state.stagedClips.forEach((c,i)=>{const d=new Date(base.getTime()+(i+1)*86400000);c.schedule=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${state.aiStrategy.defaultSlotIST}`;});
+      renderPackager();showToast('Auto-spaced schedule dates by +1 day in IST!','info');
+    }
+    function handleThumbSelect(i,e){const f=e.target.files?.[0];if(!f)return;const c=state.stagedClips[i];if(!c)return;c.thumbFile=f;const reader=new FileReader();reader.onload=()=>{c.thumbPreviewUrl=String(reader.result||'');renderPackager();};reader.readAsDataURL(f);}
+    function removeStagedClip(i){state.stagedClips.splice(i,1);renderPackager();}
+
+    function renderPackager(){
+      const tb=document.getElementById('packager-toolbar'),l=document.getElementById('packager-list'),sb=document.getElementById('nav-staged-badge');
+      if(!state.stagedClips.length){tb.classList.add('hidden');l.innerHTML='';sb.classList.add('hidden');return;}
+      tb.classList.remove('hidden');sb.classList.remove('hidden');sb.textContent=state.stagedClips.length;
+      document.getElementById('batch-count-pill').textContent=`${state.stagedClips.length} video(s) staged`;
+      l.innerHTML=state.stagedClips.map((c,i)=>{
+        const thumb=c.thumbPreviewUrl||c.previewUrl;
+        const statusColor=c.uploadStatus==='UPLOADED'?'text-emerald-400':c.uploadStatus==='FAILED'?'text-rose-400':c.uploadStatus==='UPLOADING'?'text-sky-400':'text-accent';
+        return `<div class="card spotlight rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0"><span class="font-mono ${statusColor} font-bold">${escapeHtml(c.uid)} · ${escapeHtml(c.uploadStatus)}</span><div class="text-[11px] text-mut truncate">${escapeHtml(c.filename)} (${escapeHtml(c.sizeMB)} MB)</div></div>
+            <button type="button" onclick="removeStagedClip(${i})" aria-label="Remove video" class="p-1 text-mut hover:text-rose-500">✕</button>
+          </div>
+          <div class="flex gap-3">
+            <div class="w-24 h-28 rounded-xl card-elevated overflow-hidden shrink-0 relative flex items-center justify-center border border-sub">
+              ${thumb?`<img src="${thumb}" alt="Preview" class="w-full h-full object-cover"/>`:`<span class="text-[10px] text-mut font-mono text-center px-1">${c.packaging?'AI...':'No Frame'}</span>`}
+              <label class="absolute bottom-1 left-1 right-1 text-[9px] text-center bg-black/75 text-white rounded py-0.5 cursor-pointer hover:bg-black">9:16 Thumb<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleThumbSelect(${i},event)"/></label>
+            </div>
+            <div class="flex-1 space-y-2 min-w-0">
+              ${c.packaging?`<div class="h-8 rounded-xl skeleton"></div><div class="h-12 rounded-xl skeleton"></div>`:`
+              <input value="${escapeHtml(c.title)}" oninput="state.stagedClips[${i}].title=this.value" placeholder="Viral SEO Title" class="w-full input-base rounded-xl px-3 py-1.5 text-xs font-semibold"/>
+              <textarea rows="2" oninput="state.stagedClips[${i}].description=this.value" placeholder="SEO description &amp; hook..." class="w-full input-base rounded-xl px-3 py-1.5 text-[11px] resize-none">${escapeHtml(c.description)}</textarea>`}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <input value="${escapeHtml(c.tags)}" oninput="state.stagedClips[${i}].tags=this.value" placeholder="#shorts #viral" class="sm:col-span-5 input-base rounded-xl px-3 py-1.5 text-[11px] font-mono"/>
+            <input value="${escapeHtml(c.schedule)}" oninput="state.stagedClips[${i}].schedule=this.value" placeholder="YYYY-MM-DD HH:MM" class="sm:col-span-5 input-base rounded-xl px-3 py-1.5 text-[11px] font-mono"/>
+            <label class="sm:col-span-2 flex items-center justify-center gap-1.5 text-[11px] cursor-pointer select-none"><input type="checkbox" ${c.isShort?'checked':''} onchange="state.stagedClips[${i}].isShort=this.checked" class="accent-emerald-500"/> Short</label>
+          </div>
+          ${c.uploadStatus==='UPLOADING'||c.progress>0?`<div class="space-y-1"><div class="w-full h-2 bg-zinc-800/60 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all" style="width:${c.progress}%"></div></div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${c.uploadStatus==='UPLOADED'?'Uploaded &amp; Scheduled':'Uploading to YouTube v3...'}</span><span>${c.progress}%</span></div></div>`:''}
+          ${c.youtubeVideoId?`<div class="text-[11px] font-mono text-emerald-400">YouTube ID: <a href="https://youtube.com/watch?v=${encodeURIComponent(c.youtubeVideoId)}" target="_blank" rel="noopener noreferrer" class="underline">${escapeHtml(c.youtubeVideoId)} ↗</a></div>`:''}
+          ${c.error?`<div class="text-[11px] text-rose-400">${escapeHtml(c.error)}</div>`:''}
+        </div>`;
+      }).join('');
+    }
+
+    async function generateAllPackages(){
+      if(!state.stagedClips.length)return;
+      if(!state.apiKey){showToast('Add your free BYOK Gemini API key in Settings first!','warn');navigate('vault');return;}
+      if(state.isPackaging)return;
+      state.isPackaging=true;const btn=document.getElementById('btn-gen-packages');btn.disabled=true;btn.textContent='Packaging with Gemini 2.5...';
+      let okCount=0,failCount=0;
+      for(const c of state.stagedClips){
+        c.packaging=true;c.error='';renderPackager();
+        try{
+          const prompt=`You are a viral YouTube Shorts & video SEO strategist for Indian + global audiences. Generate a catchy Hinglish/English package for this video:\nFilename: ${c.filename}\nDraft Title: ${c.title}\nFormat: ${c.isShort?'YouTube Short (9:16 vertical)':'Long-form YouTube Video'}\nReturn STRICT JSON only: {"title":"max 90 chars viral title","description":"2-3 engaging lines with hook and CTA","tags":"#tag1 #tag2 #tag3 #tag4 #tag5"}`;
+          const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+          if(res.status===429){c.error='Gemini rate limit (429) — wait a moment & retry.';failCount++;continue;}
+          if(!res.ok){c.error=`Gemini API error (${res.status}). Check your key.`;failCount++;continue;}
+          const data=await res.json();
+          const rawText=data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}';
+          let parsed={};try{parsed=JSON.parse(rawText.replace(/^```json\s*|\s*```$/g,'').trim());}catch(pe){c.error='Could not parse Gemini JSON response.';failCount++;continue;}
+          if(parsed.title)c.title=String(parsed.title).slice(0,100);
+          if(parsed.description)c.description=String(parsed.description).slice(0,4500);
+          if(parsed.tags)c.tags=Array.isArray(parsed.tags)?parsed.tags.join(' '):String(parsed.tags);
+          if(c.isShort && !/#shorts/i.test(c.title+' '+c.tags))c.tags=(c.tags+' #shorts').trim();
+          okCount++;
+        }catch(err){c.error='Network error calling Gemini API.';failCount++;}
+        finally{c.packaging=false;renderPackager();}
+      }
+      state.isPackaging=false;btn.disabled=false;btn.textContent='Auto-Package with BYOK Gemini';
+      showToast(`Gemini packaged ${okCount} video(s)${failCount?`, ${failCount} failed`:''}!`,failCount?'warn':'success');
+    }
+
+    async function uploadAllToYouTube(){
+      if(!state.stagedClips.length)return;
+      if(!state.ytAccessToken){showToast('Connect YouTube OAuth (with upload scope) in Settings first!','warn');navigate('vault');return;}
+      if(state.isUploading)return;
+      state.isUploading=true;const btn=document.getElementById('btn-upload-yt');btn.disabled=true;btn.textContent='Uploading to YouTube...';
+      for(const c of state.stagedClips){
+        if(c.uploadStatus==='UPLOADED')continue;
+        if(!c.file){c.error='No video file attached.';c.uploadStatus='FAILED';renderPackager();continue;}
+        c.uploadStatus='UPLOADING';c.progress=2;c.error='';renderPackager();
+        try{
+          const publishAtUtc=istToUtcIso(c.schedule);
+          const tagList=(c.tags||'').split(/[\s,]+/).map(t=>t.replace(/^#/,'').trim()).filter(Boolean).slice(0,15);
+          const metadata={snippet:{title:(c.title||c.filename).slice(0,100),description:c.description||c.tags||'',tags:tagList,categoryId:'22'},status:{privacyStatus:'private',selfDeclaredMadeForKids:false},paidProductPlacementDetails:{hasPaidProductPlacement:false}};
+          if(publishAtUtc && new Date(publishAtUtc).getTime()>Date.now()+60000)metadata.status.publishAt=publishAtUtc;
+          const initRes=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,paidProductPlacementDetails',{method:'POST',headers:{Authorization:`Bearer ${state.ytAccessToken}`,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Length':String(c.file.size),'X-Upload-Content-Type':c.file.type||'video/mp4'},body:JSON.stringify(metadata)});
+          if(!initRes.ok){const errTxt=await initRes.text().catch(()=>'');throw new Error(`Init failed (${initRes.status}): ${errTxt.slice(0,140)}`);}
+          const uploadUrl=initRes.headers.get('Location');if(!uploadUrl)throw new Error('YouTube did not return resumable upload URL.');
+          const ytData=await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl,true);xhr.setRequestHeader('Content-Type',c.file.type||'video/mp4');xhr.upload.onprogress=ev=>{if(ev.lengthComputable){c.progress=Math.max(5,Math.round((ev.loaded/ev.total)*95));renderPackager();}};xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){try{resolve(JSON.parse(xhr.responseText));}catch(e){resolve({});}}else reject(new Error(`Upload failed (${xhr.status})`));};xhr.onerror=()=>reject(new Error('Network error during video upload.'));xhr.send(c.file);});
+          const videoId=ytData.id||'';c.youtubeVideoId=videoId;c.progress=100;c.uploadStatus='UPLOADED';
+          if(videoId && c.thumbFile){try{await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,{method:'POST',headers:{Authorization:`Bearer ${state.ytAccessToken}`,'Content-Type':c.thumbFile.type||'image/jpeg'},body:c.thumbFile});}catch(te){}}
+          await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule_ist:c.schedule,is_short:c.isShort,status:'UPLOADED',youtube_video_id:videoId,last_error:null});
+          showToast(`Uploaded "${c.title}" to YouTube!`,'success');
+        }catch(err){
+          c.uploadStatus='FAILED';c.error=err.message||'Upload failed.';
+          await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule_ist:c.schedule,is_short:c.isShort,status:'FAILED',youtube_video_id:null,last_error:c.error});
+          showToast(c.error,'warn');
+        }
+        renderPackager();
+      }
+      state.isUploading=false;btn.disabled=false;btn.textContent='Upload & Schedule on YouTube';
+    }
+
+    async function saveQueueItemToSupabase(row){if(!supabaseClient||!state.sbConnected||!state.user)return;try{await supabaseClient.from('upload_queue').upsert(row);}catch(e){}}
+    async function approveAllToQueue(){
+      for(const c of state.stagedClips){
+        const entry={id:c.uid,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule:c.schedule,isShort:c.isShort,status:c.uploadStatus==='UPLOADED'?'UPLOADED':'SCHEDULED',views:c.youtubeVideoId?`YT: ${c.youtubeVideoId}`:'Queued locally',youtubeVideoId:c.youtubeVideoId||''};
+        state.scheduledQueue.unshift(entry);
+        await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:entry.title,description:entry.description,tags:entry.tags,schedule_ist:entry.schedule,is_short:entry.isShort,status:entry.status,youtube_video_id:c.youtubeVideoId||null,last_error:c.error||null});
+      }
+      try{localStorage.setItem(STORE.QUEUE,JSON.stringify(state.scheduledQueue));}catch(e){}
+      state.stagedClips=[];renderPackager();renderAll();navigate('schedule');showToast('Saved batch to Schedule Queue!','success');
+    }
+
+    async function runRealYouTubeAudit(){
+      if(!requireProFeature('Auto-Adapting AI Audit'))return;
+      if(!state.liveVideos.length||!state.apiKey){showToast('Connect YouTube + BYOK Gemini Key first!','warn');navigate('vault');return;}
+      const btn=document.getElementById('btn-run-audit');btn.disabled=true;btn.textContent='Auditing...';
+      try{
+        const metrics=state.liveVideos.slice(0,10).map(v=>({title:v.title,views:v.viewsNum,status:v.status}));
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`Audit these REAL YouTube videos: ${JSON.stringify(metrics)}. Return strict JSON: {"title":"short finding title","summary":"2-sentence actionable recommendation","newSlot":"HH:MM in 24h IST format e.g. 19:30"}`}]}],generationConfig:{responseMimeType:'application/json'}})});
+        if(r.status===429){showToast('Gemini rate limit (429) — try again in a minute.','warn');return;}
+        if(!r.ok){showToast(`Gemini API error (${r.status}). Verify your key.`,'warn');return;}
+        const p=JSON.parse(((await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text||'{}').replace(/^```json\s*|\s*```$/g,'').trim());
+        const audit={id:'AUD-'+Date.now().toString(36).toUpperCase(),title:p.title||'Live Audit',summary:p.summary||'Audit completed.',slot:p.newSlot||state.aiStrategy.defaultSlotIST,createdAt:new Date().toISOString()};
+        state.auditReports.unshift(audit);
+        if(p.newSlot&&/^\d{2}:\d{2}$/.test(p.newSlot))state.aiStrategy.defaultSlotIST=p.newSlot;
+        try{localStorage.setItem(STORE.AUDITS,JSON.stringify(state.auditReports));localStorage.setItem(STORE.STRATEGY,JSON.stringify(state.aiStrategy));}catch(e){}
+        if(supabaseClient&&state.sbConnected&&state.user){
+          try{await supabaseClient.from('analytics_audits').insert({id:audit.id,user_id:state.user.id,channel_id:state.liveChannel?.id||null,title:audit.title,summary:audit.summary,recommended_slot_ist:audit.slot,raw_metrics:metrics});await supabaseClient.from('ai_strategy').upsert({user_id:state.user.id,default_slot_ist:state.aiStrategy.defaultSlotIST,updated_at:new Date().toISOString()});}catch(e){}
+        }
+        renderAll();showToast(`Live AI Audit saved! Active slot → ${state.aiStrategy.defaultSlotIST} IST`,'success');
+      }catch(e){showToast('Audit failed — verify Gemini key & network.','warn');}
+      finally{btn.disabled=false;btn.textContent='Run Live AI Audit';}
+    }
+
+    function setChartType(t){
+      state.chartType=t;
+      document.getElementById('chart-type-bar').className=t==='bar'?'px-3 py-1 rounded-lg font-semibold btn-accent':'px-3 py-1 rounded-lg font-medium text-sec';
+      document.getElementById('chart-type-line').className=t==='line'?'px-3 py-1 rounded-lg font-semibold btn-accent':'px-3 py-1 rounded-lg font-medium text-sec';
+      renderLiveChart();
+    }
+    function renderLiveChart(){
+      const e=document.getElementById('chart-empty-state'),w=document.getElementById('chart-canvas-wrap');
+      if(!state.liveVideos.length){e.classList.remove('hidden');w.classList.add('hidden');return;}
+      e.classList.add('hidden');w.classList.remove('hidden');
+      if(analyticsChartInst)analyticsChartInst.destroy();
+      analyticsChartInst=new Chart(document.getElementById('analyticsChart').getContext('2d'),{type:state.chartType,data:{labels:state.liveVideos.slice(0,10).map(v=>v.title.slice(0,18)+(v.title.length>18?'…':'')),datasets:[{label:'Views',data:state.liveVideos.slice(0,10).map(v=>v.viewsNum),backgroundColor:state.chartType==='bar'?'#10b981':'rgba(16,185,129,0.2)',borderColor:'#10b981',borderWidth:2,tension:0.35,fill:state.chartType==='line',borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+    }
+
+    const PRO_MODULES = [
+      {id:'multi-channel',icon:'layers',title:'Unlimited Brand Accounts',desc:'Manage multiple YouTube channels & switch workspaces instantly with isolated queues.',status:'Multi-Channel Active'},
+      {id:'auto-rescue',icon:'sparkles',title:'24/7 Auto-Rescue CTR Engine',desc:'Automatically spots underperforming titles/thumbnails and suggests high-CTR swaps.',status:'Monitoring Ready'},
+      {id:'ai-audit',icon:'trending-up',title:'Self-Adapting AI Slot Audits',desc:'Runs BYOK Gemini 2.5 Flash audits on live YouTube views and upgrades your winning IST slot.',status:'Winning Slot Engine'},
+      {id:'comment-auto',icon:'message-square-reply',title:'Comment & Phase 2 Auto-Pilot',desc:'Priority automated replies + cross-posting roadmap for Instagram Reels & faceless pipelines.',status:'Early Access Unlocked'}
+    ];
+
+    function renderProDashboard(){
+      const isPro=state.profilePlan==='PRO';
+      const strip=document.getElementById('pro-feature-strip');
+      if(strip){
+        strip.innerHTML=PRO_MODULES.map(m=>`<button type="button" onclick="${isPro?`navigate('${m.id==='ai-audit'?'analytics':'pro'}')`:`requireProFeature('${m.title}')`}" class="card spotlight hover-subtle rounded-2xl p-4 text-left space-y-1.5 border ${isPro?'border-indigo-500/25':'border-amber-500/25'}"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold truncate">${escapeHtml(m.title)}</span><span class="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold shrink-0 ${isPro?'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25':'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'}">${isPro?'UNLOCKED':'LOCKED'}</span></div><div class="text-[10px] text-mut">${isPro?escapeHtml(m.status):'Click to unlock · ₹99/mo'}</div></button>`).join('');
+      }
+      const title=document.getElementById('pro-hub-title'),desc=document.getElementById('pro-hub-desc'),cta=document.getElementById('pro-hub-cta-wrap'),grid=document.getElementById('pro-modules-grid');
+      if(title&&desc&&cta&&grid){
+        if(isPro){title.textContent='Creator Pro Studio — All Features Unlocked';desc.textContent='Your Creator Pro (₹99/mo) subscription is active. All unlimited Brand Account, Auto-Rescue CTR, and AI Audit automation modules are unlocked.';cta.innerHTML='<span class="px-4 py-2 rounded-2xl bg-indigo-500/12 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 font-mono font-bold text-xs">PRO ACTIVE</span>';}
+        else if(state.pendingUtr){title.textContent='Payment Pending Owner Verification';desc.textContent='We received your ₹99 UPI UTR reference. Once the owner approves it in the Admin Console, all Pro modules below unlock automatically.';cta.innerHTML='<span class="px-4 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400 font-mono font-bold text-xs">PENDING VERIFICATION</span>';}
+        else{title.textContent='Unlock Pro Studio Dashboard';desc.innerHTML='Free Tier gives you 1 YouTube channel &amp; bulk video staging forever. Upgrade to Creator Pro (₹99/mo via UPI <strong class="font-mono text-accent">yash38687-1@oksbi</strong>) to unlock all automation engines below.';cta.innerHTML='<button type="button" onclick="openPayModal()" class="px-5 py-2.5 rounded-2xl btn-accent font-semibold text-xs shadow-lg">Pay ₹99 via UPI to Unlock</button>';}
+        grid.innerHTML=PRO_MODULES.map(m=>`<div class="card spotlight hover-subtle rounded-3xl p-6 space-y-3 border ${isPro?'border-indigo-500/25':'border-sub'}"><div class="flex items-center justify-between"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${isPro?'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25':'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'}">${isPro?'PRO UNLOCKED':'PRO LOCKED · ₹99/MO'}</span><i data-lucide="${isPro?m.icon:'lock'}" class="w-4 h-4 ${isPro?'text-indigo-500 dark:text-indigo-400':'text-amber-500'}"></i></div><h3 class="font-display font-bold text-base tracking-tight">${escapeHtml(m.title)}</h3><p class="text-xs text-sec leading-relaxed">${escapeHtml(m.desc)}</p><div class="pt-1">${isPro?`<button type="button" onclick="${m.id==='ai-audit'?"navigate('analytics')":"showToast('"+escapeHtml(m.title)+" is active on your Pro workspace!','success')"}" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Open Module →</button>`:`<button type="button" onclick="openPayModal()" class="px-4 py-2 rounded-xl card-elevated hover-subtle border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold">${state.pendingUtr?'Pending Verification':'Upgrade ₹99 to Unlock'}</button>`}</div></div>`).join('');
+        if(window.lucide)lucide.createIcons();
+      }
+    }
+
+    function renderAll(){
+      const all=[...state.scheduledQueue,...state.liveVideos];
+      document.getElementById('kpi-sched-count').textContent=all.filter(x=>x.status==='SCHEDULED').length;
+      document.getElementById('kpi-pub-count').textContent=state.liveChannel?state.liveChannel.videoCount.toLocaleString():'—';
+      document.getElementById('kpi-active-slot').textContent=`${state.aiStrategy.defaultSlotIST} IST`;
+      document.getElementById('kpi-live-views').textContent=state.liveChannel?state.liveChannel.views.toLocaleString():'—';
+      document.getElementById('kpi-live-subs').textContent=state.liveChannel?`${state.liveChannel.subscribers.toLocaleString()} subs`:'Connect YouTube';
+      document.getElementById('nav-queue-badge').textContent=all.filter(x=>x.status==='SCHEDULED').length;
+      document.getElementById('schedule-calendar-wrap').innerHTML=all.length?all.map(item=>`<button type="button" onclick="openVideoDetail('${escapeHtml(item.id)}')" class="card spotlight hover-subtle rounded-2xl p-4 space-y-2.5 text-left w-full group"><div class="flex justify-between text-[11px]"><span class="font-mono text-accent font-bold">${escapeHtml(item.id)}</span><span class="badge-accent px-2 py-0.5 rounded-full text-[10px] font-bold">${escapeHtml(item.status)}</span></div>${item.thumbUrl?`<img src="${escapeHtml(item.thumbUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-32 rounded-xl object-cover"/>`:''}<div class="text-xs font-semibold leading-snug group-hover:text-accent transition">${escapeHtml(item.title)}</div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${escapeHtml(item.schedule)}</span><span>${escapeHtml(item.views)}</span></div><div class="text-[10px] text-accent font-semibold opacity-80 group-hover:opacity-100">View Details, Tags &amp; Comments →</div></button>`).join(''):`<div class="col-span-full card rounded-3xl p-12 text-center space-y-4"><div class="w-12 h-12 rounded-2xl bg-indigo-500/12 border border-indigo-500/20 text-indigo-500 dark:text-indigo-400 mx-auto flex items-center justify-center"><i data-lucide="video" class="w-6 h-6"></i></div><div class="space-y-1"><div class="font-display font-bold text-base">Zero Fake Data — Ready for Your Videos</div><p class="text-xs text-mut max-w-md mx-auto">Upload a batch of videos or authorize your YouTube channel to stream live telemetry and AI scheduling.</p></div><div class="flex flex-wrap justify-center gap-2.5 pt-1"><button type="button" onclick="navigate('packager')" class="px-5 py-2.5 rounded-xl btn-accent text-xs font-semibold">+ Bulk Upload Videos</button><button type="button" onclick="navigate('vault')" class="px-5 py-2.5 rounded-xl card-elevated hover-subtle text-xs font-semibold">Connect YouTube API →</button></div></div>`;
+      document.getElementById('audit-reports-list').innerHTML=state.auditReports.length?state.auditReports.map(r=>`<div class="card spotlight rounded-2xl p-5 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-accent">${escapeHtml(r.title)}</div>${r.slot?`<span class="font-mono text-[10px] badge-accent px-2 py-0.5 rounded-full">Slot: ${escapeHtml(r.slot)} IST</span>`:''}</div><p class="text-xs text-sec leading-relaxed">${escapeHtml(r.summary)}</p></div>`).join(''):'';
+      renderProDashboard();renderLiveChart();
+    }
+
+    // =====================================================================
+    // VIDEO DETAIL PAGE — Live YouTube Metadata, Analytics & Comments
+    // =====================================================================
+    let currentDetailItem = null;
+
+    function openVideoDetail(id) {
+      const all = [...state.scheduledQueue, ...state.liveVideos];
+      const item = all.find(x => x.id === id);
+      if (!item) { showToast('Video not found.', 'warn'); return; }
+      currentDetailItem = { ...item };
+      renderVideoDetailView(item);
+      navigate('video-detail');
+      refreshCurrentVideoDetail();
+    }
+
+    function renderVideoDetailView(item) {
+      const ytId = item.youtubeVideoId || (state.liveVideos.some(v => v.id === item.id) ? item.id : '');
+      const utc = istToUtcIso(item.schedule);
+      document.getElementById('vd-id-label').textContent = ytId ? `YT: ${ytId}` : item.id;
+      document.getElementById('vd-format-badge').textContent = item.isShort === false ? 'Long 16:9' : 'Short 9:16';
+      document.getElementById('vd-status-badge').textContent = item.status || 'SCHEDULED';
+      document.getElementById('vd-yt-badge').classList.toggle('hidden', !ytId);
+      document.getElementById('vd-title').textContent = item.title || item.filename || 'Untitled Video';
+      document.getElementById('vd-time-ist').textContent = item.schedule ? `${item.schedule} IST` : '—';
+      document.getElementById('vd-time-utc').textContent = utc ? utc.replace('T', ' ').slice(0, 19) + ' UTC' : '—';
+      document.getElementById('vd-description').textContent = item.description || 'No description saved for this video yet.';
+
+      const thumbWrap = document.getElementById('vd-thumb-wrap');
+      thumbWrap.innerHTML = item.thumbUrl
+        ? `<img src="${escapeHtml(item.thumbUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover"/>`
+        : `<div class="text-center p-6 space-y-2"><div class="w-12 h-12 rounded-2xl bg-red-500/15 text-red-500 mx-auto flex items-center justify-center"><i data-lucide="play" class="w-6 h-6"></i></div><div class="text-xs text-zinc-400 font-mono">${ytId ? 'Connect YouTube OAuth to load thumbnail' : 'Queued locally — no thumbnail preview'}</div></div>`;
+
+      const rawTags = Array.isArray(item.tags) ? item.tags : String(item.tags || '').split(/[\s,]+/).filter(Boolean);
+      document.getElementById('vd-tags-wrap').innerHTML = rawTags.length
+        ? rawTags.map(t => `<span class="px-2.5 py-1 rounded-full card-elevated border border-sub text-[11px] font-mono text-accent">${escapeHtml(t.startsWith('#') ? t : '#' + t)}</span>`).join('')
+        : '<span class="text-xs text-mut">No tags attached yet.</span>';
+
+      const acts = [];
+      if (ytId) acts.push(`<a href="https://youtube.com/watch?v=${encodeURIComponent(ytId)}" target="_blank" rel="noopener noreferrer" class="min-h-[42px] px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"><i data-lucide="external-link" class="w-3.5 h-3.5"></i>Open YT</a>`);
+      if (state.scheduledQueue.some(q => q.id === item.id)) {
+        acts.push(`<button type="button" onclick="deleteQueueVideo('${escapeHtml(item.id)}')" class="min-h-[42px] px-3 py-2 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 text-xs font-semibold flex items-center justify-center gap-1.5 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Delete</button>`);
+      }
+      const actWrap = document.getElementById('vd-header-actions');
+      actWrap.innerHTML = acts.join('');
+      actWrap.className = acts.length === 1 ? 'grid grid-cols-1 gap-2.5' : (acts.length ? 'grid grid-cols-2 gap-2.5' : 'hidden');
+
+      document.getElementById('vd-stat-views').textContent = typeof item.viewsNum === 'number' ? item.viewsNum.toLocaleString() : '—';
+      document.getElementById('vd-stat-likes').textContent = typeof item.likesNum === 'number' ? item.likesNum.toLocaleString() : '—';
+      document.getElementById('vd-stat-comments').textContent = typeof item.commentsNum === 'number' ? item.commentsNum.toLocaleString() : '—';
+      if (typeof item.viewsNum === 'number' && item.viewsNum > 0 && typeof item.likesNum === 'number') {
+        const eng = (((item.likesNum || 0) + (item.commentsNum || 0)) / item.viewsNum) * 100;
+        document.getElementById('vd-stat-eng').textContent = `${eng.toFixed(1)}%`;
+      } else {
+        document.getElementById('vd-stat-eng').textContent = '—';
+      }
+      renderVideoDetailChart(item);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    let vdChartInst = null;
+    function renderVideoDetailChart(item) {
+      const emp = document.getElementById('vd-chart-empty');
+      const wrap = document.getElementById('vd-chart-wrap');
+      if (!emp || !wrap) return;
+      if (typeof item.viewsNum !== 'number' && typeof item.likesNum !== 'number') {
+        emp.classList.remove('hidden'); wrap.classList.add('hidden'); return;
+      }
+      emp.classList.add('hidden'); wrap.classList.remove('hidden');
+      if (vdChartInst) vdChartInst.destroy();
+      vdChartInst = new Chart(document.getElementById('vdChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Views', 'Likes', 'Comments'],
+          datasets: [{
+            label: 'Count',
+            data: [Number(item.viewsNum || 0), Number(item.likesNum || 0), Number(item.commentsNum || 0)],
+            backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b'],
+            borderRadius: 10
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function focusDetailSection(sec) {
+      document.querySelectorAll('.vd-tab-btn').forEach(b => {
+        b.className = b.dataset.vdtab === sec
+          ? 'vd-tab-btn py-2 rounded-lg font-semibold btn-accent'
+          : 'vd-tab-btn py-2 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition';
+      });
+      const el = document.getElementById(`vd-sec-${sec}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function refreshCurrentVideoDetail() {
+      if (!currentDetailItem) return;
+      const ytId = currentDetailItem.youtubeVideoId || (state.liveVideos.some(v => v.id === currentDetailItem.id) ? currentDetailItem.id : '');
+      const cw = document.getElementById('vd-comments-wrap');
+      if (!ytId) {
+        cw.innerHTML = '<div class="py-8 text-center text-mut space-y-1"><div class="font-semibold text-sec">Video not published on YouTube yet</div><div>Once uploaded via YouTube Data API v3, live views, likes, comments &amp; replies will appear here automatically.</div></div>';
+        return;
+      }
+      if (!state.ytAccessToken) {
+        cw.innerHTML = '<div class="py-8 text-center text-mut space-y-3"><div>Connect your YouTube OAuth token in Settings to fetch live stats, comments, and post replies.</div><button type="button" onclick="navigate(\'vault\')" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Connect YouTube OAuth</button></div>';
+        return;
+      }
+      cw.innerHTML = '<div class="space-y-3"><div class="h-16 rounded-2xl skeleton"></div><div class="h-16 rounded-2xl skeleton"></div></div>';
+      const headers = { Authorization: `Bearer ${state.ytAccessToken}` };
+      try {
+        const vr = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=${encodeURIComponent(ytId)}`, { headers });
+        if (vr.status === 401) {
+          state.ytAccessToken = ''; state.ytConnected = false;
+          try { sessionStorage.removeItem(SESS.YT_TOKEN); } catch (e) {}
+          updateConnectionBadges();
+          cw.innerHTML = '<div class="py-8 text-center text-mut space-y-3"><div>Your YouTube session expired. Reconnect in Settings to view live stats &amp; comments.</div><button type="button" onclick="navigate(\'vault\')" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Reconnect YouTube</button></div>';
+          return;
+        }
+        if (vr.ok) {
+          const v = (await vr.json()).items?.[0];
+          if (v) {
+            currentDetailItem.title = v.snippet?.title || currentDetailItem.title;
+            currentDetailItem.description = v.snippet?.description || currentDetailItem.description;
+            currentDetailItem.tags = v.snippet?.tags || currentDetailItem.tags;
+            currentDetailItem.thumbUrl = v.snippet?.thumbnails?.maxres?.url || v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.default?.url || currentDetailItem.thumbUrl;
+            currentDetailItem.viewsNum = Number(v.statistics?.viewCount || 0);
+            currentDetailItem.likesNum = Number(v.statistics?.likeCount || 0);
+            currentDetailItem.commentsNum = Number(v.statistics?.commentCount || 0);
+            renderVideoDetailView(currentDetailItem);
+          }
+        }
+        const cr = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&videoId=${encodeURIComponent(ytId)}&maxResults=25`, { headers });
+        if (!cr.ok) {
+          cw.innerHTML = `<div class="py-8 text-center text-mut">Could not load comments (HTTP ${cr.status}). Comments may be disabled or token needs <code class="font-mono text-accent">youtube.force-ssl</code> scope.</div>`;
+          return;
+        }
+        const threads = (await cr.json()).items || [];
+        if (!threads.length) {
+          cw.innerHTML = '<div class="py-8 text-center text-mut">No comments on this video yet.</div>';
+          return;
+        }
+        cw.innerHTML = threads.map(th => {
+          const top = th.snippet?.topLevelComment?.snippet || {};
+          const parentId = th.snippet?.topLevelComment?.id || th.id;
+          const replies = th.replies?.comments || [];
+          return `<div class="p-4 rounded-2xl card-elevated border border-sub space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-xs">${escapeHtml(top.authorDisplayName || 'Viewer')} <span class="font-mono text-[10px] text-mut ml-1.5">${escapeHtml(String(top.publishedAt || '').slice(0, 10))}</span></div>
+                <p class="text-xs text-sec mt-1 leading-relaxed">${escapeHtml(top.textOriginal || top.textDisplay || '')}</p>
+              </div>
+              <span class="font-mono text-[10px] text-mut shrink-0">👍 ${Number(top.likeCount || 0)}</span>
+            </div>
+            ${replies.length ? `<div class="pl-4 border-l-2 border-sub space-y-2">${replies.map(rp => {
+              const rs = rp.snippet || {};
+              return `<div class="text-[11px]"><span class="font-semibold text-accent">${escapeHtml(rs.authorDisplayName || 'Reply')}</span>: <span class="text-sec">${escapeHtml(rs.textOriginal || rs.textDisplay || '')}</span></div>`;
+            }).join('')}</div>` : ''}
+            <form onsubmit="postCommentReply(event, '${escapeHtml(parentId)}', '${escapeHtml(ytId)}')" novalidate class="flex gap-2 pt-1">
+              <input id="reply-${escapeHtml(parentId)}" name="reply_text" type="text" required placeholder="Write a live reply..." class="flex-1 input-base rounded-xl px-3 py-1.5 text-xs" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Reply</button>
+            </form>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        cw.innerHTML = '<div class="py-8 text-center text-rose-400">Network error fetching live YouTube video details.</div>';
+      }
+    }
+
+    async function postCommentReply(e, parentId, ytId) {
+      e.preventDefault();
+      if (!state.ytAccessToken) { showToast('Connect YouTube OAuth first.', 'warn'); return; }
+      const inp = document.getElementById(`reply-${parentId}`);
+      const text = inp?.value.trim();
+      if (!text) return;
+      try {
+        const res = await fetch('https://www.googleapis.com/youtube/v3/comments?part=snippet', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${state.ytAccessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ snippet: { parentId, textOriginal: text } })
+        });
+        if (!res.ok) { showToast(`Reply failed (${res.status}): check youtube.force-ssl scope.`, 'warn'); return; }
+        inp.value = '';
+        showToast('Reply posted live on YouTube!', 'success');
+        refreshCurrentVideoDetail();
+      } catch (err) {
+        showToast('Network error posting reply.', 'warn');
+      }
+    }
+
+    async function deleteQueueVideo(id) {
+      state.scheduledQueue = state.scheduledQueue.filter(q => q.id !== id);
+      if (supabaseClient && state.sbConnected && state.user) {
+        try { await supabaseClient.from('upload_queue').delete().eq('id', id).eq('user_id', state.user.id); } catch (e) {}
+      }
+      renderAll();
+      navigate('schedule');
+      showToast(`Removed ${id} from queue.`, 'info');
+    }
+
+    function copyDetailField(kind) {
+      if (!currentDetailItem) return;
+      const val = kind === 'id'
+        ? (currentDetailItem.youtubeVideoId || currentDetailItem.id)
+        : (Array.isArray(currentDetailItem.tags) ? currentDetailItem.tags.join(' ') : String(currentDetailItem.tags || ''));
+      if (!val) { showToast('Nothing to copy.', 'warn'); return; }
+      navigator.clipboard?.writeText(val).then(() => showToast(`Copied ${kind === 'id' ? 'ID' : 'tags'}!`, 'success')).catch(() => fallbackCopy(val, () => showToast('Copied!', 'success')));
+    }
+
+    function saveAndTestKey(){const k=(document.getElementById('gemini-key-input').value||'').trim();if(k.length<20){showToast('Invalid Gemini API key (expected AIzaSy...)','warn');return;}state.apiKey=k;try{sessionStorage.setItem(SESS.API,k);}catch(e){}updateConnectionBadges();showToast('Gemini BYOK Key saved in sessionStorage!','success');}
+    function updateConnectionBadges(){
+      document.getElementById('header-sb-pill').textContent=state.sbConnected?'Supabase: RLS':'Supabase: Off';
+      document.getElementById('header-yt-pill').textContent=state.ytConnected?'YT: Live':'YouTube: Off';
+      document.getElementById('sb-status-badge').textContent=state.sbConnected?'Connected':'Off';
+      document.getElementById('yt-status-badge').textContent=state.ytConnected?'Live':'Off';
+      document.getElementById('vault-status-badge').textContent=state.apiKey?'Active':'Off';
+      document.getElementById('vault-dot').className=(state.sbConnected&&state.ytConnected&&state.apiKey)?'w-2 h-2 rounded-full bg-emerald-400':'w-2 h-2 rounded-full bg-amber-400';
+      document.getElementById('sb-ch-name').textContent=state.liveChannel?.title||'Connect YouTube';
+      document.getElementById('sb-ch-subs').textContent=state.liveChannel?`${state.liveChannel.subscribers.toLocaleString()} subs`:'Authorize channel';
+      document.getElementById('user-display-name').textContent=state.user?.name||'Creator Workspace';
+      const isPro=state.profilePlan==='PRO';
+      document.getElementById('tenant-id-display').textContent=isPro?'Creator Pro · ₹99/mo':'Free Plan · 1 ch';
+      document.getElementById('plan-label').textContent=isPro?'Creator Pro · Unlimited':'Free Plan · 1 ch';
+      document.getElementById('plan-badge').textContent=isPro?'PRO':'₹0';
+      document.getElementById('plan-channel-note').textContent=isPro?'Creator Pro · Unlimited Brand Accounts':'1 Channel Free Tier';
+      document.getElementById('header-pending-badge').classList.toggle('hidden',!(state.pendingUtr&&!isPro));
+      document.getElementById('sidebar-upgrade-btn').classList.toggle('hidden',isPro);
+      const navPro=document.getElementById('nav-pro-badge');if(navPro){navPro.textContent=isPro?'ACTIVE':'LOCKED';navPro.className=isPro?'text-[9px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 font-bold':'text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold';}
+      const navAn=document.getElementById('nav-analytics-lock');if(navAn)navAn.classList.toggle('hidden',isPro);
+      // Dynamically switch marketing CTAs based on auth state (never show Open Dashboard to logged-out users!)
+      const loggedIn=Boolean(state.user);
+      const mktCta=document.getElementById('mkt-primary-cta');
+      const mktLogin=document.getElementById('mkt-login-btn');
+      const mktFooter=document.getElementById('mkt-footer-cta');
+      if(mktCta){
+        mktCta.textContent=loggedIn?'Open Dashboard':'Get Started →';
+        mktCta.onclick=loggedIn?()=>openUserDashboard('schedule'):()=>openAuthModal('signup');
+      }
+      if(mktLogin)mktLogin.classList.toggle('sm:inline-block',!loggedIn);
+      if(mktFooter){
+        mktFooter.textContent=loggedIn?'Open Dashboard →':'Log In →';
+        mktFooter.onclick=loggedIn?()=>openUserDashboard('schedule'):()=>openAuthModal('login');
+      }
+    }
+    function confirmWipeVault(){try{Object.values(STORE).forEach(k=>localStorage.removeItem(k));Object.values(SESS).forEach(k=>sessionStorage.removeItem(k));}catch(e){}closeModal('wipe-modal');handleSignOutOrLogin();}
+    function showToast(msg,type='info'){const c=document.getElementById('toast-container'),el=document.createElement('div');el.className=`pointer-events-auto card animate-modal ${type==='success'?'border-emerald-500/40':type==='warn'?'border-amber-500/40':'border-sub'} px-4 py-3 rounded-2xl text-xs font-medium flex items-center justify-between gap-3 shadow-2xl`;el.innerHTML=`<span>${escapeHtml(msg)}</span><button type="button" onclick="this.parentElement.remove()" class="text-mut hover:text-[var(--text-primary)]">✕</button>`;c.appendChild(el);setTimeout(()=>el.remove(),3800);}
+    function escapeHtml(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  </script>
+</body>
+</html>

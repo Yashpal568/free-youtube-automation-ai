@@ -1,0 +1,27 @@
+# CreatorPilot — Production robots.txt
+User-agent: *
+Allow: /
+Allow: /#mkt-video-demo
+Allow: /#mkt-tutorial
+Allow: /#mkt-pricing
+Allow: /#mkt-faq
+Disallow: /admin
+Disallow: /api/private/
+Disallow: /auth/callback
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://creatorpilot.quantumesh.in/sitemap.xml

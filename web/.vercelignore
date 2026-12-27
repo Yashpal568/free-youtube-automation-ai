@@ -1,0 +1,8 @@
+# Strictly exclude Private Owner Admin Console from public deployments
+private-owner-only/
+private-owner-only/**
+supabase/
+.env
+.env.*
+*.local
+README-DEPLOY.txt
