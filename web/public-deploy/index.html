@@ -1350,8 +1350,20 @@
                 </div>
               </div>
 
-              <!-- SECTION 3 PANEL: Best-Time Analysis, Schedule & Upload -->
-              <div id="bulk-panel-3" class="hidden space-y-2.5">
+              <!-- SECTION 3 PANEL: Videos/Day Picker + Best-Time Analysis, Schedule & Upload -->
+              <div id="bulk-panel-3" class="hidden space-y-3">
+                <!-- Dynamic Posts-Per-Day Selector -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl card-elevated border border-sub">
+                  <div class="text-xs font-semibold flex items-center gap-2">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-accent shrink-0"></i>
+                    <span>How many videos per day?</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-sub">
+                    <button type="button" id="ppd-btn-1" onclick="setPostsPerDay(1)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-500 text-white">1 / day</button>
+                    <button type="button" id="ppd-btn-2" onclick="setPostsPerDay(2)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition text-sec hover:text-primary">2 / day</button>
+                    <button type="button" id="ppd-btn-3" onclick="setPostsPerDay(3)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition text-sec hover:text-primary">3 / day</button>
+                  </div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button id="btn-upload-yt" type="button" onclick="uploadAllToYouTube()" class="min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-yt text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
                     <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
@@ -3257,20 +3269,53 @@
       return { rankedSlots, taken, analyzedCount };
     }
 
+    function setPostsPerDay(n){
+      const val = [1,2,3].includes(Number(n)) ? Number(n) : 1;
+      state.postsPerDay = val;
+      try { localStorage.setItem('cp6_ppd', String(val)); } catch(e){}
+      [1,2,3].forEach(k => {
+        const b = document.getElementById(`ppd-btn-${k}`);
+        if (b) b.className = k === val
+          ? 'px-3 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-500 text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-lg text-[11px] font-bold transition text-sec hover:text-primary';
+      });
+      applyBestYouTubeSlots(false);
+    }
+
     function applyBestYouTubeSlots(silent=false){
       const { rankedSlots, taken, analyzedCount } = computeBestIstSlots();
+      const perDay = [1,2,3].includes(Number(state.postsPerDay || localStorage.getItem('cp6_ppd'))) ? Number(state.postsPerDay || localStorage.getItem('cp6_ppd')) : 1;
+      // Ensure we have at least `perDay` well-spaced dynamic peak IST times per day!
+      const fallbackByCount = {
+        1: [rankedSlots[0]?.time || '19:00'],
+        2: ['12:30', '19:30'],
+        3: ['09:30', '14:30', '20:00']
+      };
+      const baseTimes = rankedSlots.map(s => s.time);
+      const dailySlots = [];
+      for (const t of baseTimes) {
+        if (dailySlots.length < perDay && !dailySlots.includes(t)) dailySlots.push(t);
+      }
+      for (const t of fallbackByCount[perDay]) {
+        if (dailySlots.length < perDay && !dailySlots.includes(t)) dailySlots.push(t);
+      }
+      // Sort slots chronologically within each day (e.g. 09:30 -> 14:30 -> 20:00)
+      dailySlots.sort();
+      const reasonMap = {};
+      rankedSlots.forEach(s => { reasonMap[s.time] = s.reason; });
+
       const nowIst = new Date(Date.now() + 19800000);
       let dayOffset = 0;
-      let slotIdx = 0;
+      let slotPos = 0;
       let assigned = 0;
 
       for (const c of state.stagedClips) {
         if (c.uploadStatus === 'UPLOADED') continue;
         let chosenStr = '';
         let chosenReason = '';
-        for (let guard = 0; guard < 120; guard++) {
-          const slot = rankedSlots[slotIdx % rankedSlots.length];
-          const [hh, mm] = slot.time.split(':').map(Number);
+        for (let guard = 0; guard < 240; guard++) {
+          const timeStr = dailySlots[slotPos % dailySlots.length];
+          const [hh, mm] = timeStr.split(':').map(Number);
           const candIst = new Date(Date.UTC(
             nowIst.getUTCFullYear(),
             nowIst.getUTCMonth(),
@@ -3279,13 +3324,14 @@
           ));
           const candUtcMs = candIst.getTime() - 19800000;
           const key = `${candIst.getUTCFullYear()}-${String(candIst.getUTCMonth()+1).padStart(2,'0')}-${String(candIst.getUTCDate()).padStart(2,'0')} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-          dayOffset += 1;
-          slotIdx += 1;
+          slotPos += 1;
+          if (slotPos % dailySlots.length === 0) dayOffset += 1;
           // Must be at least 30 minutes in the future & never collide with another video
           if (candUtcMs > Date.now() + 30 * 60 * 1000 && !taken.has(key)) {
             taken.add(key);
             chosenStr = key;
-            chosenReason = `Best Slot: ${key} IST · ${slot.reason}`;
+            const rLabel = reasonMap[timeStr] || `Dynamic Peak (${perDay}/day)`;
+            chosenReason = `Best Slot: ${key} IST · ${rLabel}`;
             break;
           }
         }
@@ -3308,12 +3354,10 @@
       renderPackager();
       renderAll();
       if (!silent) {
-        const msg = analyzedCount >= 3
-          ? `Analyzed ${analyzedCount} channel videos → assigned ${assigned} best IST slot(s)!`
-          : `Assigned ${assigned} peak India IST schedule slot(s) (top: ${rankedSlots[0].time} IST)!`;
+        const msg = `Scheduled ${assigned} video(s) at ${perDay}/day (${dailySlots.join(', ')} IST)!`;
         showToast(msg, 'success');
       }
-      return { assigned, analyzedCount, topSlot: rankedSlots[0]?.time };
+      return { assigned, analyzedCount, topSlot: dailySlots[0] || rankedSlots[0]?.time, perDay, dailySlots };
     }
 
     async function uploadAllToYouTube(){
