@@ -703,6 +703,29 @@
   </div>
 
   <!-- WIPE MODAL -->
+  <!-- PROFESSIONAL DELETE VIDEO CONFIRMATION MODAL (shadcn/ui Dialog Style) -->
+  <div id="delete-clip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-md p-4">
+    <div class="card animate-modal rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl border border-sub">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-500 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1 min-w-0">
+          <h3 class="font-display font-bold text-base tracking-tight">Delete this video?</h3>
+          <p class="text-xs text-sec leading-relaxed">Are you sure you want to remove this video from your staged studio &amp; dashboard queue? This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="p-3 rounded-2xl card-elevated border border-sub space-y-0.5">
+        <div id="delete-clip-title" class="text-xs font-semibold truncate">Video</div>
+        <div id="delete-clip-meta" class="text-[10px] font-mono text-mut truncate">filename.mp4</div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeModal('delete-clip-modal')" class="py-2.5 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold">Cancel</button>
+        <button id="btn-confirm-delete-clip" type="button" onclick="confirmDeleteStagedClip()" class="py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-semibold shadow-sm transition">Delete Video</button>
+      </div>
+    </div>
+  </div>
+
   <div id="wipe-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
     <div class="card rounded-3xl max-w-sm w-full p-6 space-y-4 animate-modal">
       <div class="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center"><i data-lucide="trash-2" class="w-5 h-5"></i></div>
@@ -2419,8 +2442,56 @@
         }
       });
     }
-    function removeStagedClip(i){state.stagedClips.splice(i,1);renderPackager();}
-    function clearAllStaged(){if(!state.stagedClips.length)return;state.stagedClips=[];clearStagedClipsIDB();renderPackager();showToast('Cleared staged videos.','info');}
+    let _pendingDeleteIdx = -1;
+    function removeStagedClip(i){
+      const c=state.stagedClips[i];
+      if(!c)return;
+      _pendingDeleteIdx=i;
+      const tEl=document.getElementById('delete-clip-title');
+      const mEl=document.getElementById('delete-clip-meta');
+      if(tEl)tEl.textContent=c.title||c.filename||'Untitled Video';
+      if(mEl)mEl.textContent=`${c.filename||'video.mp4'} · ${c.uid}`;
+      openModal('delete-clip-modal');
+    }
+    async function confirmDeleteStagedClip(){
+      const i=_pendingDeleteIdx;
+      _pendingDeleteIdx=-1;
+      const c=state.stagedClips[i];
+      closeModal('delete-clip-modal');
+      if(!c)return;
+      const btn=document.getElementById('btn-confirm-delete-clip');
+      if(btn)btn.disabled=true;
+      // 1. Remove from stagedClips & scheduledQueue (Dashboard)
+      state.stagedClips.splice(i,1);
+      state.scheduledQueue=state.scheduledQueue.filter(q=>q.id!==c.uid);
+      try{localStorage.setItem(STORE.QUEUE,JSON.stringify(state.scheduledQueue));}catch(e){}
+      // 2. Immediately persist empty/updated list to IndexedDB so refresh NEVER restores it
+      await saveStagedClipsToIDB();
+      // 3. Permanently delete row from Supabase upload_queue (only if not already uploaded to YouTube, or user explicitly removed draft)
+      if(supabaseClient&&state.sbConnected&&state.user){
+        try{
+          await supabaseClient.from('upload_queue').delete().eq('id',c.uid).eq('user_id',state.user.id);
+        }catch(e){}
+      }
+      if(btn)btn.disabled=false;
+      renderPackager();
+      renderAll();
+      showToast(`Deleted "${(c.title||c.filename).slice(0,38)}" permanently ✓`,'success');
+    }
+    async function clearAllStaged(){
+      if(!state.stagedClips.length)return;
+      if(!confirm(`Delete all ${state.stagedClips.length} staged video(s) permanently from this studio & queue?`))return;
+      const ids=state.stagedClips.filter(c=>c.uploadStatus!=='UPLOADED').map(c=>c.uid);
+      state.stagedClips=[];
+      state.scheduledQueue=state.scheduledQueue.filter(q=>!ids.includes(q.id));
+      try{localStorage.setItem(STORE.QUEUE,JSON.stringify(state.scheduledQueue));}catch(e){}
+      await clearStagedClipsIDB();
+      if(supabaseClient&&state.sbConnected&&state.user&&ids.length){
+        try{await supabaseClient.from('upload_queue').delete().in('id',ids).eq('user_id',state.user.id);}catch(e){}
+      }
+      renderPackager();renderAll();
+      showToast('Cleared all staged videos permanently ✓','info');
+    }
     function selectTitleOption(i,optIdx){
       const c=state.stagedClips[i];if(!c||!c.titleOptions?.[optIdx])return;
       c.titleFlashingIdx=optIdx;
