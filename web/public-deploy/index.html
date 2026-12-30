@@ -1324,8 +1324,8 @@
 
               <!-- Secondary Helper Row (Clear Purpose — No Confusion!) -->
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sub text-[11px]">
-                <button type="button" onclick="autoSpaceSchedules()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-sec hover:text-accent transition">
-                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i><span>Auto-Space Dates (+1 day IST)</span>
+                <button type="button" onclick="applyBestYouTubeSlots(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-indigo-600 dark:text-indigo-300 hover:border-indigo-400/60 transition">
+                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i><span>Auto-Pick Best YT Times (IST)</span>
                 </button>
                 <button type="button" onclick="approveAllToQueue()" title="Save these videos as drafts in your Dashboard without uploading to YouTube yet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-sec hover:text-primary transition">
                   <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span>Save as Drafts (Upload Later)</span>
@@ -2047,7 +2047,7 @@
           const ids=(pl.items||[]).map(i=>i.contentDetails?.videoId).filter(Boolean);
           if(ids.length){
             const vd=await(await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=${encodeURIComponent(ids.join(','))}`,{headers})).json();
-            state.liveVideos=(vd.items||[]).map(v=>({id:v.id,title:v.snippet.title,thumbUrl:v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.default?.url||'',schedule:(v.status?.publishAt||v.snippet.publishedAt||'').replace('T',' ').slice(0,16),status:v.status?.privacyStatus==='private'&&v.status?.publishAt?'SCHEDULED':'PUBLISHED',viewsNum:Number(v.statistics?.viewCount||0),views:`${Number(v.statistics?.viewCount||0).toLocaleString()} views`}));
+            state.liveVideos=(vd.items||[]).map(v=>({id:v.id,title:v.snippet.title,thumbUrl:v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.default?.url||'',schedule:(v.status?.publishAt||v.snippet.publishedAt||'').replace('T',' ').slice(0,16),publishedAtIso:v.status?.publishAt||v.snippet.publishedAt||'',status:v.status?.privacyStatus==='private'&&v.status?.publishAt?'SCHEDULED':'PUBLISHED',viewsNum:Number(v.statistics?.viewCount||0),views:`${Number(v.statistics?.viewCount||0).toLocaleString()} views`}));
           }
         }
         updateConnectionBadges();renderAll();
@@ -2663,6 +2663,7 @@
             <label class="sm:col-span-2 flex items-center justify-center gap-1.5 py-2 rounded-xl card-elevated border border-sub text-[11px] font-medium cursor-pointer select-none"><input type="checkbox" ${c.isShort?'checked':''} onchange="state.stagedClips[${i}].isShort=this.checked;renderPackager()" class="accent-indigo-500"/> Short</label>
           </div>
 
+          ${c.slotReason?`<div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><span>⏰</span><span class="truncate">${escapeHtml(c.slotReason)}</span></div>`:''}
           ${c.uploadStatus==='UPLOADING'||c.progress>0?`<div class="space-y-1"><div class="w-full h-2 bg-zinc-800/50 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:${c.progress}%"></div></div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${c.uploadStatus==='UPLOADED'?'Uploaded &amp; Scheduled':'Uploading to YouTube v3...'}</span><span>${c.progress}%</span></div></div>`:''}
           ${c.youtubeVideoId?`<div class="text-[11px] font-mono text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-1.5 flex items-center justify-between"><span>Scheduled on YouTube</span><a href="https://youtube.com/watch?v=${encodeURIComponent(c.youtubeVideoId)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">${escapeHtml(c.youtubeVideoId)} ↗</a></div>`:''}
           ${c.error?`<div class="text-[11px] text-rose-500 dark:text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2 leading-snug">${escapeHtml(c.error)}</div>`:''}
@@ -2737,11 +2738,116 @@
       showToast(`Created titles, thumbnails & SEO for ${okCount}/${total} video(s)${failCount?` (${failCount} failed)`:''}!`,failCount?'warn':'success');
     }
 
+    // Real YouTube Best-Time-to-Post Analyzer (IST, UTC+5:30)
+    function computeBestIstSlots(){
+      const taken = new Set();
+      // Mark already-scheduled YouTube & Queue slots so we never double-book
+      (state.liveVideos || []).forEach(v => {
+        if (v.status === 'SCHEDULED' && v.publishedAtIso) {
+          const istMs = new Date(v.publishedAtIso).getTime() + 19800000;
+          if (!isNaN(istMs)) {
+            const d = new Date(istMs);
+            taken.add(`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`);
+          }
+        }
+      });
+
+      // Analyze real historical views by IST hour bucket
+      const buckets = {};
+      let analyzedCount = 0;
+      (state.liveVideos || []).forEach(v => {
+        const iso = v.publishedAtIso || '';
+        if (!iso) return;
+        const utcMs = new Date(iso).getTime();
+        if (isNaN(utcMs)) return;
+        const istDate = new Date(utcMs + 19800000);
+        const hh = istDate.getUTCHours();
+        const key = `${String(hh).padStart(2,'0')}:00`;
+        if (!buckets[key]) buckets[key] = { views: 0, count: 0 };
+        buckets[key].views += Number(v.viewsNum || 0);
+        buckets[key].count += 1;
+        analyzedCount++;
+      });
+
+      let rankedSlots = [];
+      if (analyzedCount >= 3) {
+        rankedSlots = Object.entries(buckets)
+          .map(([time, info]) => ({ time, avgViews: Math.round(info.views / info.count), count: info.count }))
+          .sort((a, b) => b.avgViews - a.avgViews)
+          .slice(0, 3)
+          .map(s => ({ time: s.time, reason: `Channel peak (${s.avgViews.toLocaleString()} avg views)` }));
+      }
+      if (!rankedSlots.length) {
+        const def = /^\d{2}:\d{2}$/.test(state.aiStrategy?.defaultSlotIST || '') ? state.aiStrategy.defaultSlotIST : '19:30';
+        rankedSlots = [
+          { time: def, reason: 'AI Prime IST Slot' },
+          { time: '18:30', reason: 'Evening Shorts Peak IST' },
+          { time: '20:30', reason: 'Night Engagement Peak IST' }
+        ];
+      }
+      return { rankedSlots, taken, analyzedCount };
+    }
+
+    function applyBestYouTubeSlots(silent=false){
+      const { rankedSlots, taken, analyzedCount } = computeBestIstSlots();
+      const nowIst = new Date(Date.now() + 19800000);
+      let dayOffset = 0;
+      let slotIdx = 0;
+      let assigned = 0;
+
+      for (const c of state.stagedClips) {
+        if (c.uploadStatus === 'UPLOADED') continue;
+        let chosenStr = '';
+        let chosenReason = '';
+        for (let guard = 0; guard < 120; guard++) {
+          const slot = rankedSlots[slotIdx % rankedSlots.length];
+          const [hh, mm] = slot.time.split(':').map(Number);
+          const candIst = new Date(Date.UTC(
+            nowIst.getUTCFullYear(),
+            nowIst.getUTCMonth(),
+            nowIst.getUTCDate() + dayOffset,
+            hh, mm, 0
+          ));
+          const candUtcMs = candIst.getTime() - 19800000;
+          const key = `${candIst.getUTCFullYear()}-${String(candIst.getUTCMonth()+1).padStart(2,'0')}-${String(candIst.getUTCDate()).padStart(2,'0')} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+          dayOffset += 1;
+          slotIdx += 1;
+          // Must be at least 30 minutes in the future & never collide with another video
+          if (candUtcMs > Date.now() + 30 * 60 * 1000 && !taken.has(key)) {
+            taken.add(key);
+            chosenStr = key;
+            chosenReason = `Best Slot: ${key} IST · ${slot.reason}`;
+            break;
+          }
+        }
+        if (chosenStr) {
+          c.schedule = chosenStr;
+          c.slotReason = chosenReason;
+          assigned++;
+        }
+      }
+      if (rankedSlots[0]?.time) {
+        state.aiStrategy.defaultSlotIST = rankedSlots[0].time;
+        try { localStorage.setItem(STORE.STRATEGY, JSON.stringify(state.aiStrategy)); } catch(e){}
+      }
+      renderPackager();
+      if (!silent) {
+        const msg = analyzedCount >= 3
+          ? `Analyzed ${analyzedCount} channel videos → assigned ${assigned} best IST slot(s)!`
+          : `Assigned ${assigned} peak India IST schedule slot(s) (top: ${rankedSlots[0].time} IST)!`;
+        showToast(msg, 'success');
+      }
+      return { assigned, analyzedCount, topSlot: rankedSlots[0]?.time };
+    }
+
     async function uploadAllToYouTube(){
       if(!state.stagedClips.length)return;
       if(!state.ytAccessToken){showToast('Connect YouTube OAuth (with upload scope) in Settings first!','warn');navigate('vault');return;}
       if(state.isUploading)return;
-      state.isUploading=true;const btn=document.getElementById('btn-upload-yt');btn.disabled=true;btn.textContent='Uploading to YouTube...';
+      state.isUploading=true;const btn=document.getElementById('btn-upload-yt');btn.disabled=true;btn.innerHTML='<span class="animate-spin inline-block">↻</span><span>Analyzing best times &amp; uploading...</span>';
+      // Always analyze channel data and assign optimal non-conflicting future IST schedule slots before uploading!
+      const slotInfo=applyBestYouTubeSlots(true);
+      showToast(slotInfo.analyzedCount>=3?`Best times picked from ${slotInfo.analyzedCount} videos (peak ${slotInfo.topSlot} IST)`:`Scheduling at peak IST slots (top ${slotInfo.topSlot} IST)`,'info');
       for(const c of state.stagedClips){
         if(c.uploadStatus==='UPLOADED')continue;
         if(!c.file){c.error='No video file attached.';c.uploadStatus='FAILED';renderPackager();continue;}
@@ -2766,7 +2872,7 @@
         }
         renderPackager();
       }
-      state.isUploading=false;btn.disabled=false;btn.textContent='Upload & Schedule on YouTube';
+      state.isUploading=false;btn.disabled=false;btn.innerHTML='<i data-lucide="upload" class="w-4 h-4 shrink-0"></i><span>Upload &amp; Schedule on YouTube</span>';if(window.lucide?.createIcons)lucide.createIcons();
     }
 
     async function saveQueueItemToSupabase(row){if(!supabaseClient||!state.sbConnected||!state.user)return;try{await supabaseClient.from('upload_queue').upsert(row);}catch(e){}}
@@ -2777,7 +2883,7 @@
         await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:entry.title,description:entry.description,tags:entry.tags,schedule_ist:entry.schedule,is_short:entry.isShort,status:entry.status,youtube_video_id:c.youtubeVideoId||null,last_error:c.error||null});
       }
       try{localStorage.setItem(STORE.QUEUE,JSON.stringify(state.scheduledQueue));}catch(e){}
-      state.stagedClips=[];renderPackager();renderAll();navigate('schedule');showToast('Saved batch to Schedule Queue!','success');
+      state.stagedClips=[];clearStagedClipsIDB();renderPackager();renderAll();navigate('schedule');showToast('Saved drafts to Dashboard!','success');
     }
 
     async function runRealYouTubeAudit(){
