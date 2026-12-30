@@ -2495,52 +2495,56 @@
       }
     }
 
-    async function callGeminiWithFallback(apiKey,parts,expectJson=true){
-      const { textModels: models } = await discoverGeminiModels(apiKey);
+    async function callGeminiWithFallback(apiKey,parts,expectJson=true,onProgress=null){
+      const { textModels: allModels } = await discoverGeminiModels(apiKey);
+      const models = allModels.slice(0, 5);
       let lastErr='Unknown Gemini error.';
       for(const model of models){
+        onProgress?.(`Calling ${model}...`);
         const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const isThinkingCapable = /2\.5|3\.|thinking/i.test(model) && !/latest/i.test(model);
+        // Disable hidden thinking tokens so JSON is INSTANT & never burns output token budget!
+        const tryThinkingZero = /2\.5|3\.|latest|thinking/i.test(model);
         const configs=[
-          isThinkingCapable
-            ? {temperature:0.75,maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0},...(expectJson?{responseMimeType:'application/json'}:{})}
-            : {temperature:0.75,maxOutputTokens:2048,...(expectJson?{responseMimeType:'application/json'}:{})},
-          {temperature:0.75,maxOutputTokens:2048}
+          tryThinkingZero
+            ? {temperature:0.7,maxOutputTokens:4096,thinkingConfig:{thinkingBudget:0},...(expectJson?{responseMimeType:'application/json'}:{})}
+            : {temperature:0.7,maxOutputTokens:4096,...(expectJson?{responseMimeType:'application/json'}:{})},
+          {temperature:0.7,maxOutputTokens:4096,...(expectJson?{responseMimeType:'application/json'}:{})}
         ];
         for(let attempt=0;attempt<configs.length;attempt++){
           const genCfg=configs[attempt];
           let skipModel=false;
-          for(let retry=0;retry<2;retry++){
-            let res;
-            try{
-              res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:genCfg})});
-            }catch(ne){lastErr='Network error calling Gemini API. Check internet connection.';skipModel=true;break;}
-            if(res.ok){
-              const data=await res.json();
-              const outParts=data?.candidates?.[0]?.content?.parts||[];
-              const text=outParts.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('\n').trim();
-              if(!text){lastErr=`Empty response from ${model}.`;skipModel=true;break;}
-              return {text,model};
-            }
-            let errMsg='';
-            try{const ej=await res.json();errMsg=ej?.error?.message||'';}catch(e){}
-            if(res.status===401||res.status===403){throw new Error(errMsg||'Invalid or restricted Gemini API key (403). Check Google AI Studio.');}
-            if(res.status===400&&attempt===0&&/thinking|responseMimeType|response_mime_type|Invalid JSON/i.test(errMsg)){lastErr=errMsg;break;}
-            if(res.status===400&&/API key not valid|API_KEY_INVALID/i.test(errMsg)){throw new Error('Invalid Gemini API key. Paste a valid AIzaSy... key from Google AI Studio.');}
-            if(res.status===404||res.status===503){
-              // Model retired or unavailable for this key — immediately try next dynamically discovered model!
-              lastErr=`${model} (${res.status}): ${errMsg.slice(0,90)}`;
-              skipModel=true;break;
-            }
-            if(res.status===429){
-              lastErr=`Rate limit (429) on ${model}. ${errMsg.slice(0,90)}`;
-              if(retry===0){await new Promise(r=>setTimeout(r,2600));continue;}
-              skipModel=true;break;
-            }
-            lastErr=`${model} (${res.status}): ${errMsg.slice(0,110)||'Request failed.'}`;
+          const ac = new AbortController();
+          const tId = setTimeout(()=>ac.abort(), 16000);
+          let res;
+          try{
+            res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:genCfg}),signal:ac.signal});
+          }catch(ne){
+            clearTimeout(tId);
+            lastErr = ne?.name==='AbortError' ? `${model} timed out (16s) — trying next model` : `Network error calling ${model}.`;
+            skipModel=true;
+            break;
+          }
+          clearTimeout(tId);
+          if(res.ok){
+            const data=await res.json();
+            const outParts=data?.candidates?.[0]?.content?.parts||[];
+            const text=outParts.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('\n').trim();
+            if(!text){lastErr=`Empty response from ${model}.`;skipModel=true;break;}
+            return {text,model};
+          }
+          let errMsg='';
+          try{const ej=await res.json();errMsg=ej?.error?.message||'';}catch(e){}
+          if(res.status===401||res.status===403){throw new Error(errMsg||'Invalid or restricted Gemini API key (403). Check Google AI Studio.');}
+          if(res.status===400&&/API key not valid|API_KEY_INVALID/i.test(errMsg)){throw new Error('Invalid Gemini API key. Paste a valid AIzaSy... key from Google AI Studio.');}
+          // If model rejected thinkingConfig, immediately retry WITHOUT thinkingConfig on same model
+          if(res.status===400&&attempt===0&&/thinking|responseMimeType|response_mime_type|Invalid JSON|Unknown name/i.test(errMsg)){lastErr=errMsg;continue;}
+          if(res.status===404||res.status===503||res.status===429){
+            // Immediately jump to the next live discovered model (no slow hanging!)
+            lastErr=`${model} (${res.status}): ${errMsg.slice(0,90)||'Unavailable / rate limited'}`;
             skipModel=true;break;
           }
-          if(skipModel)break;
+          lastErr=`${model} (${res.status}): ${errMsg.slice(0,110)||'Request failed.'}`;
+          skipModel=true;break;
         }
       }
       throw new Error(lastErr);
@@ -2972,7 +2976,10 @@
           const prompt=`You are a top YouTube CTR & SEO strategist for Indian + global creators.\n${analysisMode==='FULL_AV'?'You have been given the COMPLETE VIDEO WITH AUDIO. WATCH the scenes and LISTEN carefully to every spoken word (Hindi/Hinglish/English), topic, hook, climax, and onscreen text. Do NOT guess randomly — base EVERY title, description, tag, and thumbnail strictly on what is ACTUALLY said and shown in this video.':'Analyze ALL attached video frames carefully from start to end and base everything on what is actually shown.'}\nFilename: ${c.filename}\nFormat: ${c.isShort?'YouTube Short (9:16 vertical)':'Long-form YouTube Video (16:9)'}\n\nReturn STRICT JSON only (no markdown fences) with these exact keys:\n{\n  "videoSummary": "Crisp 1-2 sentence summary proving exactly what was shown and spoken in this video (in Hinglish/English).",\n  "titles": [\n    "Curiosity/question-style viral SEO title 1 based on the actual video topic (max 82 chars)",\n    "High-CTR Hinglish/English title 2 matching what is spoken (max 82 chars)",\n    "Bold claim or number-based title 3 (max 82 chars)",\n    "Relatable problem-solution question title 4 (max 82 chars)",\n    "Direct keyword-rich search SEO title 5 (max 82 chars)"\n  ],\n  "thumbnailHook": "2 to 4 ULTRA PUNCHY UPPERCASE WORDS summarizing the exact video hook (e.g. STOP DOING THIS!)",\n  "thumbnailBadge": "1 to 2 word badge (e.g. MUST WATCH, VIRAL TIP, SHOCKING)",\n  "thumbnailTheme": "one of: crimson, gold, electric, emerald",\n  "thumbnailPrompt": "Detailed cinematic image-generation prompt describing the exact subject, emotion, scene, dramatic lighting, bold colors, and high-CTR composition based on what ACTUALLY happened in this video.",\n  "description": "Well-spaced SEO description using \\n\\n line breaks:\\n- Strong 1-line opening hook matching the spoken topic\\n\\n- 2-line value summary of what viewers learn\\n\\n- 3 short bullet points starting with ✅\\n\\n- Strong CTA (Subscribe, Like & Comment)\\n\\n- 5 relevant hashtags on the last line",\n  "tags": "#tag1 #tag2 #tag3 #tag4 #tag5 #tag6 #tag7 #tag8 #tag9 #tag10 #tag11 #tag12"\n}`;
           parts.unshift({text:prompt});
 
-          const {text}=await callGeminiWithFallback(state.apiKey,parts,true);
+          const {text}=await callGeminiWithFallback(state.apiKey,parts,true,(statusMsg)=>{
+            c.packagingStatus=statusMsg;
+            renderPackager();
+          });
           const parsed=extractJsonObject(text);
           c.analysisMode=analysisMode;
           c.videoSummary=String(parsed.videoSummary||'').trim().slice(0,260);
