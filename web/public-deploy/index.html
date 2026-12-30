@@ -1840,6 +1840,7 @@
         if(Array.isArray(data)&&data.length&&!state.stagedClips.length){
           state.stagedClips=data.map(c=>({
             ...c,
+            error:c.error==='[object Object]'?'':(c.error||''),
             analysisFrames:c.previewUrl?[c.previewUrl]:[],
             titleFlashingIdx:-1,
             regenTitleBusy:false,
@@ -2141,23 +2142,24 @@
         if(!session?.access_token)return null;
         const ac=new AbortController();
         const tId=setTimeout(()=>ac.abort(),18000);
-        const res=await fetch(`${state.sbUrl}/functions/v1/vault-api`,{
-          method:'POST',
-          headers:{
-            'Content-Type':'application/json',
-            'Authorization':`Bearer ${session.access_token}`,
-            'apikey':state.sbAnon
-          },
-          body:JSON.stringify({action,...payload}),
-          signal:ac.signal
-        });
-        clearTimeout(tId);
-        const data=await res.json().catch(()=>({}));
-        if(!res.ok){
-          const msg=typeof data?.error==='string'?data.error:(data?.error?.message||data?.message||`Vault error (${res.status})`);
-          return {__error:true,status:res.status,error:msg};
-        }
-        return data;
+        try{
+          const res=await fetch(`${state.sbUrl}/functions/v1/vault-api`,{
+            method:'POST',
+            headers:{
+              'Content-Type':'application/json',
+              'Authorization':`Bearer ${session.access_token}`,
+              'apikey':state.sbAnon
+            },
+            body:JSON.stringify({action,...payload}),
+            signal:ac.signal
+          });
+          const data=await res.json().catch(()=>({}));
+          if(!res.ok){
+            const msg=typeof data?.error==='string'?data.error:(data?.error?.message||data?.message||`Vault error (${res.status})`);
+            return {__error:true,status:res.status,error:msg};
+          }
+          return data;
+        }finally{clearTimeout(tId);}
       }catch(e){return {__error:true,status:0,error:e?.name==='AbortError'?'Request timed out (18s).':'Network error calling Vault.'};}
     }
 
