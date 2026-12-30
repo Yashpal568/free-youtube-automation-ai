@@ -3163,7 +3163,7 @@
     }
     async function regenerateSingleTitle(i){
       const c=state.stagedClips[i];if(!c)return;
-      if(!state.apiKey){showToast('Add your free Gemini API key in Settings first!','warn');navigate('vault');return;}
+      if(!state.apiKey && !state.vaultHasGemini){showToast('Add your free Gemini API key in Settings first!','warn');navigate('vault');return;}
       if(c.regenTitleBusy)return;
       c.regenTitleBusy=true;c.error='';renderPackager();
       try{
@@ -3365,6 +3365,7 @@
       }
       const fallbackText = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-pro-latest', 'gemini-flash-latest'];
       const fallbackImg = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-2.0-flash-exp-image-generation'];
+      if (!apiKey) return { key: '', textModels: fallbackText, imageModels: fallbackImg };
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`);
         if (!res.ok) return { key: apiKey, textModels: fallbackText, imageModels: fallbackImg };
@@ -3512,21 +3513,35 @@
         const mime=clip.previewUrl.slice(5,clip.previewUrl.indexOf(';'))||'image/jpeg';
         if(comma>0)parts.push({inlineData:{mimeType:mime,data:clip.previewUrl.slice(comma+1)}});
       }
+      const useVault = !apiKey && state.vaultHasGemini;
       let lastErr='';
       for(const model of imgModels){
         try{
-          const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({contents:[{parts}],generationConfig:{responseModalities:['TEXT','IMAGE']}})
-          });
-          if(!res.ok){
-            let m='';try{m=(await res.json())?.error?.message||'';}catch(e){}
-            lastErr=`${model} (${res.status}): ${m.slice(0,90)}`;
-            if(res.status===401||res.status===403)break;
-            continue;
+          let data=null;
+          const payload={contents:[{parts}],generationConfig:{responseModalities:['TEXT','IMAGE']}};
+          if(useVault){
+            const vRes=await callVaultApi('gemini_generate',{model,payload});
+            if(!vRes.ok){
+              const msg=typeof vRes.error==='string'?vRes.error:(vRes.error?.message||'');
+              lastErr=`${model} (${vRes.status||500}): ${String(msg).slice(0,90)}`;
+              if(vRes.status===401||vRes.status===403)break;
+              continue;
+            }
+            data=vRes.data||vRes;
+          } else {
+            const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,{
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify(payload)
+            });
+            if(!res.ok){
+              let m='';try{m=(await res.json())?.error?.message||'';}catch(e){}
+              lastErr=`${model} (${res.status}): ${m.slice(0,90)}`;
+              if(res.status===401||res.status===403)break;
+              continue;
+            }
+            data=await res.json();
           }
-          const data=await res.json();
           const outParts=data?.candidates?.[0]?.content?.parts||[];
           const imgPart=outParts.find(p=>p?.inlineData?.data&&String(p.inlineData.mimeType||'').startsWith('image/'));
           if(!imgPart){lastErr=`${model} returned no image.`;continue;}
@@ -3566,7 +3581,7 @@
 
     async function regenerateGeminiThumb(i){
       const c=state.stagedClips[i];if(!c)return;
-      if(!state.apiKey){showToast('Add your Gemini API key in Settings first!','warn');navigate('vault');return;}
+      if(!state.apiKey && !state.vaultHasGemini){showToast('Add your Gemini API key in Settings first!','warn');navigate('vault');return;}
       if(c.thumbBusy)return;
       c.thumbBusy=true;c.thumbNote='';renderPackager();
       const res=await generateGeminiAiThumbnail(c,state.apiKey);
@@ -3908,7 +3923,7 @@
 
     async function generateAllAiThumbnails(){
       if(!state.stagedClips.length)return;
-      if(!state.apiKey){showToast('Add your Gemini API key in Settings first!','warn');navigate('vault');return;}
+      if(!state.apiKey && !state.vaultHasGemini){showToast('Add your Gemini API key in Settings first!','warn');navigate('vault');return;}
       const btn=document.getElementById('btn-gen-ai-thumbs');
       if(btn){btn.disabled=true;btn.innerHTML='<span class="animate-spin inline-block">↻</span><span>Generating AI Thumbnails...</span>';}
       let ok=0,fb=0;
@@ -4308,7 +4323,7 @@
 
     async function runRealYouTubeAudit(){
       if(!requireProFeature('Auto-Adapting AI Audit'))return;
-      if(!state.liveVideos.length||!state.apiKey){showToast('Connect YouTube + BYOK Gemini Key first!','warn');navigate('vault');return;}
+      if(!state.liveVideos.length||(!state.apiKey && !state.vaultHasGemini)){showToast('Connect YouTube + BYOK Gemini Key first!','warn');navigate('vault');return;}
       const btn=document.getElementById('btn-run-audit');btn.disabled=true;btn.textContent='Auditing...';
       try{
         const metrics=state.liveVideos.slice(0,10).map(v=>({title:v.title,views:v.viewsNum,status:v.status}));
