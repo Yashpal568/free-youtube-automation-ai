@@ -3016,9 +3016,51 @@
             });
           }
         }
+        // Real-time YouTube Studio reconciliation: auto-remove queue entries deleted directly on YouTube!
+        await reconcileQueueWithYouTube(ch.id, headers);
         updateConnectionBadges();renderAll();
         if(!silent)showToast(`Loaded LIVE data for "${state.liveChannel.title}"!`,'success');
       }catch(e){if(!silent)showToast('Network error fetching YouTube channel data.','warn');}
+    }
+    async function reconcileQueueWithYouTube(activeChId, headers){
+      try{
+        const linked = state.scheduledQueue.filter(q =>
+          q.youtubeVideoId && (!q.channelId || q.channelId === 'default' || q.channelId === activeChId)
+        );
+        if(!linked.length) return;
+        const uniqueYtIds = [...new Set(linked.map(q => q.youtubeVideoId))].slice(0, 50);
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=id,status&id=${encodeURIComponent(uniqueYtIds.join(','))}`, { headers });
+        if(!res.ok) return;
+        const data = await res.json();
+        const aliveMap = {};
+        (data.items || []).forEach(v => { aliveMap[v.id] = v; });
+
+        const removedIds = [];
+        const nextQueue = [];
+        for(const q of state.scheduledQueue){
+          if(q.youtubeVideoId && (!q.channelId || q.channelId === 'default' || q.channelId === activeChId) && uniqueYtIds.includes(q.youtubeVideoId)){
+            const live = aliveMap[q.youtubeVideoId];
+            if(!live){
+              removedIds.push(q.id);
+              continue; // Deleted inside YouTube Studio -> prune from Dashboard & Supabase!
+            }
+            // Keep status synced in real-time with YouTube Studio
+            const priv = String(live.status?.privacyStatus || '').toLowerCase();
+            if(priv === 'public') q.status = 'UPLOADED';
+          }
+          nextQueue.push(q);
+        }
+        if(removedIds.length){
+          state.scheduledQueue = nextQueue;
+          try{ localStorage.setItem(STORE.QUEUE, JSON.stringify(state.scheduledQueue)); }catch(e){}
+          if(supabaseClient && state.sbConnected && state.user){
+            try{
+              await supabaseClient.from('upload_queue').delete().in('id', removedIds).eq('user_id', state.user.id);
+            }catch(e){}
+          }
+          showToast(`Synced with YouTube Studio — removed ${removedIds.length} deleted video${removedIds.length>1?'s':''} ✓`, 'info');
+        }
+      }catch(e){}
     }
     async function syncAllRealTimeData(){
       if(!state.ytAccessToken){showToast('Connect YouTube in Settings first!','warn');navigate('vault');return;}
@@ -4702,7 +4744,10 @@
       const scopedQueue = activeChId
         ? state.scheduledQueue.filter(x => x.channelId === activeChId)
         : state.scheduledQueue;
-      const all=[...scopedQueue,...state.liveVideos];
+      // Deduplicate cards if a scheduled/uploaded video already appears in liveVideos
+      const liveYtIds = new Set(state.liveVideos.map(v => v.id).filter(Boolean));
+      const dedupedQueue = scopedQueue.filter(x => !x.youtubeVideoId || !liveYtIds.has(x.youtubeVideoId));
+      const all=[...dedupedQueue,...state.liveVideos];
       const pendingCount=all.filter(x=>x.status==='SCHEDULED'||x.status==='DRAFT').length;
       document.getElementById('kpi-sched-count').textContent=pendingCount;
       document.getElementById('kpi-pub-count').textContent=state.liveChannel?state.liveChannel.videoCount.toLocaleString():'—';
