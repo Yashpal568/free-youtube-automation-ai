@@ -1323,11 +1323,10 @@
                   </button>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
-                  <div class="inline-flex items-center gap-1 p-1 rounded-xl card-elevated border border-sub">
-                    <button type="button" id="mode-fast-btn" onclick="setAnalysisSpeed('fast')" class="px-2.5 py-1 rounded-lg font-semibold text-[10px] transition bg-indigo-500 text-white">⚡ Fast (3–5s)</button>
-                    <button type="button" id="mode-deep-btn" onclick="setAnalysisSpeed('deep')" class="px-2.5 py-1 rounded-lg font-semibold text-[10px] transition text-sec hover:text-primary">🎧 Deep Video+Audio</button>
-                  </div>
-                  <span class="text-mut">Fast mode uses 6 key frames (0 MB upload) · Deep mode uploads full video for audio.</span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/12 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]">
+                    <span>🎧 Deep Video + Audio AI</span>
+                  </span>
+                  <span class="text-mut">Watches full video &amp; listens to speech before creating titles, description &amp; tags.</span>
                 </div>
               </div>
 
@@ -3083,17 +3082,17 @@
       let fileInfo = uploaded?.file || uploaded;
       if (!fileInfo?.name || !fileInfo?.uri) throw new Error('Files API returned invalid file metadata.');
 
-      // Poll until Gemini finishes decoding video frames + audio track (state === 'ACTIVE'), capped at ~25s so mobile never hangs!
-      for (let i = 0; i < 10; i++) {
+      // Poll until Gemini finishes decoding video frames + audio track (state === 'ACTIVE'), capped at ~45s for 4K/large videos
+      for (let i = 0; i < 18; i++) {
         if (fileInfo.state === 'ACTIVE') return fileInfo;
         if (fileInfo.state === 'FAILED') throw new Error('Gemini failed to process this video file.');
-        onStatus?.(`Gemini watching & listening (${(i+1)*2.5}s)...`);
+        onStatus?.(`Gemini watching & listening (${Math.round((i+1)*2.5)}s)...`);
         await new Promise(r => setTimeout(r, 2500));
         const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileInfo.name}?key=${encodeURIComponent(apiKey)}`);
         if (!pollRes.ok) continue;
         fileInfo = await pollRes.json();
       }
-      throw new Error('Gemini video processing took too long — switching to Fast 6-frame analysis.');
+      throw new Error('Gemini video processing took too long — falling back to 6-frame visual scan.');
     }
 
     async function deleteGeminiFileSafe(fileName, apiKey){
@@ -3111,14 +3110,14 @@
       const stopBtn=document.getElementById('btn-cancel-packages');
       btn.disabled=true;
       if(stopBtn)stopBtn.classList.remove('hidden');
-      const useDeep=(state.analysisSpeed||'fast')==='deep';
+      const useDeep = true; // Always run Deep Video + Audio analysis for maximum accuracy & trust!
       let okCount=0,failCount=0;
       const total=state.stagedClips.length;
       for(let idx=0;idx<total;idx++){
         if(state.cancelPackaging){showToast('Stopped packaging remaining videos.','info');break;}
         const c=state.stagedClips[idx];
-        btn.innerHTML=`<span class="animate-spin inline-block">↻</span><span>${useDeep?'Deep':'Fast'} Analyzing ${idx+1}/${total}...</span>`;
-        c.packaging=true;c.packagingStatus=useDeep?'Uploading full video + audio to Gemini...':'Scanning 6 key frames (fast mode)...';c.error='';renderPackager();
+        btn.innerHTML=`<span class="animate-spin inline-block">↻</span><span>Deep Analyzing ${idx+1}/${total} (Video+Audio)...</span>`;
+        c.packaging=true;c.packagingStatus='Uploading full video + audio to Gemini...';c.error='';renderPackager();
         let uploadedGeminiFile=null;
         try{
           const parts=[];
