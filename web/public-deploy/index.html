@@ -2871,6 +2871,7 @@
     }
 
     async function authorizeYouTubeOAuth(forceSelect=false){
+      state.ytSwitchingChannel = Boolean(forceSelect);
       const cid=state.ytClientId||GLOBAL_CFG.GOOGLE_OAUTH_CLIENT_ID||'';
       if(!cid.includes('.apps.googleusercontent.com')){showToast('Google OAuth Client ID is not configured yet — paste an access token below.','warn');return;}
       if(typeof google==='undefined'||!google.accounts?.oauth2){showToast('Google Identity script not loaded — paste Access Token below.','warn');return;}
@@ -2955,7 +2956,7 @@
       }catch(e){}
     }
     async function disconnectYouTube(){
-      state.ytAccessToken='';state.ytConnected=false;state.vaultHasYouTube=false;state.liveChannel=null;state.liveVideos=[];
+      state.ytAccessToken='';state.ytConnected=false;state.vaultHasYouTube=false;state.liveChannel=null;state.liveVideos=[];state.connectedChannelIds=[];
       try{sessionStorage.removeItem(SESS.YT_TOKEN);}catch(e){}
       const ytInp=document.getElementById('yt-token-input');if(ytInp)ytInp.value='';
       if(state.vaultReady)await callVaultApi('yt_disconnect');
@@ -2987,9 +2988,16 @@
         const ch=(await r.json()).items?.[0];
         if(!ch){if(!silent)showToast('No YouTube channel found for this Google account.','warn');return;}
         if(state.profilePlan!=='PRO' && state.connectedChannelIds.length>=1 && !state.connectedChannelIds.includes(ch.id)){
-          showToast('Free Tier supports 1 channel. Upgrade to Creator Pro (₹99/mo) for unlimited Brand Accounts!','warn');
-          openPayModal();return;
+          if(state.ytSwitchingChannel){
+            state.connectedChannelIds=[ch.id];
+            state.liveVideos=[];
+            state.ytSwitchingChannel=false;
+          } else {
+            showToast('Free Tier supports 1 channel. Click Switch to replace it or upgrade to Creator Pro (₹99/mo)!','warn');
+            openPayModal();return;
+          }
         }
+        state.ytSwitchingChannel=false;
         if(!state.connectedChannelIds.includes(ch.id))state.connectedChannelIds.push(ch.id);
         const chAvatar=ch.snippet?.thumbnails?.medium?.url||ch.snippet?.thumbnails?.default?.url||ch.snippet?.thumbnails?.high?.url||'';
         state.liveChannel={id:ch.id,title:ch.snippet.title,avatarUrl:chAvatar,subscribers:Number(ch.statistics.subscriberCount||0),views:Number(ch.statistics.viewCount||0),videoCount:Number(ch.statistics.videoCount||0),uploads:ch.contentDetails?.relatedPlaylists?.uploads};
