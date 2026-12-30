@@ -9,7 +9,33 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#10b981" />
   <meta name="google-adsense-account" content="ca-pub-5020197918769420" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5020197918769420" crossorigin="anonymous"></script>
+  <style>
+    /* Ad-Free Experience strictly for Creator Pro (₹99/mo) subscribers */
+    html.cp-pro-adfree ins.adsbygoogle,
+    html.cp-pro-adfree .google-auto-placed,
+    html.cp-pro-adfree iframe[id^="aswift_"],
+    html.cp-pro-adfree iframe[src*="googlesyndication"],
+    html.cp-pro-adfree iframe[src*="doubleclick"] { display: none !important; visibility: hidden !important; height: 0 !important; }
+  </style>
+  <script id="cp-adsense-loader">
+    // Load Google AdSense cleanly for visitors & Free Tier; skip ads for verified Creator Pro users
+    (function(){
+      window.__cpAdSenseLoaded = false;
+      window.syncAdSenseForPlan = function(plan){
+        var isPro = String(plan || '').toUpperCase() === 'PRO';
+        document.documentElement.classList.toggle('cp-pro-adfree', isPro);
+        if (isPro || window.__cpAdSenseLoaded) return;
+        window.__cpAdSenseLoaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5020197918769420';
+        document.head.appendChild(s);
+      };
+      // Default load on marketing/public visit (hidden instantly if profile resolves to PRO)
+      window.syncAdSenseForPlan('FREE');
+    })();
+  </script>
   <script>
     // Zero-flash synchronous restore before body paints (fixes marketing screen flash on pull-to-refresh!)
     try {
@@ -1209,7 +1235,7 @@
     <footer class="border-t border-sub py-10 px-4 sm:px-6 lg:px-8 text-xs text-mut">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-2.5 font-display font-bold text-sec"><img class="yt-png-badge w-6 h-6 object-contain" alt="YT" /> CreatorPilot · Free &amp; ₹99/mo YouTube Automation</div>
-        <div class="flex flex-wrap items-center gap-5"><a href="./privacy.html" class="hover:text-accent transition">Privacy Policy</a><a href="./terms.html" class="hover:text-accent transition">Terms</a><button type="button" onclick="openUserDashboard('vault')" class="hover:text-accent transition">Setup Guide</button><button type="button" onclick="openPayModal()" class="hover:text-accent transition">Upgrade Pro (₹99)</button><button id="mkt-footer-cta" type="button" onclick="openAuthModal('login')" class="text-accent font-semibold hover:underline">Log In →</button></div>
+        <div class="flex flex-wrap items-center gap-5"><a href="/best-time-to-upload-youtube-shorts-india" class="hover:text-accent transition">Best Time Guide</a><a href="/free-youtube-automation-ai-guide" class="hover:text-accent transition">AI Automation Guide</a><a href="/youtube-seo-titles-descriptions-tags-guide" class="hover:text-accent transition">YouTube SEO Guide</a><a href="./privacy.html" class="hover:text-accent transition">Privacy Policy</a><a href="./terms.html" class="hover:text-accent transition">Terms</a><button type="button" onclick="openUserDashboard('vault')" class="hover:text-accent transition">Setup Guide</button><button type="button" onclick="openPayModal()" class="hover:text-accent transition">Upgrade Pro (₹99)</button><button id="mkt-footer-cta" type="button" onclick="openAuthModal('login')" class="text-accent font-semibold hover:underline">Log In →</button></div>
       </div>
     </footer>
   </div>
@@ -2710,6 +2736,7 @@
           supabaseClient.from('ai_strategy').select('*').eq('user_id',state.user.id).maybeSingle()
         ]);
         if(profRes.data){state.profilePlan=(profRes.data.plan||'FREE').toUpperCase();if(profRes.data.display_name)state.user.name=profRes.data.display_name;}
+        if(window.syncAdSenseForPlan)window.syncAdSenseForPlan(state.profilePlan);
         if(payRes.data)state.pendingUtr=payRes.data.some(p=>p.status==='PENDING')&&state.profilePlan!=='PRO';
         if(queueRes.data?.length){
           state.scheduledQueue=queueRes.data.map(r=>({id:r.id,channelId:r.channel_id||'',title:r.title,description:r.description||'',tags:r.tags||'',schedule:r.schedule_ist,status:r.status,views:r.youtube_video_id?`YT: ${r.youtube_video_id}`:'Queued',youtubeVideoId:r.youtube_video_id||''}));
@@ -2821,6 +2848,7 @@
     async function handleSignOutOrLogin(){
       if(supabaseClient){try{await supabaseClient.auth.signOut();}catch(e){}}
       state.user=null;state.profilePlan='FREE';state.pendingUtr=false;
+      if(window.syncAdSenseForPlan)window.syncAdSenseForPlan('FREE');
       state.liveChannel=null;state.liveVideos=[];state.connectedChannelIds=[];
       state.scheduledQueue=[];state.auditReports=[];state.stagedClips=[];
       state.ytAccessToken='';state.ytConnected=false;state.apiKey='';state.vaultHasGemini=false;state.vaultHasYouTube=false;
