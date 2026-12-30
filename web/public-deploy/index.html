@@ -767,17 +767,17 @@
             </div>
           </div>
         </div>
-        <a id="pay-upi-generic-link" href="upi://pay?pa=yash38687-1@oksbi&amp;pn=CreatorPilot%20Pro&amp;am=99&amp;cu=INR&amp;tn=CreatorPilot%20Pro%20Monthly" onclick="handleUpiAppClick('any')" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 transition text-xs font-semibold flex items-center justify-center gap-2">
+        <a id="pay-upi-generic-link" href="upi://pay?pa=yash38687-1@oksbi&amp;pn=CreatorPilot%20Pro&amp;am=99&amp;cu=INR&amp;tn=CreatorPilot%20Pro%20Monthly" onclick="return handleUpiAppClick('any', event)" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 transition text-xs font-semibold flex items-center justify-center gap-2">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Pay ₹99 Directly via UPI App
         </a>
         <div class="grid grid-cols-3 gap-2">
-          <a id="pay-upi-phonepe" href="#" onclick="handleUpiAppClick('PhonePe')" class="py-2 px-2 rounded-xl card border border-sub hover:border-purple-500/50 hover:bg-purple-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
+          <a id="pay-upi-phonepe" href="#" onclick="return handleUpiAppClick('PhonePe', event)" class="py-2 px-2 rounded-xl card border border-sub hover:border-purple-500/50 hover:bg-purple-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
             <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>PhonePe
           </a>
-          <a id="pay-upi-gpay" href="#" onclick="handleUpiAppClick('GPay')" class="py-2 px-2 rounded-xl card border border-sub hover:border-sky-500/50 hover:bg-sky-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
+          <a id="pay-upi-gpay" href="#" onclick="return handleUpiAppClick('GPay', event)" class="py-2 px-2 rounded-xl card border border-sub hover:border-sky-500/50 hover:bg-sky-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>GPay
           </a>
-          <a id="pay-upi-paytm" href="#" onclick="handleUpiAppClick('Paytm')" class="py-2 px-2 rounded-xl card border border-sub hover:border-cyan-400/50 hover:bg-cyan-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
+          <a id="pay-upi-paytm" href="#" onclick="return handleUpiAppClick('Paytm', event)" class="py-2 px-2 rounded-xl card border border-sub hover:border-cyan-400/50 hover:bg-cyan-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
             <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>Paytm
           </a>
         </div>
@@ -2343,10 +2343,18 @@
       img.className = 'rounded-lg';
       container.appendChild(img);
     }
-    function handleUpiAppClick(appName){
+    function handleUpiAppClick(appName, evt){
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if(!isMobile){
+        if(evt) evt.preventDefault();
+        setPayTab('qr');
+        showToast('UPI apps open on mobile — scan this ₹99 QR code with PhonePe, GPay, or Paytm on your phone!', 'info');
+        return false;
+      }
       state.awaitingUpiReturn = true;
       state.upiClickedAt = Date.now();
       showToast(appName === 'any' ? 'Opening UPI app with ₹99 pre-filled...' : `Opening ${appName} with ₹99 pre-filled...`, 'info');
+      return true;
     }
     function extractUtrFromText(raw){
       if(!raw) return '';
