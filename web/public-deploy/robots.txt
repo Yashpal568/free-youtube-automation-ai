@@ -1,15 +1,18 @@
 # CreatorPilot — Production robots.txt
 User-agent: *
 Allow: /
-Allow: /#mkt-video-demo
-Allow: /#mkt-tutorial
-Allow: /#mkt-pricing
-Allow: /#mkt-faq
 Disallow: /admin
 Disallow: /api/private/
 Disallow: /auth/callback
 
+# Google Search & AdSense Crawlers
 User-agent: Googlebot
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
 Allow: /
 
 User-agent: Bingbot
