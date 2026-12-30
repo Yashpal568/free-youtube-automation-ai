@@ -379,6 +379,68 @@
     }
     html.dark .nav-active::before { background: #818cf8; }
 
+    /* Bulk Studio Animations & Dynamic Transitions */
+    @keyframes cpFadeSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cpFloatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes cpPopGreen {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+    .cp-card-in { animation: cpFadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .cp-float { animation: cpFloatSoft 3.2s ease-in-out infinite; }
+    .cp-pop-green { animation: cpPopGreen 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .cp-title-drawer {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, margin-top 0.3s ease;
+      margin-top: 0.35rem;
+    }
+    .cp-title-drawer.closed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      pointer-events: none;
+    }
+    .cp-title-drawer > div { overflow: hidden; }
+    .cp-title-opt {
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cp-title-opt:hover { transform: translateX(3px); }
+    .cp-title-opt:active { transform: scale(0.985); }
+    .cp-btn-ai {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #4f46e5 100%);
+      color: #ffffff;
+      border: 1px solid rgba(196, 181, 253, 0.42);
+      box-shadow: 0 4px 14px -4px rgba(99, 102, 241, 0.55), inset 0 1px 0 rgba(255,255,255,0.24);
+      position: relative; overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    .cp-btn-ai:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 26px -8px rgba(139, 92, 246, 0.65); }
+    .cp-btn-ai:active { transform: scale(0.985); }
+    .cp-btn-ai:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .cp-btn-yt {
+      background: linear-gradient(135deg, #e11d48 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1px solid rgba(253, 164, 175, 0.3);
+      box-shadow: 0 4px 14px -4px rgba(225, 29, 72, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    .cp-btn-yt:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 26px -8px rgba(225, 29, 72, 0.62); }
+    .cp-btn-yt:active { transform: scale(0.985); }
+    .cp-btn-yt:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .cp-title-picked-glow {
+      border-color: rgba(16, 185, 129, 0.65) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+    }
+
     /* Animated Pro Border */
     .pro-ring {
       position: relative;
@@ -1117,35 +1179,88 @@
             <div id="pro-modules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
           </section>
 
-          <!-- VIEW 2: BULK VIDEO UPLOAD & AI PACKAGER -->
+          <!-- VIEW 2: BULK VIDEO UPLOAD & AI STUDIO PACKAGER -->
           <section id="view-packager" class="view-section hidden space-y-5 animate-fade-up">
-            <div class="card rounded-3xl p-6 space-y-5">
+            <!-- Shared Hidden File Input (used by both Hero Dropzone and Compact "+ Add More" button) -->
+            <input id="file-input" type="file" multiple accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" class="hidden" onchange="handleFileSelect(event)" />
+
+            <!-- STATE A: Empty Hero Dropzone (auto-hides once videos are added for crisp dynamic UX) -->
+            <div id="packager-hero-dropzone" class="card rounded-3xl p-6 sm:p-8 space-y-5 cp-card-in">
               <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 class="font-display font-extrabold text-xl tracking-tight">Bulk Video Upload &amp; AI Auto-Packager</h2>
-                  <p class="text-xs text-sec mt-1">Drop multiple .mp4, .mov, or .webm videos, attach optional 9:16 thumbnails, package SEO metadata via BYOK Gemini 2.5 Flash, and upload directly via YouTube Data API v3.</p>
+                <div class="space-y-1">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full badge-accent text-[10px] font-mono font-bold tracking-wide">BULK AI STUDIO · IST → UTC</span>
+                  <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Upload Your Videos in Bulk</h2>
+                  <p class="text-xs sm:text-[13px] text-sec max-w-2xl leading-relaxed">Drop multiple <code class="font-mono">.mp4</code>, <code class="font-mono">.mov</code>, or <code class="font-mono">.webm</code> videos. Our AI will create <strong>5 clickable titles</strong>, a <strong>high-CTR thumbnail</strong>, an <strong>SEO description</strong>, and <strong>ranking tags</strong> for every video.</p>
                 </div>
-                <span class="px-3 py-1 rounded-full badge-accent text-[10px] font-mono font-bold">IST → UTC AUTO-CONVERT</span>
               </div>
-              <div id="dropzone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropFiles(event)" class="group border-2 border-dashed border-sub hover:border-emerald-500/70 transition-all duration-300 card-elevated rounded-2xl p-12 text-center cursor-pointer space-y-3">
-                <input id="file-input" type="file" multiple accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" class="hidden" onchange="handleFileSelect(event)" />
-                <div class="w-12 h-12 rounded-2xl badge-accent mx-auto flex items-center justify-center transition-transform duration-300 group-hover:scale-110"><i data-lucide="upload-cloud" class="w-6 h-6"></i></div>
-                <div class="text-sm font-bold">Drag &amp; drop multiple videos here, or click to browse</div>
-                <div class="text-[11px] text-mut">Supports .mp4, .mov, .webm · Auto-extracts preview frame &amp; file size</div>
-              </div>
-            </div>
-            <div id="packager-toolbar" class="hidden card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="batch-count-pill" class="badge-accent px-3 py-1 rounded-full text-xs font-mono font-bold">0 videos staged</span>
-                <button type="button" onclick="autoSpaceSchedules()" class="min-h-[38px] px-3 py-1.5 rounded-xl card-elevated hover-subtle text-[11px] font-semibold text-sec hover:text-accent">Auto-Space IST Dates</button>
-              </div>
-              <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
-                <button id="btn-gen-packages" type="button" onclick="generateAllPackages()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">Auto-Package with BYOK Gemini</button>
-                <button id="btn-upload-yt" type="button" onclick="uploadAllToYouTube()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition">Upload &amp; Schedule on YouTube</button>
-                <button type="button" onclick="approveAllToQueue()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Save All to Queue</button>
+              <div id="dropzone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropFiles(event)" class="group border-2 border-dashed border-sub hover:border-indigo-500/70 transition-all duration-300 card-elevated rounded-3xl py-14 px-6 text-center cursor-pointer space-y-3 hover-subtle">
+                <div class="w-14 h-14 rounded-2xl badge-accent mx-auto flex items-center justify-center cp-float group-hover:scale-110 transition-transform duration-300 shadow-lg"><i data-lucide="upload-cloud" class="w-7 h-7"></i></div>
+                <div class="text-sm sm:text-base font-bold">Tap to select or drag &amp; drop videos</div>
+                <div class="text-[11px] text-mut">Supports multiple .mp4, .mov, .webm files · Auto-extracts preview frame &amp; size</div>
+                <div class="pt-1"><span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Choose Videos from Device</span></div>
               </div>
             </div>
-            <div id="packager-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <!-- STATE B: Dynamic Studio Workspace Bar (replaces huge dropzone as soon as 1+ videos are staged!) -->
+            <div id="packager-toolbar" class="hidden card rounded-3xl p-5 sm:p-6 space-y-4 cp-card-in">
+              <!-- Top Headline + Add More / Clear -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="batch-status-dot" class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse shrink-0"></span>
+                    <h2 id="batch-headline" class="font-display font-extrabold text-lg sm:text-xl tracking-tight">Your videos are ready</h2>
+                  </div>
+                  <p id="batch-subline" class="text-xs text-sec">Generate titles, thumbnails &amp; SEO descriptions with one tap, pick your favorite title, then upload.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="document.getElementById('file-input').click()" class="min-h-[38px] px-3.5 py-2 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-3.5 h-3.5 text-accent"></i><span>Add More</span>
+                  </button>
+                  <button type="button" onclick="clearAllStaged()" class="min-h-[38px] px-3 py-2 rounded-xl card-elevated hover-subtle border border-sub text-[11px] font-medium text-mut hover:text-rose-500 transition">Clear</button>
+                </div>
+              </div>
+
+              <!-- 3-Step Visual Progress Stepper -->
+              <div class="grid grid-cols-3 gap-2 text-[10px] sm:text-[11px] font-semibold">
+                <div id="step-chip-1" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
+                  <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center shrink-0">✓</span>
+                  <span class="truncate">1. Added (<span id="batch-count-pill">0</span>)</span>
+                </div>
+                <div id="step-chip-2" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec">
+                  <span class="w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[9px] flex items-center justify-center shrink-0">2</span>
+                  <span class="truncate">2. AI Ready (<span id="batch-ai-pill">0</span>)</span>
+                </div>
+                <div id="step-chip-3" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec">
+                  <span class="w-4 h-4 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[9px] flex items-center justify-center shrink-0">3</span>
+                  <span class="truncate">3. Live (<span id="batch-up-pill">0</span>)</span>
+                </div>
+              </div>
+
+              <!-- Clear Primary Actions -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="btn-gen-packages" type="button" onclick="generateAllPackages()" class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-ai text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+                  <span>Create Title, Thumbnail &amp; SEO</span>
+                </button>
+                <button id="btn-upload-yt" type="button" onclick="uploadAllToYouTube()" class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-yt text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
+                  <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
+                  <span>Upload &amp; Schedule on YouTube</span>
+                </button>
+              </div>
+
+              <!-- Secondary Helper Row (Clear Purpose — No Confusion!) -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sub text-[11px]">
+                <button type="button" onclick="autoSpaceSchedules()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-sec hover:text-accent transition">
+                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i><span>Auto-Space Dates (+1 day IST)</span>
+                </button>
+                <button type="button" onclick="approveAllToQueue()" title="Save these videos as drafts in your Dashboard without uploading to YouTube yet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-sec hover:text-primary transition">
+                  <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span>Save as Drafts (Upload Later)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Staged Video Studio Grid -->
+            <div id="packager-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
           </section>
 
           <!-- VIEW 3: LIVE ANALYTICS & SELF-ADAPTING AUDIT -->
@@ -1759,7 +1874,7 @@
       for(const f of files){
         const d=new Date(base.getTime()+(state.stagedClips.length+1)*86400000);
         const dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${state.aiStrategy.defaultSlotIST}`;
-        const clip={uid:'VID-'+Math.random().toString(36).slice(2,7).toUpperCase(),file:f,filename:f.name,sizeMB:(f.size/1048576).toFixed(1),previewUrl:'',thumbFile:null,thumbPreviewUrl:'',thumbAutoGenerated:false,thumbnailHook:'',thumbnailBadge:'',thumbnailTheme:'crimson',title:f.name.replace(/\.[^/.]+$/,'').replace(/[_-]+/g,' ').trim(),titleOptions:[],description:'',tags:'#shorts #youtube',isShort:true,schedule:dt,progress:0,uploadStatus:'READY',youtubeVideoId:'',error:'',packaging:false};
+        const clip={uid:'VID-'+Math.random().toString(36).slice(2,7).toUpperCase(),file:f,filename:f.name,sizeMB:(f.size/1048576).toFixed(1),previewUrl:'',thumbFile:null,thumbPreviewUrl:'',thumbAutoGenerated:false,thumbnailHook:'',thumbnailBadge:'',thumbnailTheme:'crimson',title:f.name.replace(/\.[^/.]+$/,'').replace(/[_-]+/g,' ').trim(),titleOptions:[],titlePickerOpen:false,titleLocked:false,titleFlashingIdx:-1,regenTitleBusy:false,aiReady:false,description:'',tags:'#shorts #youtube',isShort:true,schedule:dt,progress:0,uploadStatus:'READY',youtubeVideoId:'',error:'',packaging:false};
         state.stagedClips.push(clip);
         renderPackager();
         extractVideoFrame(f).then(img=>{if(img){clip.previewUrl=img;renderPackager();}});
@@ -1774,7 +1889,51 @@
     }
     function handleThumbSelect(i,e){const f=e.target.files?.[0];if(!f)return;const c=state.stagedClips[i];if(!c)return;c.thumbFile=f;c.thumbAutoGenerated=false;const reader=new FileReader();reader.onload=()=>{c.thumbPreviewUrl=String(reader.result||'');renderPackager();};reader.readAsDataURL(f);}
     function removeStagedClip(i){state.stagedClips.splice(i,1);renderPackager();}
-    function selectTitleOption(i,optIdx){const c=state.stagedClips[i];if(!c||!c.titleOptions?.[optIdx])return;c.title=c.titleOptions[optIdx];renderPackager();}
+    function clearAllStaged(){if(!state.stagedClips.length)return;state.stagedClips=[];renderPackager();showToast('Cleared staged videos.','info');}
+    function selectTitleOption(i,optIdx){
+      const c=state.stagedClips[i];if(!c||!c.titleOptions?.[optIdx])return;
+      c.titleFlashingIdx=optIdx;
+      c.title=c.titleOptions[optIdx];
+      renderPackager();
+      setTimeout(()=>{
+        if(!state.stagedClips.includes(c))return;
+        c.titleFlashingIdx=-1;
+        c.titleLocked=true;
+        c.titlePickerOpen=false;
+        renderPackager();
+      },360);
+    }
+    function toggleTitlePicker(i,forceOpen){
+      const c=state.stagedClips[i];if(!c||!c.titleOptions?.length)return;
+      c.titlePickerOpen=typeof forceOpen==='boolean'?forceOpen:!c.titlePickerOpen;
+      renderPackager();
+    }
+    async function regenerateSingleTitle(i){
+      const c=state.stagedClips[i];if(!c)return;
+      if(!state.apiKey){showToast('Add your free Gemini API key in Settings first!','warn');navigate('vault');return;}
+      if(c.regenTitleBusy)return;
+      c.regenTitleBusy=true;c.error='';renderPackager();
+      try{
+        const prompt=`Generate 5 FRESH, completely different viral curiosity/question-style YouTube titles (Hinglish/English mix, max 82 chars each) for this video. Avoid repeating: ${JSON.stringify(c.titleOptions||[c.title])}.\nFilename: ${c.filename}\nCurrent Description Hint: ${(c.description||'').slice(0,220)}\nFormat: ${c.isShort?'YouTube Short (9:16)':'Long-form Video (16:9)'}\nReturn STRICT JSON only: {"titles":["t1","t2","t3","t4","t5"]}`;
+        const parts=[{text:prompt}];
+        if(c.previewUrl&&c.previewUrl.startsWith('data:image/')){
+          const comma=c.previewUrl.indexOf(',');
+          const mime=c.previewUrl.slice(5,c.previewUrl.indexOf(';'))||'image/jpeg';
+          if(comma>0)parts.push({inlineData:{mimeType:mime,data:c.previewUrl.slice(comma+1)}});
+        }
+        const {text}=await callGeminiWithFallback(state.apiKey,parts,true);
+        const parsed=extractJsonObject(text);
+        const opts=Array.isArray(parsed.titles)?parsed.titles.map(t=>String(t||'').trim().slice(0,95)).filter(Boolean).slice(0,5):[];
+        if(!opts.length)throw new Error('Could not generate new titles. Try again.');
+        c.titleOptions=opts;c.titlePickerOpen=true;c.titleLocked=false;c.titleFlashingIdx=-1;
+        showToast('5 fresh titles ready! Tap your favorite.','success');
+      }catch(err){
+        c.error=err?.message||'Failed to regenerate titles.';
+        showToast(c.error,'warn');
+      }finally{
+        c.regenTitleBusy=false;renderPackager();
+      }
+    }
 
     const THUMB_THEMES={
       crimson:{bg1:'#2a060e',bg2:'#09090d',accent:'#ff2d55',highlight:'#ffe14d',badgeBg:'#e11d48',badgeText:'#ffffff'},
@@ -1961,50 +2120,149 @@
     }
 
     function renderPackager(){
-      const tb=document.getElementById('packager-toolbar'),l=document.getElementById('packager-list'),sb=document.getElementById('nav-staged-badge');
-      if(!state.stagedClips.length){tb.classList.add('hidden');l.innerHTML='';sb.classList.add('hidden');return;}
-      tb.classList.remove('hidden');sb.classList.remove('hidden');sb.textContent=state.stagedClips.length;
-      document.getElementById('batch-count-pill').textContent=`${state.stagedClips.length} video(s) staged`;
+      const hero=document.getElementById('packager-hero-dropzone');
+      const tb=document.getElementById('packager-toolbar');
+      const l=document.getElementById('packager-list');
+      const sb=document.getElementById('nav-staged-badge');
+      const total=state.stagedClips.length;
+
+      // Dynamic state switch: hide huge empty dropzone once videos are added!
+      if(!total){
+        if(hero)hero.classList.remove('hidden');
+        tb.classList.add('hidden');
+        l.innerHTML='';
+        sb.classList.add('hidden');
+        return;
+      }
+      if(hero)hero.classList.add('hidden');
+      tb.classList.remove('hidden');
+      sb.classList.remove('hidden');sb.textContent=total;
+
+      const aiCount=state.stagedClips.filter(x=>x.aiReady).length;
+      const upCount=state.stagedClips.filter(x=>x.uploadStatus==='UPLOADED').length;
+      const countEl=document.getElementById('batch-count-pill');if(countEl)countEl.textContent=total;
+      const aiEl=document.getElementById('batch-ai-pill');if(aiEl)aiEl.textContent=aiCount;
+      const upEl=document.getElementById('batch-up-pill');if(upEl)upEl.textContent=upCount;
+
+      const hl=document.getElementById('batch-headline');
+      const sub=document.getElementById('batch-subline');
+      const dot=document.getElementById('batch-status-dot');
+      if(upCount===total){
+        if(hl)hl.textContent=`All ${total} video${total>1?'s':''} uploaded & scheduled!`;
+        if(sub)sub.textContent='Your YouTube pipeline is live. View scheduled times in your Creator Dashboard.';
+        if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+      } else if(aiCount===total){
+        if(hl)hl.textContent=`Your ${total} video${total>1?'s are':' is'} ready to upload!`;
+        if(sub)sub.textContent='Pick your favorite title on each card, check the generated CTR thumbnail, and tap Upload & Schedule.';
+        if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
+      } else {
+        if(hl)hl.textContent=`Your ${total} video${total>1?'s are':' is'} staged`;
+        if(sub)sub.textContent='Tap "Create Title, Thumbnail & SEO" to auto-generate 5 clickable titles, CTR thumbnails & tags.';
+        if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse shrink-0';
+      }
+
+      const s2=document.getElementById('step-chip-2');
+      if(s2)s2.className=aiCount>0?'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-indigo-500/12 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300':'flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec';
+      const s3=document.getElementById('step-chip-3');
+      if(s3)s3.className=upCount>0?'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400':'flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec';
+
       l.innerHTML=state.stagedClips.map((c,i)=>{
         const thumb=c.thumbPreviewUrl||c.previewUrl;
-        const statusColor=c.uploadStatus==='UPLOADED'?'text-emerald-400':c.uploadStatus==='FAILED'?'text-rose-400':c.uploadStatus==='UPLOADING'?'text-sky-400':'text-accent';
+        const statusBadge=c.uploadStatus==='UPLOADED'
+          ?'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+          :c.uploadStatus==='FAILED'
+          ?'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+          :c.uploadStatus==='UPLOADING'
+          ?'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
+          :c.aiReady
+          ?'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30'
+          :'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        const statusText=c.uploadStatus==='UPLOADED'?'UPLOADED':c.uploadStatus==='FAILED'?'FAILED':c.uploadStatus==='UPLOADING'?'UPLOADING':c.aiReady?'AI READY':'WAITING FOR AI';
         const titleOpts=Array.isArray(c.titleOptions)&&c.titleOptions.length?c.titleOptions:[];
-        return `<div class="card spotlight rounded-2xl p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2 text-xs">
-            <div class="min-w-0">
+        const drawerOpen=titleOpts.length>0&&c.titlePickerOpen;
+        return `<div class="card spotlight hover-subtle cp-card-in rounded-3xl p-4 sm:p-5 space-y-3.5" style="animation-delay:${Math.min(i*45,300)}ms">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono ${statusColor} font-bold">${escapeHtml(c.uid)} · ${escapeHtml(c.uploadStatus)}</span>
-                ${c.thumbAutoGenerated?`<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 text-[9px] font-mono font-bold">CTR THUMB READY</span>`:''}
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold border ${statusBadge}">${statusText}</span>
+                ${c.thumbAutoGenerated?`<span class="px-2 py-0.5 rounded-full bg-violet-500/12 text-violet-600 dark:text-violet-300 border border-violet-500/25 text-[9px] font-mono font-bold">CTR THUMB</span>`:''}
+                <span class="text-[10px] font-mono text-mut">#${i+1} · ${escapeHtml(c.sizeMB)} MB</span>
               </div>
-              <div class="text-[11px] text-mut truncate">${escapeHtml(c.filename)} (${escapeHtml(c.sizeMB)} MB)</div>
+              <div class="text-[11px] font-medium text-sec truncate">${escapeHtml(c.filename)}</div>
             </div>
-            <button type="button" onclick="removeStagedClip(${i})" aria-label="Remove video" class="p-1 text-mut hover:text-rose-500">✕</button>
+            <button type="button" onclick="removeStagedClip(${i})" aria-label="Remove video" class="w-7 h-7 rounded-lg card-elevated hover:bg-rose-500/15 hover:text-rose-500 text-mut flex items-center justify-center transition shrink-0">✕</button>
           </div>
-          <div class="flex gap-3 items-start">
+
+          <!-- Main Content: Thumbnail + Metadata -->
+          <div class="flex gap-3.5 items-start">
             <div class="w-24 sm:w-28 shrink-0 space-y-1.5">
-              <div class="w-full ${c.isShort?'aspect-[9/16]':'aspect-video'} rounded-xl card-elevated overflow-hidden relative flex items-center justify-center border border-sub">
-                ${thumb?`<img src="${thumb}" alt="Preview" class="w-full h-full object-cover"/>`:`<span class="text-[10px] text-mut font-mono text-center px-1">${c.packaging?'AI...':'No Frame'}</span>`}
-                <label class="absolute bottom-1 left-1 right-1 text-[9px] text-center bg-black/75 text-white rounded py-0.5 cursor-pointer hover:bg-black">Upload Thumb<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleThumbSelect(${i},event)"/></label>
+              <div class="w-full ${c.isShort?'aspect-[9/16]':'aspect-video'} rounded-2xl card-elevated overflow-hidden relative flex items-center justify-center border border-sub group">
+                ${thumb?`<img src="${thumb}" alt="Thumbnail Preview" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"/>`:`<span class="text-[10px] text-mut font-mono text-center px-1">${c.packaging?'Creating...':'No Frame'}</span>`}
+                <label class="absolute bottom-1.5 left-1.5 right-1.5 text-[9px] font-semibold text-center bg-black/75 backdrop-blur text-white rounded-lg py-1 cursor-pointer hover:bg-black transition">Upload Thumb<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleThumbSelect(${i},event)"/></label>
               </div>
-              <button type="button" onclick="cycleThumbnailStyle(${i})" class="w-full py-1 rounded-lg card-elevated hover-subtle border border-sub text-[10px] font-semibold text-accent">↻ Thumb Style</button>
+              <button type="button" onclick="cycleThumbnailStyle(${i})" class="w-full py-1.5 rounded-xl card-elevated hover-subtle border border-sub text-[10px] font-semibold text-accent transition flex items-center justify-center gap-1">↻ Style</button>
             </div>
-            <div class="flex-1 space-y-2 min-w-0">
-              ${c.packaging?`<div class="h-8 rounded-xl skeleton"></div><div class="h-16 rounded-xl skeleton"></div><div class="h-16 rounded-xl skeleton"></div>`:`
-              <input value="${escapeHtml(c.title)}" oninput="state.stagedClips[${i}].title=this.value" placeholder="Viral SEO Title" class="w-full input-base rounded-xl px-3 py-2 text-xs font-semibold"/>
-              ${titleOpts.length?`<div class="space-y-1"><div class="text-[10px] font-mono text-mut uppercase">Pick 1 of ${titleOpts.length} AI Titles:</div>${titleOpts.map((opt,oi)=>{const active=c.title===opt;return `<button type="button" onclick="selectTitleOption(${i},${oi})" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] leading-snug border transition ${active?'bg-indigo-500/15 border-indigo-500/50 text-indigo-700 dark:text-indigo-200 font-semibold':'card-elevated border-sub text-sec hover:border-indigo-400/50'}">${oi+1}. ${escapeHtml(opt)}</button>`;}).join('')}</div>`:''}
-              <textarea rows="5" oninput="state.stagedClips[${i}].description=this.value" placeholder="SEO description, bullet takeaways, CTA &amp; hashtags..." class="w-full input-base rounded-xl px-3 py-2 text-[11px] leading-relaxed resize-y">${escapeHtml(c.description)}</textarea>`}
+
+            <div class="flex-1 space-y-2.5 min-w-0">
+              ${c.packaging?`<div class="space-y-2"><div class="h-10 rounded-xl skeleton"></div><div class="h-20 rounded-xl skeleton"></div><div class="h-16 rounded-xl skeleton"></div><div class="text-[10px] font-mono text-accent animate-pulse">AI analyzing video frame &amp; writing SEO...</div></div>`:`
+              <!-- Title Box with Locked Green State + Re-Open + Regenerate Icon -->
+              <div class="space-y-1.5">
+                <div class="relative">
+                  <input value="${escapeHtml(c.title)}" oninput="state.stagedClips[${i}].title=this.value;state.stagedClips[${i}].titleLocked=false" onfocus="if(state.stagedClips[${i}].titleOptions.length&&!state.stagedClips[${i}].titlePickerOpen)toggleTitlePicker(${i},true)" placeholder="Your video title..." class="w-full input-base rounded-xl px-3 py-2.5 pr-8 text-xs font-semibold ${c.titleLocked?'cp-title-picked-glow':''}"/>
+                  ${c.titleLocked?`<span title="Title selected" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-emerald-500 text-xs font-bold">✓</span>`:''}
+                </div>
+                <!-- Inline Controls Under Title Box: Change (5) + Regenerate Title Icon -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  ${titleOpts.length?`<button type="button" onclick="toggleTitlePicker(${i})" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg transition ${c.titlePickerOpen?'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300':'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'}">
+                    <span>${c.titlePickerOpen?'Hide options':'Change title ('+titleOpts.length+')'}</span>
+                  </button>`:`<span class="text-[10px] text-mut">Tap AI Create for 5 title ideas</span>`}
+                  <button type="button" onclick="regenerateSingleTitle(${i})" ${c.regenTitleBusy?'disabled':''} class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg card-elevated border border-sub text-sec hover:text-accent hover:border-indigo-400/50 transition">
+                    <span class="${c.regenTitleBusy?'animate-spin inline-block':''}">↻</span>
+                    <span>${c.regenTitleBusy?'Regenerating...':'Regenerate Title'}</span>
+                  </button>
+                </div>
+                <!-- Animated Collapsible 5 Selectable Choices Drawer -->
+                <div class="cp-title-drawer ${drawerOpen?'':'closed'}">
+                  <div class="space-y-1.5 pt-0.5">
+                    <div class="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-300 uppercase tracking-wide flex items-center gap-1">
+                      <span>Selectable Choice</span><span class="text-mut font-normal normal-case">· Tap your favorite</span>
+                    </div>
+                    ${titleOpts.map((opt,oi)=>{
+                      const isFlashing=c.titleFlashingIdx===oi;
+                      const isSelected=!isFlashing&&c.title===opt;
+                      const cls=isFlashing
+                        ?'bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-500/35 cp-pop-green'
+                        :isSelected
+                        ?'bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-semibold'
+                        :'card-elevated border-sub text-sec hover:border-indigo-400/60 hover:text-[var(--text-primary)]';
+                      return `<button type="button" onclick="selectTitleOption(${i},${oi})" class="cp-title-opt w-full text-left px-3 py-2 rounded-xl text-[11px] leading-snug border flex items-start gap-2 ${cls}">
+                        <span class="shrink-0 font-mono text-[10px] mt-0.5">${isFlashing||isSelected?'✓':(oi+1)+'.'}</span>
+                        <span class="flex-1">${escapeHtml(opt)}</span>
+                      </button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- SEO Description -->
+              <textarea rows="4" oninput="state.stagedClips[${i}].description=this.value" placeholder="SEO description, bullet points, CTA &amp; hashtags..." class="w-full input-base rounded-xl px-3 py-2 text-[11px] leading-relaxed resize-y">${escapeHtml(c.description)}</textarea>`}
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+
+          <!-- Footer Fields: Tags + IST Schedule + Short Toggle -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center pt-1">
             <input value="${escapeHtml(c.tags)}" oninput="state.stagedClips[${i}].tags=this.value" placeholder="#shorts #viral #trending" class="sm:col-span-5 input-base rounded-xl px-3 py-2 text-[11px] font-mono"/>
             <input value="${escapeHtml(c.schedule)}" oninput="state.stagedClips[${i}].schedule=this.value" placeholder="YYYY-MM-DD HH:MM" class="sm:col-span-5 input-base rounded-xl px-3 py-2 text-[11px] font-mono"/>
-            <label class="sm:col-span-2 flex items-center justify-center gap-1.5 text-[11px] cursor-pointer select-none"><input type="checkbox" ${c.isShort?'checked':''} onchange="state.stagedClips[${i}].isShort=this.checked;renderPackager()" class="accent-indigo-500"/> Short</label>
+            <label class="sm:col-span-2 flex items-center justify-center gap-1.5 py-2 rounded-xl card-elevated border border-sub text-[11px] font-medium cursor-pointer select-none"><input type="checkbox" ${c.isShort?'checked':''} onchange="state.stagedClips[${i}].isShort=this.checked;renderPackager()" class="accent-indigo-500"/> Short</label>
           </div>
-          ${c.uploadStatus==='UPLOADING'||c.progress>0?`<div class="space-y-1"><div class="w-full h-2 bg-zinc-800/60 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all" style="width:${c.progress}%"></div></div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${c.uploadStatus==='UPLOADED'?'Uploaded &amp; Scheduled':'Uploading to YouTube v3...'}</span><span>${c.progress}%</span></div></div>`:''}
-          ${c.youtubeVideoId?`<div class="text-[11px] font-mono text-emerald-400">YouTube ID: <a href="https://youtube.com/watch?v=${encodeURIComponent(c.youtubeVideoId)}" target="_blank" rel="noopener noreferrer" class="underline">${escapeHtml(c.youtubeVideoId)} ↗</a></div>`:''}
+
+          ${c.uploadStatus==='UPLOADING'||c.progress>0?`<div class="space-y-1"><div class="w-full h-2 bg-zinc-800/50 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:${c.progress}%"></div></div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${c.uploadStatus==='UPLOADED'?'Uploaded &amp; Scheduled':'Uploading to YouTube v3...'}</span><span>${c.progress}%</span></div></div>`:''}
+          ${c.youtubeVideoId?`<div class="text-[11px] font-mono text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-1.5 flex items-center justify-between"><span>Scheduled on YouTube</span><a href="https://youtube.com/watch?v=${encodeURIComponent(c.youtubeVideoId)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">${escapeHtml(c.youtubeVideoId)} ↗</a></div>`:''}
           ${c.error?`<div class="text-[11px] text-rose-500 dark:text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2 leading-snug">${escapeHtml(c.error)}</div>`:''}
         </div>`;
       }).join('');
+      if(window.lucide?.createIcons)lucide.createIcons();
     }
 
     async function generateAllPackages(){
@@ -2031,8 +2289,8 @@
           const {text}=await callGeminiWithFallback(state.apiKey,parts,true);
           const parsed=extractJsonObject(text);
           const opts=Array.isArray(parsed.titles)?parsed.titles.map(t=>String(t||'').trim().slice(0,95)).filter(Boolean).slice(0,5):[];
-          if(opts.length){c.titleOptions=opts;c.title=opts[0];}
-          else if(parsed.title){c.title=String(parsed.title).trim().slice(0,95);c.titleOptions=[c.title];}
+          if(opts.length){c.titleOptions=opts;c.title=opts[0];c.titlePickerOpen=true;c.titleLocked=false;c.titleFlashingIdx=-1;}
+          else if(parsed.title){c.title=String(parsed.title).trim().slice(0,95);c.titleOptions=[c.title];c.titlePickerOpen=false;c.titleLocked=true;}
           if(parsed.description)c.description=String(parsed.description).replace(/\\n/g,'\n').trim().slice(0,4800);
           if(parsed.tags){
             const tStr=Array.isArray(parsed.tags)?parsed.tags.map(t=>t.startsWith('#')?t:'#'+t).join(' '):String(parsed.tags);
@@ -2043,6 +2301,7 @@
           c.thumbnailBadge=String(parsed.thumbnailBadge||'MUST WATCH').trim().slice(0,18);
           c.thumbnailTheme=THUMB_THEMES[parsed.thumbnailTheme]?parsed.thumbnailTheme:'crimson';
           await renderHighCtrThumbnail(c,c.thumbnailTheme);
+          c.aiReady=true;
           okCount++;
         }catch(err){
           c.error=err?.message||'Gemini packaging failed. Check API key & retry.';
@@ -2053,8 +2312,8 @@
         // Polite delay between videos on bulk batches to avoid free-tier 429 burst limits
         if(idx<total-1)await new Promise(r=>setTimeout(r,1200));
       }
-      state.isPackaging=false;btn.disabled=false;btn.textContent='Auto-Package with BYOK Gemini';
-      showToast(`Gemini packaged ${okCount}/${total} video(s) + CTR thumbnails${failCount?` (${failCount} failed)`:''}!`,failCount?'warn':'success');
+      state.isPackaging=false;btn.disabled=false;btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Create Title, Thumbnail &amp; SEO</span>';if(window.lucide?.createIcons)lucide.createIcons();
+      showToast(`Created titles, thumbnails & SEO for ${okCount}/${total} video(s)${failCount?` (${failCount} failed)`:''}!`,failCount?'warn':'success');
     }
 
     async function uploadAllToYouTube(){
