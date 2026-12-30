@@ -1514,15 +1514,30 @@
                   <h2 id="vd-title" class="font-display font-bold text-lg sm:text-xl tracking-tight leading-snug">Video Title</h2>
                 </div>
 
-                <!-- Compact Dual Timing Strip -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div class="px-3.5 py-2.5 rounded-xl card-elevated border border-sub flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-medium text-mut flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-500"></i><span>Schedule (IST)</span></span>
-                    <span id="vd-time-ist" class="text-xs font-semibold tabular-nums truncate">—</span>
+                <!-- Compact Dual Timing Strip + Inline Custom Reschedule Editor -->
+                <div class="space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="px-3.5 py-2.5 rounded-xl card-elevated border border-sub flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-medium text-mut flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-500"></i><span>Schedule (IST)</span></span>
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span id="vd-time-ist" class="text-xs font-semibold tabular-nums truncate">—</span>
+                        <button type="button" onclick="toggleDetailScheduleEditor()" title="Reschedule date &amp; time" class="px-2 py-0.5 rounded-md bg-indigo-500/12 hover:bg-indigo-500/20 border border-indigo-500/25 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300 transition shrink-0">Edit</button>
+                      </div>
+                    </div>
+                    <div class="px-3.5 py-2.5 rounded-xl card-elevated border border-sub flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-medium text-mut flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-sky-500"></i><span>Publish (UTC)</span></span>
+                      <span id="vd-time-utc" class="text-xs font-semibold text-sec tabular-nums truncate">—</span>
+                    </div>
                   </div>
-                  <div class="px-3.5 py-2.5 rounded-xl card-elevated border border-sub flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-medium text-mut flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-sky-500"></i><span>Publish (UTC)</span></span>
-                    <span id="vd-time-utc" class="text-xs font-semibold text-sec tabular-nums truncate">—</span>
+                  <div id="vd-reschedule-panel" class="hidden p-3 rounded-xl bg-indigo-500/[0.06] border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <div class="flex-1 min-w-0 space-y-1">
+                      <label for="vd-reschedule-input" class="text-[10.5px] font-semibold text-indigo-600 dark:text-indigo-300 block">Pick custom date &amp; time (IST)</label>
+                      <input id="vd-reschedule-input" type="datetime-local" class="w-full input-base rounded-lg px-3 py-1.5 text-xs font-mono" />
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 sm:pt-4">
+                      <button id="vd-reschedule-save" type="button" onclick="saveDetailReschedule()" class="h-8 px-3.5 rounded-lg btn-accent text-xs font-semibold whitespace-nowrap">Save Time</button>
+                      <button type="button" onclick="toggleDetailScheduleEditor(false)" class="h-8 px-3 rounded-lg card-elevated hover-subtle border border-sub text-xs font-medium text-sec whitespace-nowrap">Cancel</button>
+                    </div>
                   </div>
                 </div>
 
@@ -4360,6 +4375,13 @@
       const reasonMap = {};
       rankedSlots.forEach(s => { reasonMap[s.time] = s.reason; });
 
+      // STRICT DAILY CAP: Count already-scheduled videos per calendar date (YYYY-MM-DD) so we NEVER exceed `perDay`!
+      const perDayCount = {};
+      taken.forEach(ts => {
+        const dk = String(ts).slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dk)) perDayCount[dk] = (perDayCount[dk] || 0) + 1;
+      });
+
       const nowIst = new Date(Date.now() + 19800000);
       let dayOffset = 0;
       let slotPos = 0;
@@ -4369,7 +4391,7 @@
         if (c.uploadStatus === 'UPLOADED') continue;
         let chosenStr = '';
         let chosenReason = '';
-        for (let guard = 0; guard < 240; guard++) {
+        for (let guard = 0; guard < 360; guard++) {
           const timeStr = dailySlots[slotPos % dailySlots.length];
           const [hh, mm] = timeStr.split(':').map(Number);
           const candIst = new Date(Date.UTC(
@@ -4379,12 +4401,20 @@
             hh, mm, 0
           ));
           const candUtcMs = candIst.getTime() - 19800000;
-          const key = `${candIst.getUTCFullYear()}-${String(candIst.getUTCMonth()+1).padStart(2,'0')}-${String(candIst.getUTCDate()).padStart(2,'0')} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+          const dateKey = `${candIst.getUTCFullYear()}-${String(candIst.getUTCMonth()+1).padStart(2,'0')}-${String(candIst.getUTCDate()).padStart(2,'0')}`;
+          const key = `${dateKey} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+          // If this calendar day already has `perDay` scheduled videos (including existing YouTube Studio ones!), jump to next day!
+          if ((perDayCount[dateKey] || 0) >= perDay) {
+            dayOffset += 1;
+            slotPos = 0;
+            continue;
+          }
           slotPos += 1;
           if (slotPos % dailySlots.length === 0) dayOffset += 1;
           // Must be at least 30 minutes in the future & never collide with another video
           if (candUtcMs > Date.now() + 30 * 60 * 1000 && !taken.has(key)) {
             taken.add(key);
+            perDayCount[dateKey] = (perDayCount[dateKey] || 0) + 1;
             chosenStr = key;
             const rLabel = reasonMap[timeStr] || `Dynamic Peak (${perDay}/day)`;
             chosenReason = `Best Slot: ${key} IST · ${rLabel}`;
@@ -4919,6 +4949,92 @@
     // VIDEO DETAIL PAGE — Live YouTube Metadata, Analytics & Comments
     // =====================================================================
     let currentDetailItem = null;
+
+    function toggleDetailScheduleEditor(forceState){
+      const panel = document.getElementById('vd-reschedule-panel');
+      if(!panel || !currentDetailItem) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      if(shouldOpen){
+        const inp = document.getElementById('vd-reschedule-input');
+        if(inp){
+          const raw = String(currentDetailItem.schedule || '').replace(' IST','').trim();
+          const m = raw.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/);
+          if(m) inp.value = `${m[1]}T${m[2]}`;
+          else {
+            const def = new Date(Date.now() + 19800000 + 3600000);
+            inp.value = def.toISOString().slice(0,16);
+          }
+          inp.focus();
+        }
+      }
+    }
+
+    async function saveDetailReschedule(){
+      if(!currentDetailItem) return;
+      const inp = document.getElementById('vd-reschedule-input');
+      const val = String(inp?.value || '').trim(); // YYYY-MM-DDTHH:MM (IST)
+      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(val)){
+        showToast('Pick a valid date & time first.','warn');
+        return;
+      }
+      const istFormatted = val.replace('T',' ');
+      const utcIso = istToUtcIso(istFormatted);
+      if(!utcIso || new Date(utcIso).getTime() <= Date.now() + 120000){
+        showToast('Pick a future date & time (at least 2 min ahead).','warn');
+        return;
+      }
+      const btn = document.getElementById('vd-reschedule-save');
+      if(btn){ btn.disabled = true; btn.textContent = 'Saving...'; }
+      try{
+        const ytId = currentDetailItem.youtubeVideoId || (state.liveVideos.some(v => v.id === currentDetailItem.id) ? currentDetailItem.id : '');
+        // Update LIVE on YouTube Studio if this video is linked on YouTube!
+        if(ytId && state.ytAccessToken){
+          const res = await fetch('https://www.googleapis.com/youtube/v3/videos?part=status', {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${state.ytAccessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              id: ytId,
+              status: {
+                privacyStatus: 'private',
+                publishAt: utcIso,
+                selfDeclaredMadeForKids: false
+              }
+            })
+          });
+          if(!res.ok){
+            const errTxt = await res.text().catch(()=>'');
+            let msg = '';
+            try{ msg = JSON.parse(errTxt)?.error?.message || ''; }catch(e){}
+            throw new Error(msg || `YouTube reschedule failed (HTTP ${res.status})`);
+          }
+        }
+        // Sync local state + Supabase immediately
+        const newIstLabel = `${istFormatted} IST`;
+        currentDetailItem.schedule = newIstLabel;
+        currentDetailItem.publishedAtIso = utcIso;
+        currentDetailItem.status = 'SCHEDULED';
+        const lv = state.liveVideos.find(v => v.id === ytId || v.id === currentDetailItem.id);
+        if(lv){ lv.schedule = newIstLabel; lv.publishedAtIso = utcIso; lv.status = 'SCHEDULED'; }
+        const qi = state.scheduledQueue.find(q => q.id === currentDetailItem.id || (ytId && q.youtubeVideoId === ytId));
+        if(qi){ qi.schedule = istFormatted; qi.status = 'SCHEDULED'; }
+        try{ localStorage.setItem(STORE.QUEUE, JSON.stringify(state.scheduledQueue)); }catch(e){}
+        if(supabaseClient && state.sbConnected && state.user && qi){
+          try{ await supabaseClient.from('upload_queue').update({ schedule_ist: istFormatted, status: 'SCHEDULED' }).eq('id', qi.id).eq('user_id', state.user.id); }catch(e){}
+        }
+        toggleDetailScheduleEditor(false);
+        renderVideoDetailView(currentDetailItem);
+        renderAll();
+        showToast(ytId ? `Rescheduled live on YouTube → ${newIstLabel} ✓` : `Schedule updated → ${newIstLabel} ✓`, 'success');
+      }catch(err){
+        showToast(err?.message || 'Could not update schedule.', 'warn');
+      }finally{
+        if(btn){ btn.disabled = false; btn.textContent = 'Save Time'; }
+      }
+    }
 
     function openVideoDetail(id) {
       const all = [...state.scheduledQueue, ...state.liveVideos];
