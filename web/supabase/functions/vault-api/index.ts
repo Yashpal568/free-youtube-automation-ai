@@ -173,6 +173,73 @@ Deno.serve(async (req) => {
       return json(gData, gRes.status);
     }
 
+    // 4b. GEMINI FILES API START (returns temporary signed uploadUrl — raw API key NEVER leaves server!)
+    if (action === 'gemini_upload_start') {
+      const { data: row } = await admin
+        .from('user_secrets')
+        .select('gemini_key_enc')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!row?.gemini_key_enc) return json({ error: 'No Gemini API key saved in vault.' }, 400);
+      const apiKey = await decryptText(row.gemini_key_enc, VAULT_MASTER_KEY);
+      const mimeType = String(body.mimeType || 'video/mp4');
+      const size = Number(body.size || 0);
+      const displayName = String(body.displayName || 'video.mp4').slice(0, 80);
+      const startRes = await fetch(
+        `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: {
+            'X-Goog-Upload-Protocol': 'resumable',
+            'X-Goog-Upload-Command': 'start',
+            'X-Goog-Upload-Header-Content-Length': String(size),
+            'X-Goog-Upload-Header-Content-Type': mimeType,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ file: { display_name: displayName } }),
+        }
+      );
+      if (!startRes.ok) {
+        const ej = await startRes.json().catch(() => ({}));
+        return json({ error: ej?.error?.message || `Files API start failed (${startRes.status})` }, startRes.status);
+      }
+      const uploadUrl = startRes.headers.get('X-Goog-Upload-URL') || startRes.headers.get('x-goog-upload-url') || '';
+      if (!uploadUrl) return json({ error: 'Files API did not return upload URL.' }, 500);
+      return json({ ok: true, uploadUrl });
+    }
+
+    // 4c. GEMINI FILE STATUS POLL
+    if (action === 'gemini_file_status') {
+      const { data: row } = await admin
+        .from('user_secrets')
+        .select('gemini_key_enc')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!row?.gemini_key_enc) return json({ error: 'No Gemini API key saved in vault.' }, 400);
+      const apiKey = await decryptText(row.gemini_key_enc, VAULT_MASTER_KEY);
+      const name = String(body.name || '');
+      if (!name.startsWith('files/')) return json({ error: 'Invalid file name.' }, 400);
+      const pRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${name}?key=${encodeURIComponent(apiKey)}`);
+      const pData = await pRes.json().catch(() => ({}));
+      return json(pData, pRes.status);
+    }
+
+    // 4d. GEMINI FILE CLEANUP
+    if (action === 'gemini_file_delete') {
+      const { data: row } = await admin
+        .from('user_secrets')
+        .select('gemini_key_enc')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!row?.gemini_key_enc) return json({ ok: true });
+      const apiKey = await decryptText(row.gemini_key_enc, VAULT_MASTER_KEY);
+      const name = String(body.name || '');
+      if (name.startsWith('files/')) {
+        await fetch(`https://generativelanguage.googleapis.com/v1beta/${name}?key=${encodeURIComponent(apiKey)}`, { method: 'DELETE' }).catch(() => {});
+      }
+      return json({ ok: true });
+    }
+
     // 5. YOUTUBE EXCHANGE OAUTH AUTH CODE -> PERMANENT ENCRYPTED REFRESH TOKEN
     if (action === 'yt_exchange_code') {
       const code = String(body.code || '').trim();
