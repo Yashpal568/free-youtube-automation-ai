@@ -222,6 +222,53 @@
     }
     .hero-bg-art { opacity: 0.14; filter: saturate(0.85) contrast(0.95); }
     html.dark .hero-bg-art { opacity: 0.72; filter: none; }
+    /* Dynamic Sun/Moon Theme Toggle (0ms CSS-driven, zero Lucide dependency) */
+    .cp-theme-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      overflow: hidden;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .cp-theme-toggle:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    .cp-theme-toggle:active { transform: scale(0.93); }
+    .cp-theme-toggle .cp-ico-sun,
+    .cp-theme-toggle .cp-ico-moon {
+      position: absolute;
+      width: 17px;
+      height: 17px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+    }
+    /* Light mode -> show Sun */
+    .cp-theme-toggle .cp-ico-sun {
+      color: #f59e0b;
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+    .cp-theme-toggle .cp-ico-moon {
+      color: #818cf8;
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.5);
+    }
+    /* Dark mode -> show Moon */
+    html.dark .cp-theme-toggle .cp-ico-sun {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.5);
+    }
+    html.dark .cp-theme-toggle .cp-ico-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
     .hero-card {
       background: rgba(255,255,255,0.88);
       border: 1px solid #e4e4e7;
@@ -912,7 +959,10 @@
           <a href="#mkt-faq" class="hover:text-[var(--text-primary)] transition">FAQ</a>
         </nav>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button type="button" onclick="toggleThemeMode()" aria-label="Toggle theme" class="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl card-elevated hover-subtle text-sec hover:text-accent"><i data-lucide="sun-moon" class="w-4 h-4"></i></button>
+          <button type="button" onclick="toggleThemeMode()" aria-label="Toggle light or dark theme" title="Switch Light / Dark Mode" class="cp-theme-toggle">
+            <svg class="cp-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="cp-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
           <button id="mkt-login-btn" type="button" onclick="openAuthModal('login')" class="px-3 py-2 rounded-xl text-xs font-semibold text-sec hover:text-[var(--text-primary)] transition hidden sm:inline-block">Log In</button>
           <button id="mkt-primary-cta" type="button" onclick="openAuthModal('signup')" class="px-3 sm:px-4 py-2 min-h-[38px] rounded-xl btn-accent text-xs font-semibold shadow-lg whitespace-nowrap">Get Started →</button>
         </div>
@@ -1246,17 +1296,32 @@
 
       <!-- Main App Column -->
       <div class="flex-1 flex flex-col min-w-0">
-        <header class="sticky top-0 z-20 h-16 backdrop-blur-xl border-b border-sub px-4 lg:px-8 flex items-center justify-between gap-3" style="background:color-mix(in srgb,var(--bg-app) 84%,transparent);">
+        <header class="sticky top-0 z-20 h-16 backdrop-blur-xl border-b border-sub px-4 lg:px-8 flex items-center justify-between gap-3 transition-colors duration-200" style="background:color-mix(in srgb,var(--bg-app) 86%,transparent);">
           <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden p-2 rounded-xl card-elevated text-sec"><i data-lucide="menu" class="w-4 h-4"></i></button>
-            <h1 id="page-title" class="font-display text-sm sm:text-base font-bold truncate tracking-tight">Creator Dashboard</h1>
+            <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open menu" class="lg:hidden w-9 h-9 rounded-xl card-elevated border border-sub flex items-center justify-center text-sec hover:text-[var(--text-primary)] transition"><i data-lucide="menu" class="w-4 h-4"></i></button>
+            <div class="min-w-0 flex items-center gap-2.5">
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-mut">Studio <svg class="w-3 h-3 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+              <h1 id="page-title" class="font-display text-[15px] sm:text-base font-bold truncate tracking-tight text-[var(--text-primary)]">Creator Dashboard</h1>
+            </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span id="header-pending-badge" class="hidden px-2.5 py-1.5 rounded-full text-[11px] bg-amber-500/15 border border-amber-500/35 text-amber-400 font-semibold">Pending Verification</span>
-            <button type="button" onclick="navigate('vault')" id="header-yt-pill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-mono card-elevated hover-subtle text-sec">YouTube: Off</button>
-            <button type="button" onclick="navigate('vault')" id="header-sb-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-mono card-elevated hover-subtle text-sec">Supabase: Off</button>
-            <button type="button" onclick="toggleThemeMode()" aria-label="Toggle theme" class="p-2 rounded-xl card-elevated hover-subtle text-sec hover:text-accent"><i data-lucide="sun-moon" class="w-4 h-4"></i></button>
-            <button type="button" onclick="navigate('packager')" class="btn-header-cta px-3.5 py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Bulk Upload</button>
+            <span id="header-pending-badge" class="hidden px-2.5 py-1.5 rounded-full text-[11px] bg-amber-500/15 border border-amber-500/35 text-amber-500 dark:text-amber-400 font-semibold">Pending Verification</span>
+            <div class="hidden sm:flex items-center gap-1.5 p-1 rounded-full border border-sub bg-[var(--bg-card)]/70">
+              <button type="button" onclick="navigate('vault')" id="header-yt-pill" title="YouTube Connection Status" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium text-sec hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition">
+                <span id="header-yt-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span id="header-yt-label" class="font-mono">YouTube: Off</span>
+              </button>
+              <button type="button" onclick="navigate('vault')" id="header-sb-pill" title="Supabase RLS Vault Status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium text-sec hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition">
+                <span id="header-sb-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span id="header-sb-label" class="font-mono">Supabase: Off</span>
+              </button>
+            </div>
+            <span class="hidden sm:block h-5 w-px bg-[var(--border-subtle)] mx-0.5"></span>
+            <button type="button" onclick="toggleThemeMode()" aria-label="Toggle light or dark theme" title="Switch Light / Dark Mode" class="cp-theme-toggle">
+              <svg class="cp-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <svg class="cp-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <button type="button" onclick="navigate('packager')" class="btn-header-cta h-[38px] px-4 rounded-xl font-semibold text-xs flex items-center gap-1.5 shadow-sm hover:shadow-md transition active:scale-[0.98]"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Bulk Upload</span></button>
           </div>
         </header>
 
@@ -1265,8 +1330,8 @@
           <section id="view-schedule" class="view-section space-y-6 animate-fade-up">
             <!-- Top Atmospheric Hero Overview Banner (Subtle studio grey-slate artwork + live channel avatar!) -->
             <div class="relative overflow-hidden rounded-3xl border border-sub card p-5 sm:p-7">
-              <img src="./assets/hero-bg.png" alt="" aria-hidden="true" class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.07] dark:opacity-[0.20] grayscale contrast-110" />
-              <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/90 to-transparent"></div>
+              <img src="./assets/hero-bg.png" alt="" aria-hidden="true" class="hidden dark:block pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right opacity-20 grayscale contrast-110" />
+              <div class="hidden dark:block pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/90 to-transparent"></div>
               <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4 min-w-0">
                   <div class="relative shrink-0">
@@ -4755,9 +4820,16 @@
       }
     }
     function updateConnectionBadges(){
-      document.getElementById('header-sb-pill').textContent=state.sbConnected?'Supabase: RLS':'Supabase: Off';
+      const sbLbl=document.getElementById('header-sb-label'), sbDot=document.getElementById('header-sb-dot');
+      if(sbLbl) sbLbl.textContent=state.sbConnected?'Supabase: RLS':'Supabase: Off';
+      else { const el=document.getElementById('header-sb-pill'); if(el) el.textContent=state.sbConnected?'Supabase: RLS':'Supabase: Off'; }
+      if(sbDot) sbDot.className=state.sbConnected?'w-1.5 h-1.5 rounded-full bg-indigo-500':'w-1.5 h-1.5 rounded-full bg-slate-400';
+
       const hasSyncedCh=Boolean(state.liveChannel?.id);
-      document.getElementById('header-yt-pill').textContent=state.ytConnected?'YT: Live':hasSyncedCh?`YT: ${String(state.liveChannel.title||'Synced').slice(0,14)}`:'YouTube: Off';
+      const ytLbl=document.getElementById('header-yt-label'), ytDot=document.getElementById('header-yt-dot');
+      if(ytLbl) ytLbl.textContent=state.ytConnected?'YT: Live':hasSyncedCh?`YT: ${String(state.liveChannel.title||'Synced').slice(0,14)}`:'YouTube: Off';
+      else { const el=document.getElementById('header-yt-pill'); if(el) el.textContent=state.ytConnected?'YT: Live':hasSyncedCh?`YT: ${String(state.liveChannel.title||'Synced').slice(0,14)}`:'YouTube: Off'; }
+      if(ytDot) ytDot.className=state.ytConnected?'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse':hasSyncedCh?'w-1.5 h-1.5 rounded-full bg-indigo-500':'w-1.5 h-1.5 rounded-full bg-slate-400';
       document.getElementById('sb-status-badge').textContent=state.sbConnected?'Connected':'Off';
       const ytBadge=document.getElementById('yt-status-badge');
       if(state.ytConnected){
