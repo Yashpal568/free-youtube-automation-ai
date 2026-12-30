@@ -1226,66 +1226,72 @@
 
           <!-- VIEW: VIDEO DETAIL PAGE (Thumbnail, Metadata, Analytics, Live Comments & Replies) -->
           <section id="view-video-detail" class="view-section hidden space-y-5 animate-fade-up">
-            <!-- Clean Single-Row Top Bar -->
-            <div class="flex items-center justify-between gap-2">
-              <button type="button" onclick="navigate('schedule')" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold text-sec hover:text-accent shrink-0">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Back</span>
-              </button>
-              <button type="button" onclick="refreshCurrentVideoDetail()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl btn-accent text-xs font-semibold shrink-0">
+            <!-- Unified Single-Row Studio Header Bar -->
+            <div class="card rounded-2xl p-2.5 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-center justify-between sm:justify-start gap-2.5">
+                <button type="button" onclick="navigate('schedule')" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold text-sec hover:text-primary transition shrink-0">
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span>Back</span>
+                </button>
+                <button type="button" onclick="refreshCurrentVideoDetail()" class="sm:hidden inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl btn-accent text-xs font-semibold shrink-0">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync Live</span>
+                </button>
+              </div>
+
+              <!-- Compact Centered Segmented Tabs -->
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-sub text-xs w-full sm:w-auto sm:min-w-[300px]">
+                <button type="button" onclick="focusDetailSection('overview')" data-vdtab="overview" class="vd-tab-btn py-1.5 px-3 rounded-lg font-semibold btn-accent transition-all">Overview</button>
+                <button type="button" onclick="focusDetailSection('analytics')" data-vdtab="analytics" class="vd-tab-btn py-1.5 px-3 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition-all">Analytics</button>
+                <button type="button" onclick="focusDetailSection('comments')" data-vdtab="comments" class="vd-tab-btn py-1.5 px-3 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition-all">Comments</button>
+              </div>
+
+              <button type="button" onclick="refreshCurrentVideoDetail()" class="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-xl btn-accent text-xs font-semibold shrink-0 transition">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync Live</span>
               </button>
             </div>
 
-            <!-- Segmented Quick-Jump / Section Bar (Overview | Analytics | Comments) -->
-            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl card-elevated text-xs">
-              <button type="button" onclick="focusDetailSection('overview')" data-vdtab="overview" class="vd-tab-btn py-2 rounded-lg font-semibold btn-accent">Overview</button>
-              <button type="button" onclick="focusDetailSection('analytics')" data-vdtab="analytics" class="vd-tab-btn py-2 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition">Analytics</button>
-              <button type="button" onclick="focusDetailSection('comments')" data-vdtab="comments" class="vd-tab-btn py-2 rounded-lg font-medium text-sec hover:text-[var(--text-primary)] transition">Comments</button>
-            </div>
-
-            <div id="vd-sec-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <!-- Left: Thumbnail & Balanced 2x2 Action Grid -->
+            <div id="vd-sec-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5 cp-card-in">
+              <!-- Left: Refined Thumbnail Card & Clean Actions -->
               <div class="lg:col-span-5 space-y-3">
-                <div class="card rounded-3xl overflow-hidden">
-                  <div id="vd-thumb-wrap" class="relative aspect-video bg-zinc-950 flex items-center justify-center overflow-hidden"></div>
-                  <div class="px-4 py-3 flex items-center justify-between gap-2 border-t border-sub text-[11px] font-mono">
-                    <span id="vd-id-label" class="text-accent font-bold truncate">VID-—</span>
-                    <span id="vd-format-badge" class="px-2 py-0.5 rounded-md card-elevated text-sec shrink-0">Short 9:16</span>
+                <div class="card rounded-3xl overflow-hidden group transition-all duration-200 hover:border-indigo-400/40">
+                  <div id="vd-thumb-wrap" class="relative aspect-video bg-slate-950 flex items-center justify-center overflow-hidden"></div>
+                  <div class="px-4 py-3 flex items-center justify-between gap-2 border-t border-sub text-[11.5px]">
+                    <span id="vd-id-label" class="text-indigo-600 dark:text-indigo-400 font-semibold tabular-nums truncate">VID-—</span>
+                    <span id="vd-format-badge" class="px-2.5 py-0.5 rounded-md card-elevated border border-sub text-[10.5px] font-semibold text-sec shrink-0">Short 9:16</span>
                   </div>
                 </div>
-                <div id="vd-header-actions" class="grid grid-cols-2 gap-2.5"></div>
+                <div id="vd-header-actions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 <div class="grid grid-cols-2 gap-2.5">
-                  <button type="button" onclick="copyDetailField('id')" class="min-h-[42px] px-3 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Copy ID</button>
-                  <button type="button" onclick="copyDetailField('tags')" class="min-h-[42px] px-3 py-2 rounded-xl card-elevated hover-subtle text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="hash" class="w-3.5 h-3.5"></i>Copy Tags</button>
+                  <button type="button" onclick="copyDetailField('id')" class="h-10 px-3 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold flex items-center justify-center gap-1.5 transition hover:border-indigo-400/45"><i data-lucide="copy" class="w-3.5 h-3.5 text-sec"></i><span>Copy ID</span></button>
+                  <button type="button" onclick="copyDetailField('tags')" class="h-10 px-3 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold flex items-center justify-center gap-1.5 transition hover:border-indigo-400/45"><i data-lucide="hash" class="w-3.5 h-3.5 text-sec"></i><span>Copy Tags</span></button>
                 </div>
               </div>
 
-              <!-- Right: Title, Timing, Description, Tags -->
-              <div class="lg:col-span-7 card rounded-3xl p-6 space-y-5">
+              <!-- Right: Clean Title, Dual Timing Tiles, Description & Tags -->
+              <div class="lg:col-span-7 card rounded-3xl p-5 sm:p-6 space-y-5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span id="vd-status-badge" class="badge-accent px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold">SCHEDULED</span>
-                  <span id="vd-yt-badge" class="hidden px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/25 text-[10px] font-mono font-bold">YOUTUBE LINKED</span>
+                  <span id="vd-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-[10.5px] font-semibold tracking-wide">SCHEDULED</span>
+                  <span id="vd-yt-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[10.5px] font-semibold tracking-wide">YouTube Linked</span>
                 </div>
-                <h2 id="vd-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-snug">Video Title</h2>
+                <h2 id="vd-title" class="font-display font-bold text-xl sm:text-2xl tracking-tight leading-snug">Video Title</h2>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div class="p-3.5 rounded-2xl card-elevated space-y-1">
-                    <div class="text-[10px] font-mono uppercase text-mut flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-accent"></i><span>Schedule Time (IST)</span></div>
-                    <div id="vd-time-ist" class="font-mono font-semibold">—</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-2xl card-elevated border border-sub space-y-1 transition hover:border-indigo-400/35">
+                    <div class="text-[11px] font-medium text-mut flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-500"></i><span>Schedule (IST)</span></div>
+                    <div id="vd-time-ist" class="text-[13px] font-semibold tabular-nums">—</div>
                   </div>
-                  <div class="p-3.5 rounded-2xl card-elevated space-y-1">
-                    <div class="text-[10px] font-mono uppercase text-mut flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i><span>Publish Time (UTC)</span></div>
-                    <div id="vd-time-utc" class="font-mono font-semibold text-sec">—</div>
+                  <div class="p-3.5 rounded-2xl card-elevated border border-sub space-y-1 transition hover:border-sky-400/35">
+                    <div class="text-[11px] font-medium text-mut flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-sky-500"></i><span>Publish (UTC)</span></div>
+                    <div id="vd-time-utc" class="text-[13px] font-semibold text-sec tabular-nums">—</div>
                   </div>
                 </div>
 
                 <div class="space-y-2">
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-mut">Description</div>
-                  <p id="vd-description" class="text-xs sm:text-sm text-sec leading-relaxed whitespace-pre-line p-4 rounded-2xl card-elevated border border-sub">No description saved for this video yet.</p>
+                  <div class="text-[11px] font-semibold text-mut tracking-wide">Description</div>
+                  <p id="vd-description" class="text-[13px] text-sec leading-relaxed whitespace-pre-line p-4 rounded-2xl card-elevated border border-sub">No description saved for this video yet.</p>
                 </div>
 
                 <div class="space-y-2">
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-mut">Tags &amp; Hashtags</div>
+                  <div class="text-[11px] font-semibold text-mut tracking-wide">Tags &amp; Hashtags</div>
                   <div id="vd-tags-wrap" class="flex flex-wrap gap-1.5"></div>
                 </div>
               </div>
@@ -1397,17 +1403,17 @@
                 </div>
               </div>
 
-              <!-- Unified Segmented Stepper Track -->
-              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100/90 dark:bg-white/[0.04] border border-sub text-[11.5px] font-semibold">
-                <button type="button" id="step-chip-1" onclick="setBulkStep(1)" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
+              <!-- Unified Segmented Stepper Track (No clipping, crisp balanced spacing) -->
+              <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-white/[0.04] border border-sub text-[11.5px] font-semibold">
+                <button type="button" id="step-chip-1" onclick="setBulkStep(1)" class="min-w-0 flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
                   <span id="step-num-1" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
                   <span class="truncate">Titles &amp; SEO <span class="text-[10.5px] font-medium opacity-70 tabular-nums"><span id="batch-ai-pill">0</span>/<span id="batch-count-pill">0</span></span></span>
                 </button>
-                <button type="button" id="step-chip-2" onclick="setBulkStep(2)" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
+                <button type="button" id="step-chip-2" onclick="setBulkStep(2)" class="min-w-0 flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
                   <span id="step-num-2" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
                   <span class="truncate">Thumbnails <span class="text-[10.5px] font-medium opacity-70 tabular-nums" id="batch-thumb-pill">0</span></span>
                 </button>
-                <button type="button" id="step-chip-3" onclick="setBulkStep(3)" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
+                <button type="button" id="step-chip-3" onclick="setBulkStep(3)" class="min-w-0 flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
                   <span id="step-num-3" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
                   <span class="truncate">Upload <span class="text-[10.5px] font-medium opacity-70 tabular-nums" id="batch-up-pill">0</span></span>
                 </button>
@@ -3076,23 +3082,23 @@
       if(upCount===total){
         if(hl)hl.textContent=`All ${total} videos scheduled`;
         if(sub)sub.textContent='Your publishing queue is live on YouTube.';
-        if(dot)dot.className='cp-live-dot shrink-0';
+        if(dot)dot.className='hidden';
       } else if(state.bulkStep===2){
         if(hl)hl.textContent=`Thumbnails`;
         if(sub)sub.textContent='Generate AI thumbnails, create free CTR posters, or upload your own.';
-        if(dot)dot.className='w-2 h-2 rounded-full bg-indigo-500 shrink-0';
+        if(dot)dot.className='hidden';
       } else if(state.bulkStep===3){
         if(hl)hl.textContent=`Schedule & Upload`;
         if(sub)sub.textContent='Choose your daily cadence and publish directly to YouTube.';
-        if(dot)dot.className='w-2 h-2 rounded-full bg-rose-500 shrink-0';
+        if(dot)dot.className='hidden';
       } else if(aiCount===total){
         if(hl)hl.textContent=`Titles & SEO Ready`;
         if(sub)sub.textContent='Pick your favorite title on each card, then continue to Thumbnails.';
-        if(dot)dot.className='cp-live-dot shrink-0';
+        if(dot)dot.className='hidden';
       } else {
         if(hl)hl.textContent=`Titles & SEO`;
         if(sub)sub.textContent=`${total} video${total>1?'s':''} staged · Deep Video + Audio AI analyzes frames and speech.`;
-        if(dot)dot.className='w-2 h-2 rounded-full bg-indigo-500 shrink-0';
+        if(dot)dot.className='hidden';
       }
 
       const curStep=state.bulkStep||1;
