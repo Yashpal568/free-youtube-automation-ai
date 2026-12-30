@@ -2359,7 +2359,7 @@
       clearTimeout(_sbQueueSyncTimer);
       _sbQueueSyncTimer=setTimeout(async()=>{
         try{
-          const rows=state.stagedClips.slice(0,25).map(c=>({
+          const rows=state.stagedClips.filter(c=>c.uploadStatus!=='UPLOADED').slice(0,25).map(c=>({
             id:c.uid,
             user_id:state.user.id,
             channel_id:state.liveChannel?.id||'default',
@@ -2397,7 +2397,6 @@
             packaging:false
           }));
           renderPackager();
-          showToast(`Restored ${data.length} staged video(s) after refresh ✓`,'info');
         }
       }catch(e){}
     }
@@ -3047,49 +3046,71 @@
             });
           }
         }
-        // Real-time YouTube Studio reconciliation: auto-remove queue entries deleted directly on YouTube!
-        await reconcileQueueWithYouTube(ch.id, headers);
+        // Real-time YouTube Studio reconciliation: auto-remove queue & IndexedDB entries deleted directly on YouTube!
+        await reconcileQueueWithYouTube(ch.id, headers, silent);
         updateConnectionBadges();renderAll();
         if(!silent)showToast(`Loaded LIVE data for "${state.liveChannel.title}"!`,'success');
       }catch(e){if(!silent)showToast('Network error fetching YouTube channel data.','warn');}
     }
-    async function reconcileQueueWithYouTube(activeChId, headers){
+    async function reconcileQueueWithYouTube(activeChId, headers, silent=false){
       try{
-        const linked = state.scheduledQueue.filter(q =>
+        const linkedQ = state.scheduledQueue.filter(q =>
           q.youtubeVideoId && (!q.channelId || q.channelId === 'default' || q.channelId === activeChId)
         );
-        if(!linked.length) return;
-        const uniqueYtIds = [...new Set(linked.map(q => q.youtubeVideoId))].slice(0, 50);
-        const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=id,status&id=${encodeURIComponent(uniqueYtIds.join(','))}`, { headers });
+        const linkedStaged = state.stagedClips.filter(c => c.youtubeVideoId);
+        const allYtIds = [...new Set([...linkedQ.map(q => q.youtubeVideoId), ...linkedStaged.map(c => c.youtubeVideoId)])].slice(0, 50);
+        if(!allYtIds.length) return;
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=id,status&id=${encodeURIComponent(allYtIds.join(','))}`, { headers });
         if(!res.ok) return;
         const data = await res.json();
         const aliveMap = {};
         (data.items || []).forEach(v => { aliveMap[v.id] = v; });
 
         const removedIds = [];
+        const removedYtIds = new Set();
         const nextQueue = [];
         for(const q of state.scheduledQueue){
-          if(q.youtubeVideoId && (!q.channelId || q.channelId === 'default' || q.channelId === activeChId) && uniqueYtIds.includes(q.youtubeVideoId)){
+          if(q.youtubeVideoId && (!q.channelId || q.channelId === 'default' || q.channelId === activeChId) && allYtIds.includes(q.youtubeVideoId)){
             const live = aliveMap[q.youtubeVideoId];
             if(!live){
               removedIds.push(q.id);
-              continue; // Deleted inside YouTube Studio -> prune from Dashboard & Supabase!
+              removedYtIds.add(q.youtubeVideoId);
+              continue; // Deleted inside YouTube Studio -> prune permanently!
             }
-            // Keep status synced in real-time with YouTube Studio
             const priv = String(live.status?.privacyStatus || '').toLowerCase();
             if(priv === 'public') q.status = 'UPLOADED';
           }
           nextQueue.push(q);
         }
-        if(removedIds.length){
+
+        // ALSO prune deleted YouTube videos from stagedClips & IndexedDB so they NEVER resurrect on refresh!
+        const prevStagedLen = state.stagedClips.length;
+        state.stagedClips = state.stagedClips.filter(c => {
+          if(c.youtubeVideoId && allYtIds.includes(c.youtubeVideoId) && !aliveMap[c.youtubeVideoId]){
+            removedYtIds.add(c.youtubeVideoId);
+            if(c.uid && !removedIds.includes(c.uid)) removedIds.push(c.uid);
+            return false;
+          }
+          return true;
+        });
+        const stagedChanged = state.stagedClips.length !== prevStagedLen;
+
+        if(removedIds.length || stagedChanged){
           state.scheduledQueue = nextQueue;
           try{ localStorage.setItem(STORE.QUEUE, JSON.stringify(state.scheduledQueue)); }catch(e){}
-          if(supabaseClient && state.sbConnected && state.user){
+          if(stagedChanged){
+            if(state.stagedClips.length === 0) await clearStagedClipsIDB();
+            else if(typeof scheduleSaveStagedClips === 'function') scheduleSaveStagedClips();
+            renderPackager();
+          }
+          if(removedIds.length && supabaseClient && state.sbConnected && state.user){
             try{
               await supabaseClient.from('upload_queue').delete().in('id', removedIds).eq('user_id', state.user.id);
             }catch(e){}
           }
-          showToast(`Synced with YouTube Studio — removed ${removedIds.length} deleted video${removedIds.length>1?'s':''} ✓`, 'info');
+          if(!silent && removedYtIds.size){
+            showToast(`Synced with YouTube Studio — removed ${removedYtIds.size} deleted video${removedYtIds.size>1?'s':''} ✓`, 'info');
+          }
         }
       }catch(e){}
     }
