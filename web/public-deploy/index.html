@@ -1114,10 +1114,14 @@
 
         <div class="p-3.5 border-b border-sub space-y-2.5">
           <button type="button" onclick="navigate('vault')" class="w-full text-left rounded-xl p-2.5 flex items-center gap-2.5 border border-sub bg-[var(--bg-elevated)] hover:border-indigo-500/40 transition-all duration-200 group">
-            <div class="w-8 h-8 rounded-lg bg-red-500/12 border border-red-500/20 text-red-500 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"><i data-lucide="youtube" class="w-4 h-4"></i></div>
+            <div class="relative w-9 h-9 rounded-full shrink-0">
+              <div id="sb-ch-avatar-fallback" class="w-9 h-9 rounded-full bg-red-500/12 border border-red-500/25 text-red-500 flex items-center justify-center transition-transform group-hover:scale-105"><i data-lucide="youtube" class="w-4 h-4"></i></div>
+              <img id="sb-ch-avatar" alt="Channel" class="hidden w-9 h-9 rounded-full object-cover border border-white/15 ring-2 ring-indigo-500/20 shadow-sm transition-transform group-hover:scale-105" referrerpolicy="no-referrer" />
+              <span id="sb-ch-live-dot" class="hidden absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--bg-elevated)]"></span>
+            </div>
             <div class="min-w-0 flex-1">
-              <div id="sb-ch-name" class="text-[12.5px] font-medium tracking-[-0.01em] truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition">Connect YouTube</div>
-              <div id="sb-ch-subs" class="text-[11px] font-normal text-mut truncate">Authorize channel</div>
+              <div id="sb-ch-name" class="text-[12.5px] font-semibold tracking-[-0.01em] truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition">Connect YouTube</div>
+              <div id="sb-ch-subs" class="text-[11px] font-normal text-mut truncate tabular-nums">Authorize channel</div>
             </div>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-mut group-hover:text-indigo-400 group-hover:translate-x-0.5 transition shrink-0"></i>
           </button>
@@ -1188,23 +1192,36 @@
         <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           <!-- VIEW 1: FLAGSHIP SHADCN/UI CREATORPILOT COMMAND DASHBOARD -->
           <section id="view-schedule" class="view-section space-y-6 animate-fade-up">
-            <!-- Top Welcome & Quick Actions Bar -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div class="space-y-1">
-                <div class="inline-flex items-center gap-2 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-                  <span class="cp-live-dot"></span>
-                  <span id="plan-channel-note">1 Channel Free Tier</span>
+            <!-- Top Atmospheric Hero Overview Banner (Subtle studio grey-slate artwork + live channel avatar!) -->
+            <div class="relative overflow-hidden rounded-3xl border border-sub card p-5 sm:p-7">
+              <img src="./assets/hero-bg.png" alt="" aria-hidden="true" class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.07] dark:opacity-[0.20] grayscale contrast-110" />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/90 to-transparent"></div>
+              <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div class="relative shrink-0">
+                    <div id="dash-ch-avatar-fallback" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-500/12 border border-indigo-500/25 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shadow-sm">
+                      <i data-lucide="youtube" class="w-6 h-6"></i>
+                    </div>
+                    <img id="dash-ch-avatar" alt="YouTube Channel Avatar" class="hidden w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-white/20 ring-2 ring-indigo-500/25 shadow-lg" referrerpolicy="no-referrer" />
+                    <span id="dash-ch-live-dot" class="hidden absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[var(--bg-card)]"></span>
+                  </div>
+                  <div class="space-y-1 min-w-0">
+                    <div class="inline-flex items-center gap-2 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span class="cp-live-dot"></span>
+                      <span id="plan-channel-note">1 Channel Free Tier</span>
+                    </div>
+                    <h2 id="dash-overview-title" class="font-display font-bold text-xl sm:text-[26px] tracking-tight leading-tight truncate">Channel Overview</h2>
+                    <p class="text-[12.5px] text-sec leading-snug">Track your scheduled uploads, published videos, and optimal publishing windows.</p>
+                  </div>
                 </div>
-                <h2 class="font-display font-bold text-2xl sm:text-[26px] tracking-tight leading-tight">Channel Overview</h2>
-                <p class="text-[12.5px] text-sec">Track your scheduled uploads, published videos, and optimal publishing windows.</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                <button type="button" onclick="navigate('packager')" class="flex-1 sm:flex-none h-10 px-4 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition hover:border-indigo-400/50">
-                  <i data-lucide="plus" class="w-3.5 h-3.5 text-accent"></i><span>Upload Videos</span>
-                </button>
-                <button id="btn-dash-sync" type="button" onclick="syncAllRealTimeData()" class="flex-1 sm:flex-none h-10 px-4 rounded-xl btn-accent text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync Live</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                  <button type="button" onclick="navigate('packager')" class="flex-1 sm:flex-none h-10 px-4 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition hover:border-indigo-400/50">
+                    <i data-lucide="plus" class="w-3.5 h-3.5 text-accent"></i><span>Upload Videos</span>
+                  </button>
+                  <button id="btn-dash-sync" type="button" onclick="syncAllRealTimeData()" class="flex-1 sm:flex-none h-10 px-4 rounded-xl btn-accent text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync Live</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -2422,6 +2439,7 @@
           connectedChannel:state.liveChannel?{
             id:state.liveChannel.id,
             title:state.liveChannel.title,
+            avatarUrl:state.liveChannel.avatarUrl||'',
             subscribers:Number(state.liveChannel.subscribers||0),
             views:Number(state.liveChannel.views||0),
             videoCount:Number(state.liveChannel.videoCount||0),
@@ -2474,7 +2492,8 @@
           openPayModal();return;
         }
         if(!state.connectedChannelIds.includes(ch.id))state.connectedChannelIds.push(ch.id);
-        state.liveChannel={id:ch.id,title:ch.snippet.title,subscribers:Number(ch.statistics.subscriberCount||0),views:Number(ch.statistics.viewCount||0),videoCount:Number(ch.statistics.videoCount||0),uploads:ch.contentDetails?.relatedPlaylists?.uploads};
+        const chAvatar=ch.snippet?.thumbnails?.medium?.url||ch.snippet?.thumbnails?.default?.url||ch.snippet?.thumbnails?.high?.url||'';
+        state.liveChannel={id:ch.id,title:ch.snippet.title,avatarUrl:chAvatar,subscribers:Number(ch.statistics.subscriberCount||0),views:Number(ch.statistics.viewCount||0),videoCount:Number(ch.statistics.videoCount||0),uploads:ch.contentDetails?.relatedPlaylists?.uploads};
         state.ytConnected=true;
         saveConnectedChannelMetaToSupabase();
         if(state.liveChannel.uploads){
@@ -4282,6 +4301,28 @@
       document.getElementById('vault-dot').className=(state.sbConnected&&state.ytConnected&&state.apiKey)?'w-2 h-2 rounded-full bg-emerald-400':'w-2 h-2 rounded-full bg-amber-400';
       document.getElementById('sb-ch-name').textContent=state.liveChannel?.title||'Connect YouTube';
       document.getElementById('sb-ch-subs').textContent=state.liveChannel?`${state.liveChannel.subscribers.toLocaleString()} subs`:'Authorize channel';
+      // Dynamic Live YouTube Channel Avatar (Sidebar + Overview Banner)
+      const avUrl=state.liveChannel?.avatarUrl||'';
+      ['sb-ch-avatar','dash-ch-avatar'].forEach(imgId=>{
+        const img=document.getElementById(imgId);
+        const fb=document.getElementById(`${imgId}-fallback`);
+        const ld=document.getElementById(imgId.replace('avatar','live-dot'));
+        if(img&&fb){
+          if(avUrl){
+            if(img.getAttribute('src')!==avUrl)img.src=avUrl;
+            img.onerror=()=>{img.classList.add('hidden');fb.classList.remove('hidden');};
+            img.classList.remove('hidden');
+            fb.classList.add('hidden');
+            if(ld)ld.classList.toggle('hidden',!state.ytConnected);
+          }else{
+            img.classList.add('hidden');
+            fb.classList.remove('hidden');
+            if(ld)ld.classList.add('hidden');
+          }
+        }
+      });
+      const dashTitle=document.getElementById('dash-overview-title');
+      if(dashTitle)dashTitle.textContent=state.liveChannel?.title?`${state.liveChannel.title}`:'Channel Overview';
       document.getElementById('user-display-name').textContent=state.user?.name||'Creator Workspace';
       const isPro=state.profilePlan==='PRO';
       document.getElementById('tenant-id-display').textContent=isPro?'Creator Pro · ₹99/mo':'Free Plan · 1 ch';
