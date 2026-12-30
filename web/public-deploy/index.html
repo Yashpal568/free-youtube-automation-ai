@@ -1275,38 +1275,39 @@
               </div>
             </div>
 
-            <!-- STATE B: Dynamic Studio Workspace Bar (replaces huge dropzone as soon as 1+ videos are staged!) -->
-            <div id="packager-toolbar" class="hidden card rounded-3xl p-5 sm:p-6 space-y-4 cp-card-in">
+            <!-- STATE B: Dynamic Studio Workspace Bar (Linear / shadcn Studio precision) -->
+            <div id="packager-toolbar" class="hidden card rounded-3xl p-5 sm:p-6 space-y-5 cp-card-in">
               <!-- Top Headline + Add More / Clear -->
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="space-y-1 min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1.5 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span id="batch-status-dot" class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse shrink-0"></span>
-                    <h2 id="batch-headline" class="font-display font-extrabold text-lg sm:text-xl tracking-tight">Your videos are ready</h2>
+                    <span id="batch-status-dot" class="cp-live-dot shrink-0"></span>
+                    <span id="batch-step-label" class="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Studio Pipeline</span>
                   </div>
-                  <p id="batch-subline" class="text-xs text-sec">Generate titles, thumbnails &amp; SEO descriptions with one tap, pick your favorite title, then upload.</p>
+                  <h2 id="batch-headline" class="font-display font-extrabold text-lg sm:text-[22px] tracking-tight leading-tight">Your videos are ready</h2>
+                  <p id="batch-subline" class="text-xs text-sec leading-relaxed">Generate titles, pick thumbnails, and schedule at your best IST times.</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" onclick="document.getElementById('file-input').click()" class="min-h-[38px] px-3.5 py-2 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold flex items-center gap-1.5">
+                  <button type="button" onclick="document.getElementById('file-input').click()" class="min-h-[38px] px-3.5 py-2 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold flex items-center gap-1.5 shadow-sm">
                     <i data-lucide="plus" class="w-3.5 h-3.5 text-accent"></i><span>Add More</span>
                   </button>
-                  <button type="button" onclick="clearAllStaged()" class="min-h-[38px] px-3 py-2 rounded-xl card-elevated hover-subtle border border-sub text-[11px] font-medium text-mut hover:text-rose-500 transition">Clear</button>
+                  <button type="button" onclick="clearAllStaged()" class="min-h-[38px] px-3.5 py-2 rounded-xl card-elevated hover:bg-rose-500/10 hover:border-rose-500/30 border border-sub text-xs font-medium text-mut hover:text-rose-500 transition">Clear</button>
                 </div>
               </div>
 
-              <!-- Interactive 3-Section Stepper (Saves Gemini Quota: SEO first, Thumbnails optional, then Schedule!) -->
-              <div class="grid grid-cols-3 gap-2 text-[10px] sm:text-[11px] font-semibold">
-                <button type="button" id="step-chip-1" onclick="setBulkStep(1)" class="flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left">
-                  <span class="w-4 h-4 rounded-full bg-indigo-500 text-white text-[9px] flex items-center justify-center shrink-0">1</span>
-                  <span class="truncate">Titles &amp; SEO (<span id="batch-ai-pill">0</span>/<span id="batch-count-pill">0</span>)</span>
+              <!-- Unified Segmented Stepper Track (shadcn / Linear Style) -->
+              <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-white/[0.04] border border-sub text-[11px] font-semibold">
+                <button type="button" id="step-chip-1" onclick="setBulkStep(1)" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
+                  <span id="step-num-1" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+                  <span class="truncate">Titles &amp; SEO <span class="font-mono text-[10px] opacity-80">(<span id="batch-ai-pill">0</span>/<span id="batch-count-pill">0</span>)</span></span>
                 </button>
-                <button type="button" id="step-chip-2" onclick="setBulkStep(2)" class="flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left">
-                  <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-600 dark:text-violet-300 text-[9px] flex items-center justify-center shrink-0">2</span>
-                  <span class="truncate">Thumbnails (<span id="batch-thumb-pill">0</span>)</span>
+                <button type="button" id="step-chip-2" onclick="setBulkStep(2)" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
+                  <span id="step-num-2" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+                  <span class="truncate">Thumbnails <span class="font-mono text-[10px] opacity-80">(<span id="batch-thumb-pill">0</span>)</span></span>
                 </button>
-                <button type="button" id="step-chip-3" onclick="setBulkStep(3)" class="flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left">
-                  <span class="w-4 h-4 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[9px] flex items-center justify-center shrink-0">3</span>
-                  <span class="truncate">Upload (<span id="batch-up-pill">0</span>)</span>
+                <button type="button" id="step-chip-3" onclick="setBulkStep(3)" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left">
+                  <span id="step-num-3" class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+                  <span class="truncate">Upload <span class="font-mono text-[10px] opacity-80">(<span id="batch-up-pill">0</span>)</span></span>
                 </button>
               </div>
 
@@ -1351,17 +1352,22 @@
               </div>
 
               <!-- SECTION 3 PANEL: Videos/Day Picker + Best-Time Analysis, Schedule & Upload -->
-              <div id="bulk-panel-3" class="hidden space-y-3">
-                <!-- Dynamic Posts-Per-Day Selector -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl card-elevated border border-sub">
-                  <div class="text-xs font-semibold flex items-center gap-2">
-                    <i data-lucide="calendar-days" class="w-4 h-4 text-accent shrink-0"></i>
-                    <span>How many videos per day?</span>
+              <div id="bulk-panel-3" class="hidden space-y-3.5">
+                <!-- Dynamic Posts-Per-Day Selector (Modern shadcn Segmented Control) -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:px-4 rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-sub">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold leading-snug">How many videos per day?</div>
+                      <div class="text-[11px] text-mut">Distributes uploads across your top peak IST windows</div>
+                    </div>
                   </div>
-                  <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-sub">
-                    <button type="button" id="ppd-btn-1" onclick="setPostsPerDay(1)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition bg-indigo-500 text-white">1 / day</button>
-                    <button type="button" id="ppd-btn-2" onclick="setPostsPerDay(2)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition text-sec hover:text-primary">2 / day</button>
-                    <button type="button" id="ppd-btn-3" onclick="setPostsPerDay(3)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition text-sec hover:text-primary">3 / day</button>
+                  <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-white/[0.06] border border-sub self-start sm:self-center">
+                    <button type="button" id="ppd-btn-1" onclick="setPostsPerDay(1)" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-sec hover:text-primary">1 / day</button>
+                    <button type="button" id="ppd-btn-2" onclick="setPostsPerDay(2)" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-sec hover:text-primary">2 / day</button>
+                    <button type="button" id="ppd-btn-3" onclick="setPostsPerDay(3)" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-indigo-600 text-white shadow-sm">3 / day</button>
                   </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2341,7 +2347,7 @@
           const url=URL.createObjectURL(file),video=document.createElement('video');
           video.preload='metadata';video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.src=url;
           let done=false;const frames=[];let idx=0;
-          const finish=()=>{if(done)return;done=true;try{URL.revokeObjectURL(url);}catch(e){}resolve(frames);};
+          const finish=()=>{if(done)return;done=true;try{video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}catch(e){}resolve(frames);};
           const timer=setTimeout(finish,9000);
           const captureOne=()=>{
             try{
@@ -2613,7 +2619,7 @@
       if (!force && _geminiModelCache.key === apiKey && _geminiModelCache.textModels.length) {
         return _geminiModelCache;
       }
-      const fallbackText = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-pro-latest', 'gemini-flash-latest'];
+      const fallbackText = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-pro-latest', 'gemini-flash-latest'];
       const fallbackImg = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-2.0-flash-exp-image-generation'];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`);
@@ -2673,7 +2679,7 @@
     async function callGeminiWithFallback(apiKey,parts,expectJson=true,onProgress=null){
       // If Gemini key lives encrypted in Supabase Vault (synced from another device!), proxy securely server-side!
       if(!apiKey && state.vaultReady && state.vaultHasGemini){
-        const vaultModels=['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash','gemini-3.8-flash','gemini-pro-latest','gemini-flash-latest'];
+        const vaultModels=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.8-flash','gemini-pro-latest','gemini-flash-latest'];
         let vErr='Vault Gemini generation failed.';
         let hitDailyQuota=false;
         for(const vm of vaultModels){
@@ -2884,17 +2890,41 @@
       }
 
       const curStep=state.bulkStep||1;
+      const stepLbl=document.getElementById('batch-step-label');
+      if(stepLbl)stepLbl.textContent=`STEP ${curStep} OF 3 · STUDIO PIPELINE`;
       [1,2,3].forEach(n=>{
         const p=document.getElementById(`bulk-panel-${n}`);
         if(p)p.classList.toggle('hidden',n!==curStep);
         const ch=document.getElementById(`step-chip-${n}`);
+        const num=document.getElementById(`step-num-${n}`);
+        const isDone=(n===1&&aiCount===total&&total>0)||(n===2&&thumbCount===total&&total>0)||(n===3&&upCount===total&&total>0);
+        const isActive=n===curStep;
         if(ch){
-          ch.className=n===curStep
-            ?'flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left bg-indigo-500/15 border-indigo-500/50 text-indigo-700 dark:text-indigo-200 shadow-sm'
-            :(n===1&&aiCount===total)||(n===2&&thumbCount===total)||(n===3&&upCount===total)
-            ?'flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-            :'flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left card-elevated border-sub text-sec hover:border-indigo-400/40';
+          ch.className=isActive
+            ?'flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left bg-white dark:bg-[#171a26] border border-indigo-500/35 dark:border-indigo-400/40 text-indigo-700 dark:text-indigo-200 shadow-sm'
+            :isDone
+            ?'flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left bg-emerald-500/[0.08] border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/[0.14]'
+            :'flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl transition-all text-left border border-transparent text-sec hover:bg-white/60 dark:hover:bg-white/[0.05] hover:text-primary';
         }
+        if(num){
+          if(isDone && !isActive){
+            num.textContent='✓';
+            num.className='w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 bg-emerald-500 text-white shadow-sm';
+          }else if(isActive){
+            num.textContent=String(n);
+            num.className='w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 bg-indigo-600 text-white shadow-sm';
+          }else{
+            num.textContent=String(n);
+            num.className='w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 bg-slate-200/90 dark:bg-white/10 text-sec';
+          }
+        }
+      });
+      const curPpd=[1,2,3].includes(Number(state.postsPerDay||localStorage.getItem('cp6_ppd')))?Number(state.postsPerDay||localStorage.getItem('cp6_ppd')):1;
+      [1,2,3].forEach(k=>{
+        const b=document.getElementById(`ppd-btn-${k}`);
+        if(b)b.className=k===curPpd
+          ?'px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-indigo-600 text-white shadow-sm'
+          :'px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-sec hover:text-primary';
       });
 
       l.innerHTML=state.stagedClips.map((c,i)=>{
