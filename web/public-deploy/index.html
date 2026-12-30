@@ -516,6 +516,40 @@
     .cp-del-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 24px -6px rgba(225, 29, 72, 0.65); }
     .cp-del-btn:active { transform: scale(0.98); }
     .cp-del-btn:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+    /* Sonner / Linear-Grade Floating Toast Animations */
+    @keyframes cpToastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cpToastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.96); }
+    }
+    @keyframes cpToastBar {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .cp-toast {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      animation: cpToastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    html.dark .cp-toast {
+      background: rgba(20, 22, 33, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 22px 44px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .cp-toast:hover { transform: translateY(-2px); }
+    .cp-toast.leaving { animation: cpToastOut 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+    .cp-toast-bar {
+      transform-origin: left center;
+      animation: cpToastBar 3.8s linear forwards;
+    }
+    .cp-toast:hover .cp-toast-bar { animation-play-state: paused; }
     .cp-connected-action-pill {
       background: rgba(16, 185, 129, 0.10);
       border: 1px solid rgba(16, 185, 129, 0.24);
@@ -4142,7 +4176,44 @@
       }
     }
     function confirmWipeVault(){clearStagedClipsIDB();try{Object.values(STORE).forEach(k=>localStorage.removeItem(k));Object.values(SESS).forEach(k=>sessionStorage.removeItem(k));}catch(e){}closeModal('wipe-modal');handleSignOutOrLogin();}
-    function showToast(msg,type='info'){const c=document.getElementById('toast-container'),el=document.createElement('div');el.className=`pointer-events-auto card animate-modal ${type==='success'?'border-emerald-500/40':type==='warn'?'border-amber-500/40':'border-sub'} px-4 py-3 rounded-2xl text-xs font-medium flex items-center justify-between gap-3 shadow-2xl`;el.innerHTML=`<span>${escapeHtml(msg)}</span><button type="button" onclick="this.parentElement.remove()" class="text-mut hover:text-[var(--text-primary)]">✕</button>`;c.appendChild(el);setTimeout(()=>el.remove(),3800);}
+    function showToast(msg,type='info'){
+      const c=document.getElementById('toast-container');
+      if(!c)return;
+      const cleanMsg=String(msg||'').replace(/\s*✓\s*$/,'').trim();
+      const palette={
+        success:{icon:'check',title:'Done',bg:'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',bar:'bg-emerald-500'},
+        warn:{icon:'alert-triangle',title:'Heads up',bg:'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25',bar:'bg-amber-500'},
+        error:{icon:'x-circle',title:'Error',bg:'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25',bar:'bg-rose-500'},
+        info:{icon:'info',title:'Notice',bg:'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 border-indigo-500/25',bar:'bg-indigo-500'}
+      };
+      const isDelete=/deleted/i.test(cleanMsg);
+      const st=isDelete
+        ? {icon:'trash-2',title:'Video removed',bg:'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25',bar:'bg-rose-500'}
+        : (palette[type]||palette.info);
+      const el=document.createElement('div');
+      el.className='cp-toast pointer-events-auto relative overflow-hidden rounded-2xl p-3.5 pr-3 flex items-start gap-3 min-w-[270px] max-w-[360px]';
+      el.innerHTML=`
+        <span class="w-8 h-8 rounded-xl border ${st.bg} flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="${st.icon}" class="w-4 h-4"></i>
+        </span>
+        <div class="flex-1 min-w-0 space-y-0.5">
+          <div class="text-[12px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">${escapeHtml(st.title)}</div>
+          <div class="text-[11.5px] font-normal text-sec leading-snug break-words">${escapeHtml(cleanMsg)}</div>
+        </div>
+        <button type="button" aria-label="Dismiss" class="w-6 h-6 rounded-lg text-mut hover:text-[var(--text-primary)] hover:bg-slate-200/60 dark:hover:bg-white/10 flex items-center justify-center transition shrink-0 text-[11px]">✕</button>
+        <div class="cp-toast-bar absolute bottom-0 left-0 right-0 h-[2.5px] ${st.bar} opacity-75"></div>`;
+      const dismiss=()=>{
+        if(el.classList.contains('leaving'))return;
+        el.classList.add('leaving');
+        setTimeout(()=>el.remove(),210);
+      };
+      el.querySelector('button').onclick=dismiss;
+      let timer=setTimeout(dismiss,3800);
+      el.addEventListener('mouseenter',()=>clearTimeout(timer));
+      el.addEventListener('mouseleave',()=>{timer=setTimeout(dismiss,1800);});
+      c.appendChild(el);
+      if(window.lucide?.createIcons)lucide.createIcons();
+    }
     function escapeHtml(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   </script>
 </body>
