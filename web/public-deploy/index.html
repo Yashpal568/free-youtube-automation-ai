@@ -2688,10 +2688,11 @@
         if(profRes.data){state.profilePlan=(profRes.data.plan||'FREE').toUpperCase();if(profRes.data.display_name)state.user.name=profRes.data.display_name;}
         if(payRes.data)state.pendingUtr=payRes.data.some(p=>p.status==='PENDING')&&state.profilePlan!=='PRO';
         if(queueRes.data?.length){
-          state.scheduledQueue=queueRes.data.map(r=>({id:r.id,title:r.title,description:r.description||'',tags:r.tags||'',schedule:r.schedule_ist,status:r.status,views:r.youtube_video_id?`YT: ${r.youtube_video_id}`:'Queued',youtubeVideoId:r.youtube_video_id||''}));
-          // Also sync DRAFT videos from Supabase into Bulk Video Upload tab (#view-packager) so Phone drafts appear on PC!
+          state.scheduledQueue=queueRes.data.map(r=>({id:r.id,channelId:r.channel_id||'',title:r.title,description:r.description||'',tags:r.tags||'',schedule:r.schedule_ist,status:r.status,views:r.youtube_video_id?`YT: ${r.youtube_video_id}`:'Queued',youtubeVideoId:r.youtube_video_id||''}));
+          // Also sync DRAFT videos from Supabase into Bulk Video Upload tab (#view-packager) scoped to the active channel!
+          const activeChId=state.liveChannel?.id||'';
           const existingIds=new Set(state.stagedClips.map(c=>c.uid));
-          queueRes.data.filter(r=>r.status==='DRAFT'&&!existingIds.has(r.id)).forEach(r=>{
+          queueRes.data.filter(r=>r.status==='DRAFT'&&!existingIds.has(r.id)&&(!activeChId||!r.channel_id||r.channel_id==='default'||r.channel_id===activeChId)).forEach(r=>{
             state.stagedClips.push({
               uid:r.id,
               file:null,
@@ -2798,7 +2799,7 @@
       state.user=null;state.profilePlan='FREE';state.pendingUtr=false;
       state.liveChannel=null;state.liveVideos=[];state.connectedChannelIds=[];
       state.scheduledQueue=[];state.auditReports=[];state.stagedClips=[];
-      state.ytAccessToken='';state.ytConnected=false;state.apiKey='';
+      state.ytAccessToken='';state.ytConnected=false;state.apiKey='';state.vaultHasGemini=false;state.vaultHasYouTube=false;
       clearStagedClipsIDB();
       try{
         sessionStorage.removeItem(SESS.YT_TOKEN);sessionStorage.removeItem(SESS.API);localStorage.removeItem(SESS.API);sessionStorage.removeItem(SESS.MODE);sessionStorage.removeItem(SESS.VIEW);
@@ -2898,6 +2899,10 @@
               state.ytAccessToken=ex.accessToken;
               state.ytConnected=true;
               state.vaultHasYouTube=Boolean(ex.hasRefreshToken);
+              // Strict channel isolation: clear previous channel's live videos before syncing new channel
+              const prevChId=state.liveChannel?.id||'';
+              const nextChId=ex.channel?.id||'';
+              if(prevChId && nextChId && prevChId!==nextChId){ state.liveVideos=[]; }
               if(ex.channel)state.liveChannel=ex.channel;
               try{sessionStorage.setItem(SESS.YT_TOKEN,ex.accessToken);}catch(e){}
               saveConnectedChannelMetaToSupabase();
@@ -4384,8 +4389,8 @@
           updateClipUploadProgressDom(c.uid,100,'Uploaded & Scheduled');
           if(videoId && c.thumbFile){try{await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,{method:'POST',headers:{Authorization:`Bearer ${state.ytAccessToken}`,'Content-Type':c.thumbFile.type||'image/jpeg'},body:c.thumbFile});}catch(te){}}
           await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule_ist:c.schedule,is_short:c.isShort,status:'UPLOADED',youtube_video_id:videoId,last_error:null});
-          // Immediately sync UPLOADED status, live YouTube ID, thumbnail & new title into Creator Dashboard queue!
-          const qEntry={id:c.uid,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule:c.schedule,isShort:c.isShort,status:'UPLOADED',thumbUrl:c.thumbPreviewUrl||c.previewUrl||'',views:videoId?`YT: ${videoId}`:'Uploaded',youtubeVideoId:videoId};
+          // Immediately sync UPLOADED status, live YouTube ID, thumbnail, channelId & new title into Creator Dashboard queue!
+          const qEntry={id:c.uid,channelId:state.liveChannel?.id||'',title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule:c.schedule,isShort:c.isShort,status:'UPLOADED',thumbUrl:c.thumbPreviewUrl||c.previewUrl||'',views:videoId?`YT: ${videoId}`:'Uploaded',youtubeVideoId:videoId};
           const qi=state.scheduledQueue.findIndex(x=>x.id===c.uid);
           if(qi>=0)state.scheduledQueue[qi]=qEntry; else state.scheduledQueue.unshift(qEntry);
           try{localStorage.setItem(STORE.QUEUE,JSON.stringify(state.scheduledQueue));}catch(e){}
@@ -4419,7 +4424,7 @@
     async function saveQueueItemToSupabase(row){if(!supabaseClient||!state.sbConnected||!state.user)return;try{await supabaseClient.from('upload_queue').upsert(row);}catch(e){}}
     async function approveAllToQueue(){
       for(const c of state.stagedClips){
-        const entry={id:c.uid,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule:c.schedule,isShort:c.isShort,status:c.uploadStatus==='UPLOADED'?'UPLOADED':'SCHEDULED',views:c.youtubeVideoId?`YT: ${c.youtubeVideoId}`:'Queued locally',youtubeVideoId:c.youtubeVideoId||''};
+        const entry={id:c.uid,channelId:state.liveChannel?.id||'',title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule:c.schedule,isShort:c.isShort,status:c.uploadStatus==='UPLOADED'?'UPLOADED':'SCHEDULED',views:c.youtubeVideoId?`YT: ${c.youtubeVideoId}`:'Queued locally',youtubeVideoId:c.youtubeVideoId||''};
         state.scheduledQueue.unshift(entry);
         await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:entry.title,description:entry.description,tags:entry.tags,schedule_ist:entry.schedule,is_short:entry.isShort,status:entry.status,youtube_video_id:c.youtubeVideoId||null,last_error:c.error||null});
       }
@@ -4683,7 +4688,13 @@
     }
 
     function renderAll(){
-      const all=[...state.scheduledQueue,...state.liveVideos];
+      // Strict Multi-Tenant + Per-Channel Isolation:
+      // Show ONLY queue items belonging to the currently active YouTube channel (never leak Channel A into Channel B!)
+      const activeChId = state.liveChannel?.id || '';
+      const scopedQueue = activeChId
+        ? state.scheduledQueue.filter(x => x.channelId === activeChId)
+        : state.scheduledQueue;
+      const all=[...scopedQueue,...state.liveVideos];
       const pendingCount=all.filter(x=>x.status==='SCHEDULED'||x.status==='DRAFT').length;
       document.getElementById('kpi-sched-count').textContent=pendingCount;
       document.getElementById('kpi-pub-count').textContent=state.liveChannel?state.liveChannel.videoCount.toLocaleString():'—';
