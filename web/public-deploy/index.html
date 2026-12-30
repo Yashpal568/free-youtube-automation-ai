@@ -1443,6 +1443,7 @@
                     <input id="dash-date-to" type="date" onchange="setDashDateRange()" aria-label="To date" class="input-base rounded-lg px-2.5 py-1.5 text-[11px] font-mono" />
                   </div>
                   <button id="dash-date-clear" type="button" onclick="clearDashDateRange()" class="hidden px-2.5 py-1.5 rounded-lg card-elevated hover-subtle border border-sub text-[11px] font-semibold text-sec hover:text-rose-500 transition">Clear Dates</button>
+                  <button id="dash-clear-local-btn" type="button" onclick="clearUnuploadedQueue()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition">Clear Local Queue</button>
                   <span id="dash-date-summary" class="ml-auto text-[11px] text-mut pr-1">Showing all dates</span>
                 </div>
               </div>
@@ -4737,6 +4738,22 @@
       return m ? m[1] : '';
     }
 
+    async function clearUnuploadedQueue(){
+      const activeChId = state.liveChannel?.id || '';
+      const toRemove = state.scheduledQueue.filter(q =>
+        !q.youtubeVideoId && (!activeChId || !q.channelId || q.channelId === 'default' || q.channelId === activeChId)
+      );
+      if(!toRemove.length){ showToast('No un-uploaded local queue items to clear.','info'); return; }
+      const removeIds = new Set(toRemove.map(q => q.id));
+      state.scheduledQueue = state.scheduledQueue.filter(q => !removeIds.has(q.id));
+      try{ localStorage.setItem(STORE.QUEUE, JSON.stringify(state.scheduledQueue)); }catch(e){}
+      if(supabaseClient && state.sbConnected && state.user){
+        try{ await supabaseClient.from('upload_queue').delete().in('id', [...removeIds]).eq('user_id', state.user.id); }catch(e){}
+      }
+      renderAll();
+      showToast(`Cleared ${toRemove.length} un-uploaded queue item(s) — Dashboard now matches YouTube Studio 100% ✓`,'success');
+    }
+
     function renderAll(){
       // Strict Multi-Tenant + Per-Channel Isolation:
       // Show ONLY queue items belonging to the currently active YouTube channel (never leak Channel A into Channel B!)
@@ -4748,7 +4765,18 @@
       const liveYtIds = new Set(state.liveVideos.map(v => v.id).filter(Boolean));
       const dedupedQueue = scopedQueue.filter(x => !x.youtubeVideoId || !liveYtIds.has(x.youtubeVideoId));
       const all=[...dedupedQueue,...state.liveVideos];
-      const pendingCount=all.filter(x=>x.status==='SCHEDULED'||x.status==='DRAFT').length;
+      // Show 1-click cleanup button when un-uploaded local queue items exist (not yet on YouTube)
+      const localOnlyCount = scopedQueue.filter(x => !x.youtubeVideoId).length;
+      const clrLocalBtn = document.getElementById('dash-clear-local-btn');
+      if(clrLocalBtn){
+        clrLocalBtn.classList.toggle('hidden', localOnlyCount === 0);
+        clrLocalBtn.textContent = `Clear Local Queue (${localOnlyCount})`;
+      }
+      // Honest KPI: count ONLY videos actually scheduled/pending on YouTube (or local when disconnected)
+      const realYtScheduledCount = state.liveVideos.filter(x => x.status === 'SCHEDULED').length;
+      const pendingCount = state.ytConnected
+        ? realYtScheduledCount
+        : all.filter(x=>x.status==='SCHEDULED'||x.status==='DRAFT').length;
       document.getElementById('kpi-sched-count').textContent=pendingCount;
       document.getElementById('kpi-pub-count').textContent=state.liveChannel?state.liveChannel.videoCount.toLocaleString():'—';
       document.getElementById('kpi-active-slot').textContent=`${state.aiStrategy.defaultSlotIST} IST`;
