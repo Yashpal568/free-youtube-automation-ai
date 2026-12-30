@@ -1317,11 +1317,18 @@
                     <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
                     <span>Create Titles, Description &amp; Tags</span>
                   </button>
+                  <button id="btn-cancel-packages" type="button" onclick="state.cancelPackaging=true" class="hidden min-h-[46px] px-4 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-500 text-xs font-semibold shrink-0">Stop</button>
                   <button type="button" onclick="setBulkStep(2)" class="min-h-[46px] px-4 py-2.5 rounded-2xl card-elevated hover-subtle border border-sub text-xs font-semibold text-primary flex items-center justify-center gap-1.5 shrink-0">
                     <span>Next: Thumbnails</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
-                <p class="text-[11px] text-mut">Low Gemini quota mode: analyzes full video + audio for titles, description &amp; tags ONLY — thumbnails are handled separately in Step 2.</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+                  <div class="inline-flex items-center gap-1 p-1 rounded-xl card-elevated border border-sub">
+                    <button type="button" id="mode-fast-btn" onclick="setAnalysisSpeed('fast')" class="px-2.5 py-1 rounded-lg font-semibold text-[10px] transition bg-indigo-500 text-white">⚡ Fast (3–5s)</button>
+                    <button type="button" id="mode-deep-btn" onclick="setAnalysisSpeed('deep')" class="px-2.5 py-1 rounded-lg font-semibold text-[10px] transition text-sec hover:text-primary">🎧 Deep Video+Audio</button>
+                  </div>
+                  <span class="text-mut">Fast mode uses 6 key frames (0 MB upload) · Deep mode uploads full video for audio.</span>
+                </div>
               </div>
 
               <!-- SECTION 2 PANEL: Thumbnails (Your Choice — AI, Free Studio CTR, or Custom Upload!) -->
@@ -1929,7 +1936,13 @@
       try{
         supabaseClient=window.supabase.createClient(state.sbUrl,state.sbAnon);
         state.sbConnected=true;
-        const {data:{session}}=await supabaseClient.auth.getSession();
+        let session=null;
+        try{
+          const r=await supabaseClient.auth.getSession();
+          if(r.error && /refresh_token|Refresh Token/i.test(r.error.message||'')){
+            await supabaseClient.auth.signOut({scope:'local'}).catch(()=>{});
+          }else{session=r.data?.session||null;}
+        }catch(se){session=null;}
         if(session?.user){
           state.user={id:session.user.id,email:session.user.email,name:session.user.user_metadata?.display_name||session.user.email.split('@')[0]};
           await loadTenantDataFromSupabase();
@@ -2728,6 +2741,15 @@
       scheduleSaveStagedClips();
     }
 
+    function setAnalysisSpeed(mode){
+      state.analysisSpeed = mode === 'deep' ? 'deep' : 'fast';
+      const fb = document.getElementById('mode-fast-btn');
+      const db = document.getElementById('mode-deep-btn');
+      if (fb) fb.className = state.analysisSpeed === 'fast' ? 'px-2.5 py-1 rounded-lg font-semibold text-[10px] transition bg-indigo-500 text-white' : 'px-2.5 py-1 rounded-lg font-semibold text-[10px] transition text-sec hover:text-primary';
+      if (db) db.className = state.analysisSpeed === 'deep' ? 'px-2.5 py-1 rounded-lg font-semibold text-[10px] transition bg-indigo-500 text-white' : 'px-2.5 py-1 rounded-lg font-semibold text-[10px] transition text-sec hover:text-primary';
+      showToast(state.analysisSpeed === 'fast' ? '⚡ Fast Mode: 6-frame scan (~3–5s per video)' : '🎧 Deep Mode: full video + audio upload to Gemini', 'info');
+    }
+
     function setBulkStep(step){
       state.bulkStep = [1,2,3].includes(step) ? step : 1;
       renderPackager();
@@ -2806,17 +2828,17 @@
       let fileInfo = uploaded?.file || uploaded;
       if (!fileInfo?.name || !fileInfo?.uri) throw new Error('Files API returned invalid file metadata.');
 
-      // Poll until Gemini finishes decoding video frames + audio track (state === 'ACTIVE')
-      for (let i = 0; i < 36; i++) {
+      // Poll until Gemini finishes decoding video frames + audio track (state === 'ACTIVE'), capped at ~25s so mobile never hangs!
+      for (let i = 0; i < 10; i++) {
         if (fileInfo.state === 'ACTIVE') return fileInfo;
         if (fileInfo.state === 'FAILED') throw new Error('Gemini failed to process this video file.');
-        onStatus?.(`Gemini watching video & listening to audio (${(i+1)*2}s)...`);
+        onStatus?.(`Gemini watching & listening (${(i+1)*2.5}s)...`);
         await new Promise(r => setTimeout(r, 2500));
         const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileInfo.name}?key=${encodeURIComponent(apiKey)}`);
         if (!pollRes.ok) continue;
         fileInfo = await pollRes.json();
       }
-      throw new Error('Gemini video processing timed out.');
+      throw new Error('Gemini video processing took too long — switching to Fast 6-frame analysis.');
     }
 
     async function deleteGeminiFileSafe(fileName, apiKey){
@@ -2829,21 +2851,26 @@
       if(!state.apiKey){showToast('Add your free BYOK Gemini API key in Settings first!','warn');navigate('vault');return;}
       if(state.isPackaging)return;
       state.isPackaging=true;
+      state.cancelPackaging=false;
       const btn=document.getElementById('btn-gen-packages');
+      const stopBtn=document.getElementById('btn-cancel-packages');
       btn.disabled=true;
+      if(stopBtn)stopBtn.classList.remove('hidden');
+      const useDeep=(state.analysisSpeed||'fast')==='deep';
       let okCount=0,failCount=0;
       const total=state.stagedClips.length;
       for(let idx=0;idx<total;idx++){
+        if(state.cancelPackaging){showToast('Stopped packaging remaining videos.','info');break;}
         const c=state.stagedClips[idx];
-        btn.innerHTML=`<span class="animate-spin inline-block">↻</span><span>Analyzing ${idx+1}/${total} (Video + Audio)...</span>`;
-        c.packaging=true;c.packagingStatus='Starting full video + audio analysis...';c.error='';renderPackager();
+        btn.innerHTML=`<span class="animate-spin inline-block">↻</span><span>${useDeep?'Deep':'Fast'} Analyzing ${idx+1}/${total}...</span>`;
+        c.packaging=true;c.packagingStatus=useDeep?'Uploading full video + audio to Gemini...':'Scanning 6 key frames (fast mode)...';c.error='';renderPackager();
         let uploadedGeminiFile=null;
         try{
           const parts=[];
           let analysisMode='FRAMES';
 
-          // 1) PRIMARY: Upload REAL video (frames + audio speech!) to Gemini Files API (files up to 120 MB in browser)
-          if(c.file && c.file.size <= 120 * 1024 * 1024){
+          // Deep Video+Audio Mode (only when user explicitly selects it!)
+          if(useDeep && c.file && c.file.size <= 120 * 1024 * 1024){
             try{
               uploadedGeminiFile = await uploadVideoToGeminiFilesApi(c.file, state.apiKey, (msg)=>{
                 c.packagingStatus = msg;
@@ -2852,8 +2879,7 @@
               parts.push({ fileData: { mimeType: uploadedGeminiFile.mimeType || c.file.type || 'video/mp4', fileUri: uploadedGeminiFile.uri } });
               analysisMode='FULL_AV';
             }catch(fe){
-              // Fallback smoothly to 6-frame visual analysis if browser/network blocks Files API
-              c.packagingStatus='Using 6-frame visual analysis...';renderPackager();
+              c.packagingStatus='Deep upload slow/unavailable — switching to 6-frame fast scan...';renderPackager();
               const sixFrames = await extractVideoFrames(c.file, [0.08, 0.24, 0.42, 0.58, 0.74, 0.90]);
               const framesToUse = sixFrames.length ? sixFrames : (c.analysisFrames?.length ? c.analysisFrames : (c.previewUrl ? [c.previewUrl] : []));
               for(const fUrl of framesToUse.slice(0,6)){
@@ -2865,7 +2891,8 @@
               }
             }
           } else {
-            const framesToUse=(c.analysisFrames&&c.analysisFrames.length)?c.analysisFrames:(c.previewUrl?[c.previewUrl]:[]);
+            // Fast Mode: instant 6 key frames (0 MB video upload — finishes in ~3–5s per video!)
+            const framesToUse=(c.analysisFrames&&c.analysisFrames.length>=3)?c.analysisFrames:(c.file?await extractVideoFrames(c.file,[0.08,0.24,0.42,0.58,0.74,0.90]):(c.previewUrl?[c.previewUrl]:[]));
             for(const fUrl of framesToUse.slice(0,6)){
               if(fUrl&&fUrl.startsWith('data:image/')){
                 const comma=fUrl.indexOf(',');
@@ -2912,7 +2939,7 @@
         }
         if(idx<total-1)await new Promise(r=>setTimeout(r,1200));
       }
-      state.isPackaging=false;btn.disabled=false;btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Create Titles, Description &amp; Tags</span>';if(window.lucide?.createIcons)lucide.createIcons();
+      state.isPackaging=false;state.cancelPackaging=false;btn.disabled=false;if(stopBtn)stopBtn.classList.add('hidden');btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Create Titles, Description &amp; Tags</span>';if(window.lucide?.createIcons)lucide.createIcons();
       showToast(`Step 1 done for ${okCount}/${total} video(s)! Now pick titles & open Step 2 for thumbnails.`,failCount?'warn':'success');
     }
 
