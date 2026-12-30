@@ -4506,7 +4506,26 @@
           const ytData=await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl,true);xhr.setRequestHeader('Content-Type',c.file.type||'video/mp4');xhr.upload.onprogress=ev=>{if(ev.lengthComputable){const nextPct=Math.max(5,Math.round((ev.loaded/ev.total)*95));if(nextPct!==lastPct){lastPct=nextPct;c.progress=nextPct;updateClipUploadProgressDom(c.uid,nextPct,'Uploading to YouTube...');}}};xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){try{resolve(JSON.parse(xhr.responseText));}catch(e){resolve({});}}else reject(new Error(`Upload failed (${xhr.status})`));};xhr.onerror=()=>reject(new Error('Network error during video upload.'));xhr.send(c.file);});
           const videoId=ytData.id||'';c.youtubeVideoId=videoId;c.progress=100;c.uploadStatus='UPLOADED';
           updateClipUploadProgressDom(c.uid,100,'Uploaded & Scheduled');
-          if(videoId && c.thumbFile){try{await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,{method:'POST',headers:{Authorization:`Bearer ${state.ytAccessToken}`,'Content-Type':c.thumbFile.type||'image/jpeg'},body:c.thumbFile});}catch(te){}}
+          if(videoId && c.thumbFile){
+            try{
+              const thRes=await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,{
+                method:'POST',
+                headers:{Authorization:`Bearer ${state.ytAccessToken}`,'Content-Type':c.thumbFile.type||'image/jpeg'},
+                body:c.thumbFile
+              });
+              if(!thRes.ok){
+                let thMsg='';
+                try{const tj=await thRes.json();thMsg=tj?.error?.message||'';}catch(e){}
+                if(thRes.status===403){
+                  showToast('Video uploaded! Custom thumbnail blocked by YouTube (verify channel at youtube.com/verify).','warn');
+                }else{
+                  showToast(`Video uploaded! Thumbnail skipped (${thRes.status})${thMsg?': '+thMsg.slice(0,60):''}`,'warn');
+                }
+              }
+            }catch(te){
+              showToast('Video uploaded, but custom thumbnail upload failed (network).','warn');
+            }
+          }
           await saveQueueItemToSupabase({id:c.uid,user_id:state.user?.id,channel_id:state.liveChannel?.id||'default',video_filename:c.filename,title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule_ist:c.schedule,is_short:c.isShort,status:'UPLOADED',youtube_video_id:videoId,last_error:null});
           // Immediately sync UPLOADED status, live YouTube ID, thumbnail, channelId & new title into Creator Dashboard queue!
           const qEntry={id:c.uid,channelId:state.liveChannel?.id||'',title:c.title||c.filename,description:c.description||'',tags:c.tags||'',schedule:c.schedule,isShort:c.isShort,status:'UPLOADED',thumbUrl:c.thumbPreviewUrl||c.previewUrl||'',views:videoId?`YT: ${videoId}`:'Uploaded',youtubeVideoId:videoId};
