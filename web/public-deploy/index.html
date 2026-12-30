@@ -497,6 +497,25 @@
       background: #10b981;
       animation: cpLiveHalo 2.2s ease-in-out infinite;
     }
+    /* Professional Delete Preview Modal Animations */
+    @keyframes cpDelModalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cpDelModalOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.94); }
+    }
+    .cp-del-in { animation: cpDelModalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .cp-del-out { animation: cpDelModalOut 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
+    .cp-del-btn {
+      background: linear-gradient(135deg, #e11d48 0%, #dc2626 100%);
+      box-shadow: 0 4px 14px -4px rgba(225, 29, 72, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
+    }
+    .cp-del-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 24px -6px rgba(225, 29, 72, 0.65); }
+    .cp-del-btn:active { transform: scale(0.98); }
+    .cp-del-btn:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
     .cp-connected-action-pill {
       background: rgba(16, 185, 129, 0.10);
       border: 1px solid rgba(16, 185, 129, 0.24);
@@ -703,25 +722,51 @@
   </div>
 
   <!-- WIPE MODAL -->
-  <!-- PROFESSIONAL DELETE VIDEO CONFIRMATION MODAL (shadcn/ui Dialog Style) -->
-  <div id="delete-clip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-md p-4">
-    <div class="card animate-modal rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl border border-sub">
-      <div class="flex items-start gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-500 flex items-center justify-center shrink-0">
-          <i data-lucide="trash-2" class="w-5 h-5"></i>
+  <!-- PROFESSIONAL DELETE VIDEO CONFIRMATION MODAL WITH LIVE VIDEO PREVIEW -->
+  <div id="delete-clip-modal" onclick="if(event.target===this)cancelDeleteClipModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-md p-4 transition-opacity duration-200">
+    <div id="delete-clip-dialog" class="card cp-del-in rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl border border-sub">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/12 border border-rose-500/25 text-rose-500 flex items-center justify-center shrink-0 shadow-inner">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </div>
+          <div class="space-y-0.5 min-w-0">
+            <h3 class="font-display font-bold text-base tracking-tight">Delete this video?</h3>
+            <p class="text-xs text-sec leading-relaxed">Preview before deleting. This removes it permanently from your studio &amp; dashboard queue.</p>
+          </div>
         </div>
-        <div class="space-y-1 min-w-0">
-          <h3 class="font-display font-bold text-base tracking-tight">Delete this video?</h3>
-          <p class="text-xs text-sec leading-relaxed">Are you sure you want to remove this video from your staged studio &amp; dashboard queue? This action cannot be undone.</p>
+        <button type="button" onclick="cancelDeleteClipModal()" aria-label="Close" class="w-7 h-7 rounded-lg card-elevated hover:bg-slate-200/70 dark:hover:bg-white/10 text-mut hover:text-primary flex items-center justify-center transition shrink-0">✕</button>
+      </div>
+
+      <!-- Live Video / Thumbnail Preview Box -->
+      <div class="rounded-2xl overflow-hidden border border-sub bg-slate-950/95 shadow-inner relative">
+        <div id="delete-clip-preview-wrap" class="w-full h-56 flex items-center justify-center relative">
+          <video id="delete-clip-video" class="hidden w-full h-full object-contain bg-black" muted loop playsinline controls></video>
+          <img id="delete-clip-img" class="hidden w-full h-full object-contain bg-black" alt="Video preview" />
+          <div id="delete-clip-empty" class="flex flex-col items-center justify-center gap-2 text-center px-6">
+            <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 text-white/70 flex items-center justify-center">
+              <i data-lucide="film" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-medium text-white/80">No local video preview available</div>
+            <div class="text-[10px] text-white/50">Cloud-synced draft — filename shown below</div>
+          </div>
+          <span id="delete-clip-format-badge" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur text-white text-[10px] font-semibold tracking-wide">SHORT</span>
+        </div>
+        <div class="p-3 bg-[var(--bg-elevated)] border-t border-sub flex items-center justify-between gap-3">
+          <div class="min-w-0 space-y-0.5">
+            <div id="delete-clip-title" class="text-xs font-semibold truncate">Video</div>
+            <div id="delete-clip-meta" class="text-[11px] text-mut truncate tabular-nums">filename.mp4</div>
+          </div>
+          <span id="delete-clip-size" class="px-2 py-0.5 rounded-md card-elevated border border-sub text-[10px] font-semibold text-sec shrink-0 tabular-nums">—</span>
         </div>
       </div>
-      <div class="p-3 rounded-2xl card-elevated border border-sub space-y-0.5">
-        <div id="delete-clip-title" class="text-xs font-semibold truncate">Video</div>
-        <div id="delete-clip-meta" class="text-[10px] font-mono text-mut truncate">filename.mp4</div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="closeModal('delete-clip-modal')" class="py-2.5 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold">Cancel</button>
-        <button id="btn-confirm-delete-clip" type="button" onclick="confirmDeleteStagedClip()" class="py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-semibold shadow-sm transition">Delete Video</button>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="cancelDeleteClipModal()" class="py-2.5 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold transition hover:border-slate-300 dark:hover:border-white/20">Cancel</button>
+        <button id="btn-confirm-delete-clip" type="button" onclick="confirmDeleteStagedClip()" class="cp-del-btn py-2.5 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Delete Video</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2443,40 +2488,107 @@
       });
     }
     let _pendingDeleteIdx = -1;
+    let _pendingDeleteBlobUrl = '';
+
+    function _releaseDeletePreview(){
+      const vid=document.getElementById('delete-clip-video');
+      if(vid){
+        try{vid.pause();vid.removeAttribute('src');vid.load();}catch(e){}
+        vid.classList.add('hidden');
+      }
+      if(_pendingDeleteBlobUrl){
+        try{URL.revokeObjectURL(_pendingDeleteBlobUrl);}catch(e){}
+        _pendingDeleteBlobUrl='';
+      }
+      const img=document.getElementById('delete-clip-img');if(img){img.removeAttribute('src');img.classList.add('hidden');}
+      const emp=document.getElementById('delete-clip-empty');if(emp)emp.classList.add('hidden');
+    }
+
+    function cancelDeleteClipModal(){
+      const dlg=document.getElementById('delete-clip-dialog');
+      if(dlg){dlg.classList.remove('cp-del-in');dlg.classList.add('cp-del-out');}
+      setTimeout(()=>{
+        _releaseDeletePreview();
+        _pendingDeleteIdx=-1;
+        closeModal('delete-clip-modal');
+        if(dlg){dlg.classList.remove('cp-del-out');dlg.classList.add('cp-del-in');}
+      },190);
+    }
+
     function removeStagedClip(i){
       const c=state.stagedClips[i];
       if(!c)return;
+      _releaseDeletePreview();
       _pendingDeleteIdx=i;
       const tEl=document.getElementById('delete-clip-title');
       const mEl=document.getElementById('delete-clip-meta');
+      const sEl=document.getElementById('delete-clip-size');
+      const bEl=document.getElementById('delete-clip-format-badge');
+      const vid=document.getElementById('delete-clip-video');
+      const img=document.getElementById('delete-clip-img');
+      const emp=document.getElementById('delete-clip-empty');
       if(tEl)tEl.textContent=c.title||c.filename||'Untitled Video';
       if(mEl)mEl.textContent=`${c.filename||'video.mp4'} · ${c.uid}`;
+      if(sEl)sEl.textContent=c.sizeMB&&c.sizeMB!=='Synced'?`${c.sizeMB} MB`:'Cloud Draft';
+      if(bEl){bEl.textContent=c.isShort?'SHORT 9:16':'VIDEO 16:9';bEl.classList.remove('hidden');}
+
+      // Show live looping video preview if file exists locally, else thumbnail, else clean empty state
+      if(c.file && vid){
+        try{
+          _pendingDeleteBlobUrl=URL.createObjectURL(c.file);
+          vid.src=_pendingDeleteBlobUrl;
+          vid.classList.remove('hidden');
+          vid.play().catch(()=>{});
+        }catch(e){
+          if(c.thumbPreviewUrl||c.previewUrl){img.src=c.thumbPreviewUrl||c.previewUrl;img.classList.remove('hidden');}
+          else if(emp)emp.classList.remove('hidden');
+        }
+      }else if((c.thumbPreviewUrl||c.previewUrl) && img){
+        img.src=c.thumbPreviewUrl||c.previewUrl;
+        img.classList.remove('hidden');
+      }else if(emp){
+        emp.classList.remove('hidden');
+      }
+
+      const dlg=document.getElementById('delete-clip-dialog');
+      if(dlg){dlg.classList.remove('cp-del-out');dlg.classList.add('cp-del-in');}
       openModal('delete-clip-modal');
     }
+
     async function confirmDeleteStagedClip(){
       const i=_pendingDeleteIdx;
-      _pendingDeleteIdx=-1;
       const c=state.stagedClips[i];
-      closeModal('delete-clip-modal');
-      if(!c)return;
+      if(!c){cancelDeleteClipModal();return;}
       const btn=document.getElementById('btn-confirm-delete-clip');
-      if(btn)btn.disabled=true;
+      if(btn){btn.disabled=true;btn.innerHTML='<span class="animate-spin inline-block">↻</span><span>Deleting...</span>';}
+
+      // Smooth exit transition while deleting cleanly
+      const dlg=document.getElementById('delete-clip-dialog');
+      if(dlg){dlg.classList.remove('cp-del-in');dlg.classList.add('cp-del-out');}
+
       // 1. Remove from stagedClips & scheduledQueue (Dashboard)
       state.stagedClips.splice(i,1);
       state.scheduledQueue=state.scheduledQueue.filter(q=>q.id!==c.uid);
       try{localStorage.setItem(STORE.QUEUE,JSON.stringify(state.scheduledQueue));}catch(e){}
-      // 2. Immediately persist empty/updated list to IndexedDB so refresh NEVER restores it
+      // 2. Immediately persist updated list to IndexedDB so refresh NEVER restores it
       await saveStagedClipsToIDB();
-      // 3. Permanently delete row from Supabase upload_queue (only if not already uploaded to YouTube, or user explicitly removed draft)
+      // 3. Permanently delete row from Supabase upload_queue
       if(supabaseClient&&state.sbConnected&&state.user){
         try{
           await supabaseClient.from('upload_queue').delete().eq('id',c.uid).eq('user_id',state.user.id);
         }catch(e){}
       }
-      if(btn)btn.disabled=false;
-      renderPackager();
-      renderAll();
-      showToast(`Deleted "${(c.title||c.filename).slice(0,38)}" permanently ✓`,'success');
+
+      setTimeout(()=>{
+        _releaseDeletePreview();
+        _pendingDeleteIdx=-1;
+        closeModal('delete-clip-modal');
+        if(dlg){dlg.classList.remove('cp-del-out');dlg.classList.add('cp-del-in');}
+        if(btn){btn.disabled=false;btn.innerHTML='<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Delete Video</span>';if(window.lucide?.createIcons)lucide.createIcons();}
+        renderPackager();
+        renderAll();
+        showToast(`Deleted "${(c.title||c.filename).slice(0,38)}" permanently ✓`,'success');
+      },180);
     }
     async function clearAllStaged(){
       if(!state.stagedClips.length)return;
