@@ -2020,6 +2020,8 @@
             }
           }catch(e){}
         }
+        // Silently sync Option B Encrypted Vault status & auto-mint fresh YouTube token across Phone & PC!
+        syncVaultOnLoad();
       }catch(e){}
     }
 
@@ -2081,15 +2083,101 @@
       showToast('Signed out & session keys wiped.','info');
     }
 
-    function authorizeYouTubeOAuth(forceSelect=false){
+    // --- Option B: Encrypted Cross-Device Vault Client (Supabase Edge Function: vault-api) ---
+    state.vaultReady = false;
+    state.vaultHasGemini = false;
+    state.vaultGeminiMask = '';
+    state.vaultHasYouTube = false;
+
+    async function callVaultApi(action, payload={}){
+      if(!supabaseClient||!state.user)return null;
+      try{
+        const {data:{session}}=await supabaseClient.auth.getSession();
+        if(!session?.access_token)return null;
+        const res=await fetch(`${state.sbUrl}/functions/v1/vault-api`,{
+          method:'POST',
+          headers:{
+            'Content-Type':'application/json',
+            'Authorization':`Bearer ${session.access_token}`,
+            'apikey':state.sbAnon
+          },
+          body:JSON.stringify({action,...payload})
+        });
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok)return {__error:true,status:res.status,error:data.error||`Vault error (${res.status})`};
+        return data;
+      }catch(e){return null;}
+    }
+
+    async function syncVaultOnLoad(){
+      const st=await callVaultApi('status');
+      if(!st||st.__error)return false;
+      state.vaultReady=true;
+      state.vaultHasGemini=Boolean(st.hasGemini);
+      state.vaultGeminiMask=st.geminiMask||'';
+      state.vaultHasYouTube=Boolean(st.hasYouTube);
+      if(st.channel?.id){
+        state.liveChannel=st.channel;
+        if(!state.connectedChannelIds.includes(st.channel.id))state.connectedChannelIds.push(st.channel.id);
+      }
+      // If permanent YouTube Refresh Token exists in Vault, silently mint a fresh access token on BOTH Phone & PC!
+      if(state.vaultHasYouTube && !state.ytAccessToken){
+        const tok=await callVaultApi('yt_get_token');
+        if(tok?.accessToken){
+          state.ytAccessToken=tok.accessToken;
+          state.ytConnected=true;
+          try{sessionStorage.setItem(SESS.YT_TOKEN,tok.accessToken);}catch(e){}
+          fetchRealYouTubeChannelData(true);
+        }
+      }
+      updateConnectionBadges();
+      return true;
+    }
+
+    async function authorizeYouTubeOAuth(forceSelect=false){
       const cid=state.ytClientId||GLOBAL_CFG.GOOGLE_OAUTH_CLIENT_ID||'';
       if(!cid.includes('.apps.googleusercontent.com')){showToast('Google OAuth Client ID is not configured yet — paste an access token below.','warn');return;}
       if(typeof google==='undefined'||!google.accounts?.oauth2){showToast('Google Identity script not loaded — paste Access Token below.','warn');return;}
+
+      // Prefer permanent Authorization Code flow -> Encrypted Refresh Token in Vault (works forever on Phone & PC!)
+      if(state.vaultReady && google.accounts.oauth2.initCodeClient){
+        google.accounts.oauth2.initCodeClient({
+          client_id:cid,
+          scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl',
+          ux_mode:'popup',
+          access_type:'offline',
+          prompt:forceSelect?'consent select_account':'consent select_account',
+          callback:async(resp)=>{
+            if(!resp?.code)return;
+            showToast('Saving permanent encrypted YouTube connection...','info');
+            const ex=await callVaultApi('yt_exchange_code',{code:resp.code,redirectUri:'postmessage'});
+            if(ex&&!ex.__error&&ex.accessToken){
+              state.ytAccessToken=ex.accessToken;
+              state.ytConnected=true;
+              state.vaultHasYouTube=Boolean(ex.hasRefreshToken);
+              if(ex.channel)state.liveChannel=ex.channel;
+              try{sessionStorage.setItem(SESS.YT_TOKEN,ex.accessToken);}catch(e){}
+              saveConnectedChannelMetaToSupabase();
+              fetchRealYouTubeChannelData(true);
+              updateConnectionBadges();
+              showToast('YouTube Connected Permanently across Phone & PC! ✓','success');
+              return;
+            }
+            showToast(ex?.error||'Vault OAuth exchange failed — falling back to session auth.','warn');
+            _legacyTokenOAuth(cid);
+          }
+        }).requestCode();
+        return;
+      }
+      _legacyTokenOAuth(cid);
+    }
+
+    function _legacyTokenOAuth(cid){
       google.accounts.oauth2.initTokenClient({
         client_id:cid,
         scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl',
         callback:r=>{if(r.access_token){state.ytAccessToken=r.access_token;try{sessionStorage.setItem(SESS.YT_TOKEN,r.access_token);}catch(e){}fetchRealYouTubeChannelData(false);}}
-      }).requestAccessToken(forceSelect?{prompt:'select_account'}:{prompt:'select_account'});
+      }).requestAccessToken({prompt:'select_account'});
     }
     async function saveConnectedChannelMetaToSupabase(){
       if(!supabaseClient||!state.sbConnected||!state.user)return;
@@ -2113,13 +2201,14 @@
         });
       }catch(e){}
     }
-    function disconnectYouTube(){
-      state.ytAccessToken='';state.ytConnected=false;state.liveChannel=null;state.liveVideos=[];
+    async function disconnectYouTube(){
+      state.ytAccessToken='';state.ytConnected=false;state.vaultHasYouTube=false;state.liveChannel=null;state.liveVideos=[];
       try{sessionStorage.removeItem(SESS.YT_TOKEN);}catch(e){}
       const ytInp=document.getElementById('yt-token-input');if(ytInp)ytInp.value='';
+      if(state.vaultReady)await callVaultApi('yt_disconnect');
       saveConnectedChannelMetaToSupabase();
       updateConnectionBadges();renderAll();
-      showToast('YouTube disconnected. Tap Authorize to connect another channel.','info');
+      showToast('YouTube disconnected from all devices.','info');
     }
     function connectYouTubeToken(){
       const t=document.getElementById('yt-token-input').value.trim();
@@ -2496,6 +2585,22 @@
     }
 
     async function callGeminiWithFallback(apiKey,parts,expectJson=true,onProgress=null){
+      // If Gemini key lives encrypted in Supabase Vault (synced from another device!), proxy securely server-side!
+      if(!apiKey && state.vaultReady && state.vaultHasGemini){
+        const vaultModels=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash','gemini-2.5-flash-lite'];
+        let vErr='Vault Gemini generation failed.';
+        for(const vm of vaultModels){
+          onProgress?.(`Vault calling ${vm}...`);
+          const res=await callVaultApi('gemini_generate',{model:vm,payload:{contents:[{parts}],generationConfig:{temperature:0.7,maxOutputTokens:4096,...(expectJson?{responseMimeType:'application/json'}:{})}}});
+          if(res && !res.__error){
+            const outParts=res?.candidates?.[0]?.content?.parts||[];
+            const text=outParts.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('\n').trim();
+            if(text)return {text,model:vm};
+          }
+          vErr=res?.error||`${vm} unavailable`;
+        }
+        throw new Error(vErr);
+      }
       const { textModels: allModels } = await discoverGeminiModels(apiKey);
       const models = allModels.slice(0, 5);
       let lastErr='Unknown Gemini error.';
@@ -2914,7 +3019,7 @@
 
     async function generateAllPackages(){
       if(!state.stagedClips.length)return;
-      if(!state.apiKey){showToast('Add your free BYOK Gemini API key in Settings first!','warn');navigate('vault');return;}
+      if(!state.apiKey && !state.vaultHasGemini){showToast('Add your free BYOK Gemini API key in Settings first!','warn');navigate('vault');return;}
       if(state.isPackaging)return;
       state.isPackaging=true;
       state.cancelPackaging=false;
@@ -3444,12 +3549,13 @@
       if(inp){inp.value=state.apiKey||'';setTimeout(()=>inp.focus(),50);}
       updateConnectionBadges();
     }
-    function disconnectGeminiKey(){
-      state.apiKey='';geminiEditing=false;_geminiModelCache={key:'',textModels:[],imageModels:[]};
+    async function disconnectGeminiKey(){
+      state.apiKey='';state.vaultHasGemini=false;state.vaultGeminiMask='';geminiEditing=false;_geminiModelCache={key:'',textModels:[],imageModels:[]};
       try{sessionStorage.removeItem(SESS.API);localStorage.removeItem(SESS.API);}catch(e){}
+      if(state.vaultReady)await callVaultApi('delete_gemini');
       const inp=document.getElementById('gemini-key-input');if(inp)inp.value='';
       updateConnectionBadges();
-      showToast('Gemini API key removed from this device.','info');
+      showToast('Gemini API key removed from encrypted vault & device.','info');
     }
     async function saveAndTestKey(){
       const k=(document.getElementById('gemini-key-input').value||'').trim();
@@ -3457,6 +3563,20 @@
       const btn=document.getElementById('btn-save-gemini');
       if(btn){btn.disabled=true;btn.innerHTML='<span class="animate-spin inline-block">↻</span><span>Checking...</span>';}
       try{
+        // Try saving encrypted in Supabase Vault (syncs across Phone & PC!)
+        if(state.vaultReady){
+          const vr=await callVaultApi('save_gemini',{apiKey:k});
+          if(vr&&!vr.__error){
+            state.vaultHasGemini=true;state.vaultGeminiMask=vr.geminiMask||`${k.slice(0,4)}••••••••${k.slice(-4)}`;
+            state.apiKey=k;geminiEditing=false;
+            try{sessionStorage.setItem(SESS.API,k);localStorage.setItem(SESS.API,k);}catch(e){}
+            const disc=await discoverGeminiModels(k,true);
+            updateConnectionBadges();
+            showToast(`Encrypted & Synced across Phone & PC · ${disc.textModels?.[0]||'Gemini'} ✓`,'success');
+            return;
+          }
+          if(vr?.error && vr.status===400){showToast(vr.error,'warn');return;}
+        }
         const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(k)}`);
         if(!res.ok){
           let m='';try{m=(await res.json())?.error?.message||'';}catch(e){}
@@ -3464,7 +3584,6 @@
           return;
         }
         state.apiKey=k;geminiEditing=false;
-        // Persists strictly on THIS device's browser (NEVER sent to Supabase — keeps zero-knowledge BYOK!)
         try{sessionStorage.setItem(SESS.API,k);localStorage.setItem(SESS.API,k);}catch(e){}
         const disc=await discoverGeminiModels(k,true);
         const topModel=disc.textModels?.[0]||'Gemini Flash';
@@ -3516,17 +3635,22 @@
         if(ytPillLabel)ytPillLabel.textContent=state.ytConnected?'Switch':'Authorize';
       }
 
-      // Toggle Card 3 Gemini Connected vs Disconnected/Edit UI
+      // Toggle Card 3 Gemini Connected vs Disconnected/Edit UI (supports Vault Encrypted Sync across Phone & PC!)
       const gemConn=document.getElementById('gemini-connected-box');
       const gemDisc=document.getElementById('gemini-disconnected-box');
+      const hasGem=Boolean(state.apiKey||state.vaultHasGemini);
       if(gemConn&&gemDisc){
-        const showConn=Boolean(state.apiKey)&&!geminiEditing;
+        const showConn=hasGem&&!geminiEditing;
         gemConn.classList.toggle('hidden',!showConn);
         gemDisc.classList.toggle('hidden',showConn);
         const mask=document.getElementById('gemini-masked-key');
-        if(mask&&state.apiKey){
-          mask.textContent=`${state.apiKey.slice(0,4)}••••••••${state.apiKey.slice(-4)}`;
+        if(mask){
+          mask.textContent=state.vaultGeminiMask||(state.apiKey?`${state.apiKey.slice(0,4)}••••••••${state.apiKey.slice(-4)}`:'Encrypted in Vault');
         }
+      }
+      if(hasGem){
+        vBadge.textContent='Connected';
+        vBadge.className='text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400';
       }
       if(window.lucide?.createIcons)lucide.createIcons();
       document.getElementById('vault-dot').className=(state.sbConnected&&state.ytConnected&&state.apiKey)?'w-2 h-2 rounded-full bg-emerald-400':'w-2 h-2 rounded-full bg-amber-400';
