@@ -2881,8 +2881,16 @@
           scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl',
           ux_mode:'popup',
           access_type:'offline',
-          prompt:forceSelect?'consent select_account':'consent select_account',
+          select_account:true,
+          prompt:'select_account consent',
+          error_callback:(err)=>{
+            const t=err?.type||'popup_closed';
+            if(t==='popup_closed')showToast('Google sign-in popup closed. Try again to pick a channel.','info');
+            else if(t==='popup_failed_to_open')showToast('Popup blocked by browser — allow popups for creatorpilot.quantumesh.in.','warn');
+            else showToast(`Google OAuth interrupted (${t}). Please try again.`,'warn');
+          },
           callback:async(resp)=>{
+            if(resp?.error){showToast(`Google OAuth error: ${resp.error}`,'warn');return;}
             if(!resp?.code)return;
             showToast('Saving permanent encrypted YouTube connection...','info');
             const ex=await callVaultApi('yt_exchange_code',{code:resp.code,redirectUri:'postmessage'});
@@ -2911,6 +2919,10 @@
       google.accounts.oauth2.initTokenClient({
         client_id:cid,
         scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl',
+        error_callback:(err)=>{
+          if(err?.type==='popup_failed_to_open')showToast('Popup blocked — allow popups for this site.','warn');
+          else showToast('Google OAuth cancelled or closed.','info');
+        },
         callback:r=>{if(r.access_token){state.ytAccessToken=r.access_token;try{sessionStorage.setItem(SESS.YT_TOKEN,r.access_token);}catch(e){}fetchRealYouTubeChannelData(false);}}
       }).requestAccessToken({prompt:'select_account'});
     }
