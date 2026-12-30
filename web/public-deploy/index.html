@@ -117,6 +117,7 @@
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -718,18 +719,41 @@
 
   <!-- PAYMENT MODAL (UPI: yash38687-1@oksbi | ₹99/mo ONLY) -->
   <div id="pay-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="card rounded-3xl max-w-md w-full p-6 sm:p-7 relative animate-modal space-y-5">
-      <button type="button" onclick="closeModal('pay-modal')" aria-label="Close payment modal" class="absolute right-4 top-4 p-2 rounded-xl card-elevated text-mut hover:text-accent"><i data-lucide="x" class="w-4 h-4"></i></button>
-      <div class="space-y-1.5 pr-6">
-        <span class="px-2.5 py-0.5 rounded-full badge-accent text-[10px] font-mono font-bold">INSTANT UPI · ₹99/MO</span>
+    <div class="card rounded-3xl max-w-md w-full p-5 sm:p-6 relative animate-modal space-y-4 max-h-[94vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('pay-modal')" aria-label="Close payment modal" class="absolute right-4 top-4 p-2 rounded-xl card-elevated text-mut hover:text-accent transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="space-y-1.5 pr-8">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2.5 py-0.5 rounded-full badge-accent text-[10px] font-mono font-bold">INSTANT UPI · ₹99/MO</span>
+          <span id="pay-order-ref" class="px-2 py-0.5 rounded-full card-elevated border border-sub text-[10px] font-mono text-mut">REF: --</span>
+        </div>
         <h3 class="font-display font-extrabold text-xl tracking-tight pt-1">Upgrade to Creator Pro</h3>
-        <p class="text-xs text-sec leading-relaxed">Pay ₹99 via GPay, PhonePe, or Paytm to our official UPI ID below, then enter your 12-digit UTR reference.</p>
+        <p class="text-xs text-sec leading-relaxed">Choose your preferred way to pay <strong class="text-[var(--text-primary)]">₹99</strong>, then submit your 12-digit UTR for instant Owner verification.</p>
       </div>
+
       <div id="pay-pending-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/12 border border-amber-500/35 text-amber-400 text-xs flex items-center gap-2.5">
         <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
         <span>Your ₹99 UTR is <strong>Pending Verification</strong>. Pro unlocks automatically once verified.</span>
       </div>
-      <div class="p-4 rounded-2xl card-elevated space-y-3 border border-sub">
+
+      <div id="pay-return-banner" class="hidden p-3 rounded-2xl bg-emerald-500/12 border border-emerald-500/35 text-emerald-400 text-xs flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+        <span>Welcome back! Tap <strong>Paste UTR</strong> below or enter your 12-digit UTR to send it to the Owner Panel.</span>
+      </div>
+
+      <!-- Dual Payment Mode Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl card-elevated border border-sub">
+        <button id="pay-tab-upi" type="button" onclick="setPayTab('upi')" class="py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition btn-accent shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>UPI App Redirect</span>
+        </button>
+        <button id="pay-tab-qr" type="button" onclick="setPayTab('qr')" class="py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition text-sec hover:text-[var(--text-primary)]">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span>Scan QR (₹99)</span>
+        </button>
+      </div>
+
+      <!-- Panel 1: Direct UPI App Redirect -->
+      <div id="pay-panel-upi" class="p-4 rounded-2xl card-elevated space-y-3 border border-sub">
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="text-mut text-[10px] uppercase font-mono">Official UPI ID</div>
@@ -743,14 +767,61 @@
             </div>
           </div>
         </div>
-        <a href="upi://pay?pa=yash38687-1@oksbi&amp;pn=CreatorPilot&amp;am=99&amp;cu=INR&amp;tn=CreatorPilot%20Pro%20Monthly" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 transition text-xs font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Pay ₹99 Directly via UPI App
+        <a id="pay-upi-generic-link" href="upi://pay?pa=yash38687-1@oksbi&amp;pn=CreatorPilot%20Pro&amp;am=99&amp;cu=INR&amp;tn=CreatorPilot%20Pro%20Monthly" onclick="handleUpiAppClick('any')" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 transition text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Pay ₹99 Directly via UPI App
         </a>
+        <div class="grid grid-cols-3 gap-2">
+          <a id="pay-upi-phonepe" href="#" onclick="handleUpiAppClick('PhonePe')" class="py-2 px-2 rounded-xl card border border-sub hover:border-purple-500/50 hover:bg-purple-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
+            <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>PhonePe
+          </a>
+          <a id="pay-upi-gpay" href="#" onclick="handleUpiAppClick('GPay')" class="py-2 px-2 rounded-xl card border border-sub hover:border-sky-500/50 hover:bg-sky-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
+            <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>GPay
+          </a>
+          <a id="pay-upi-paytm" href="#" onclick="handleUpiAppClick('Paytm')" class="py-2 px-2 rounded-xl card border border-sub hover:border-cyan-400/50 hover:bg-cyan-500/10 transition text-[11px] font-semibold flex items-center justify-center gap-1.5 text-[var(--text-primary)]">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>Paytm
+          </a>
+        </div>
+        <p class="text-[10px] text-mut text-center leading-snug">Tap any app to open it with <strong class="text-sec">₹99</strong> &amp; UPI ID auto-filled.</p>
       </div>
-      <form id="pay-form" onsubmit="submitPaymentRequest(event)" novalidate class="space-y-3.5">
-        <div><label for="pay-email" class="block text-xs font-medium text-sec mb-1">Your Registered Email</label><input id="pay-email" name="pay_email" type="email" required placeholder="your@email.com" class="w-full input-base rounded-xl px-3.5 py-2.5 text-xs" /></div>
-        <div><label for="pay-utr" class="block text-xs font-medium text-sec mb-1">UPI UTR / Transaction Reference ID</label><input id="pay-utr" name="pay_utr" type="text" required minlength="6" maxlength="32" pattern="[A-Za-z0-9\-]{6,32}" placeholder="e.g. 436198274612" class="w-full input-base rounded-xl px-3.5 py-2.5 text-xs font-mono" /></div>
-        <button id="pay-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-accent font-semibold text-xs shadow-lg">Submit ₹99 Payment for Activation</button>
+
+      <!-- Panel 2: Dynamic Auto-Amount QR Code -->
+      <div id="pay-panel-qr" class="hidden p-4 rounded-2xl card-elevated border border-sub flex flex-col items-center text-center space-y-3">
+        <div class="p-3 bg-white rounded-2xl shadow-lg border border-black/10 inline-flex items-center justify-center">
+          <div id="pay-qr-container" class="w-[184px] h-[184px] flex items-center justify-center bg-white"></div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-bold text-[var(--text-primary)] flex items-center justify-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Scan to auto-pay <span class="text-emerald-400 font-mono">₹99.00</span>
+          </div>
+          <div class="text-[11px] text-sec">Works with <strong class="text-[var(--text-primary)]">PhonePe · GPay · Paytm · BHIM</strong></div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <span class="font-mono text-[11px] text-accent select-all">yash38687-1@oksbi</span>
+            <button type="button" onclick="copyUpiId()" class="px-2 py-0.5 rounded-lg card hover-subtle text-[10px] font-semibold">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submission Form -->
+      <form id="pay-form" onsubmit="submitPaymentRequest(event)" novalidate class="space-y-3">
+        <div>
+          <label for="pay-email" class="block text-xs font-medium text-sec mb-1">Your Registered Email</label>
+          <input id="pay-email" name="pay_email" type="email" required placeholder="your@email.com" class="w-full input-base rounded-xl px-3.5 py-2.5 text-xs" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="pay-utr" class="text-xs font-medium text-sec">UPI UTR / Transaction Reference ID</label>
+            <button type="button" onclick="pasteUtrFromClipboard()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 transition text-[10px] font-semibold">
+              <i data-lucide="clipboard-paste" class="w-3 h-3"></i> Paste UTR
+            </button>
+          </div>
+          <input id="pay-utr" name="pay_utr" type="text" required minlength="6" maxlength="32" pattern="[A-Za-z0-9\-]{6,32}" placeholder="e.g. 436198274612" class="w-full input-base rounded-xl px-3.5 py-2.5 text-xs font-mono transition" />
+          <p class="text-[10px] text-mut mt-1 leading-snug">For security, personal UPI apps don't send UTR back automatically — copy the 12-digit UTR from your receipt &amp; tap <strong class="text-sec">Paste UTR</strong>.</p>
+        </div>
+        <button id="pay-submit-btn" type="submit" class="w-full py-3 rounded-xl btn-accent font-semibold text-xs shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>Submit ₹99 Payment for Activation</span>
+        </button>
       </form>
     </div>
   </div>
@@ -2218,10 +2289,160 @@
     }
     function fallbackCopy(text,cb){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){showToast('Copy failed — select manually','warn');}ta.remove();}
 
+    let _payQrInstance = null;
+    function buildUpiUri(scheme='upi', ref=''){
+      const orderRef = ref || state.currentPayRef || ('CP-' + Date.now().toString(36).toUpperCase());
+      const note = encodeURIComponent(`CreatorPilot Pro ${orderRef}`);
+      const params = `pa=${encodeURIComponent(OFFICIAL_UPI_ID)}&pn=${encodeURIComponent('CreatorPilot Pro')}&am=99.00&cu=INR&tr=${encodeURIComponent(orderRef)}&tn=${note}`;
+      if(scheme === 'phonepe') return `phonepe://pay?${params}`;
+      if(scheme === 'gpay') return `tez://upi/pay?${params}`;
+      if(scheme === 'paytm') return `paytmmp://pay?${params}`;
+      return `upi://pay?${params}`;
+    }
+    function setPayTab(tab='upi'){
+      state.payTab = tab;
+      const isUpi = tab === 'upi';
+      const tabUpi = document.getElementById('pay-tab-upi');
+      const tabQr = document.getElementById('pay-tab-qr');
+      const panelUpi = document.getElementById('pay-panel-upi');
+      const panelQr = document.getElementById('pay-panel-qr');
+      if(panelUpi) panelUpi.classList.toggle('hidden', !isUpi);
+      if(panelQr) panelQr.classList.toggle('hidden', isUpi);
+      if(tabUpi) tabUpi.className = isUpi
+        ? 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition btn-accent shadow-sm'
+        : 'py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition text-sec hover:text-[var(--text-primary)]';
+      if(tabQr) tabQr.className = !isUpi
+        ? 'py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition btn-accent shadow-sm'
+        : 'py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition text-sec hover:text-[var(--text-primary)]';
+      if(!isUpi) renderPayQr();
+      if(window.lucide) lucide.createIcons();
+    }
+    function renderPayQr(){
+      const container = document.getElementById('pay-qr-container');
+      if(!container) return;
+      const uri = buildUpiUri('upi', state.currentPayRef);
+      container.innerHTML = '';
+      if(window.QRCode){
+        try {
+          _payQrInstance = new QRCode(container, {
+            text: uri,
+            width: 184,
+            height: 184,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch(e){}
+      }
+      // Graceful fallback if CDN script blocked
+      const img = document.createElement('img');
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=184x184&margin=4&data=${encodeURIComponent(uri)}`;
+      img.alt = 'CreatorPilot Pro ₹99 UPI QR Code';
+      img.width = 184; img.height = 184;
+      img.className = 'rounded-lg';
+      container.appendChild(img);
+    }
+    function handleUpiAppClick(appName){
+      state.awaitingUpiReturn = true;
+      state.upiClickedAt = Date.now();
+      showToast(appName === 'any' ? 'Opening UPI app with ₹99 pre-filled...' : `Opening ${appName} with ₹99 pre-filled...`, 'info');
+    }
+    function extractUtrFromText(raw){
+      if(!raw) return '';
+      const text = String(raw).trim();
+      // Prefer exact 12-digit NPCI UTR / RRN number
+      const twelve = text.match(/\b(\d{12})\b/);
+      if(twelve) return twelve[1];
+      // Fallback: labeled UTR / Ref / Txn ID
+      const labeled = text.match(/(?:utr|rrn|ref(?:erence)?|txn|transaction)[\s:#\-]*([A-Za-z0-9\-]{6,32})/i);
+      if(labeled) return labeled[1];
+      // Direct valid code
+      if(/^[A-Za-z0-9\-]{6,32}$/.test(text)) return text;
+      return '';
+    }
+    async function pasteUtrFromClipboard(){
+      const input = document.getElementById('pay-utr');
+      if(!navigator.clipboard?.readText){
+        if(input) input.focus();
+        showToast('Clipboard paste not supported here — long-press & paste UTR manually.', 'warn');
+        return;
+      }
+      try {
+        const clip = await navigator.clipboard.readText();
+        const utr = extractUtrFromText(clip);
+        if(!utr){
+          if(input) input.focus();
+          showToast('No 12-digit UTR found in clipboard. Copy it from your UPI receipt first.', 'warn');
+          return;
+        }
+        if(input){
+          input.value = utr;
+          input.classList.add('ring-2','ring-emerald-500/60','border-emerald-500/60');
+          setTimeout(()=>input.classList.remove('ring-2','ring-emerald-500/60','border-emerald-500/60'), 2200);
+        }
+        showToast(`UTR auto-filled: ${utr} ✓`, 'success');
+      } catch(e){
+        if(input) input.focus();
+        showToast('Allow clipboard permission or paste UTR manually in the box.', 'warn');
+      }
+    }
+    function checkUpiReturnParams(){
+      try {
+        const qp = new URLSearchParams(window.location.search);
+        const raw = qp.get('utr') || qp.get('txnId') || qp.get('ApprovalRefNo') || qp.get('txnRef') || '';
+        const utr = extractUtrFromText(raw);
+        if(utr){
+          const input = document.getElementById('pay-utr');
+          if(input && !input.value){
+            input.value = utr;
+            showToast(`UTR detected automatically: ${utr}`, 'success');
+          }
+          const rb = document.getElementById('pay-return-banner');
+          if(rb) rb.classList.remove('hidden');
+        }
+      } catch(e){}
+    }
+    function onUpiReturnToTab(){
+      if(!state.awaitingUpiReturn) return;
+      const modal = document.getElementById('pay-modal');
+      if(!modal || modal.classList.contains('hidden')) return;
+      state.awaitingUpiReturn = false;
+      const rb = document.getElementById('pay-return-banner');
+      if(rb) rb.classList.remove('hidden');
+      const input = document.getElementById('pay-utr');
+      if(input){
+        input.focus();
+        input.classList.add('ring-2','ring-emerald-500/60','border-emerald-500/60');
+        setTimeout(()=>input.classList.remove('ring-2','ring-emerald-500/60','border-emerald-500/60'), 3000);
+      }
+      if(window.lucide) lucide.createIcons();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if(document.visibilityState === 'visible') onUpiReturnToTab();
+    });
+    window.addEventListener('focus', onUpiReturnToTab);
+
     function openPayModal(){
       if(!state.user){state.pendingOpenPay=true;openAuthModal('login');showToast('Please sign in first to link your ₹99 Pro upgrade to your account.','info');return;}
       if(state.user?.email)document.getElementById('pay-email').value=state.user.email;
+      // Generate unique order reference matching UPI note & Supabase row ID
+      state.currentPayRef = 'PAY-' + Date.now().toString(36).toUpperCase();
+      state.awaitingUpiReturn = false;
+      const refBadge = document.getElementById('pay-order-ref');
+      if(refBadge) refBadge.textContent = `REF: ${state.currentPayRef}`;
+      const rb = document.getElementById('pay-return-banner');
+      if(rb) rb.classList.add('hidden');
+      // Wire all UPI app deep links with exact ₹99 + order ref
+      const g = document.getElementById('pay-upi-generic-link'); if(g) g.href = buildUpiUri('upi', state.currentPayRef);
+      const pp = document.getElementById('pay-upi-phonepe'); if(pp) pp.href = buildUpiUri('phonepe', state.currentPayRef);
+      const gp = document.getElementById('pay-upi-gpay'); if(gp) gp.href = buildUpiUri('gpay', state.currentPayRef);
+      const pt = document.getElementById('pay-upi-paytm'); if(pt) pt.href = buildUpiUri('paytm', state.currentPayRef);
       document.getElementById('pay-pending-banner').classList.toggle('hidden',!state.pendingUtr);
+      // Auto-pick best default tab: UPI App on mobile, Scan QR on desktop
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth < 640;
+      setPayTab(isMobile ? 'upi' : 'qr');
+      checkUpiReturnParams();
       openModal('pay-modal');
     }
     function requireProFeature(featureName){
@@ -2239,15 +2460,18 @@
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showToast('Enter a valid email address.','warn');return;}
       if(!/^[A-Za-z0-9\-]{6,32}$/.test(utr)){showToast('UTR must be 6–32 alphanumeric characters.','warn');return;}
       const btn=document.getElementById('pay-submit-btn');btn.disabled=true;btn.textContent='Submitting...';
-      const req={id:'PAY-'+Date.now().toString(36).toUpperCase(),user_id:state.user.id,user_email:email,plan_name:'Creator Pro',amount_inr:99,upi_id:OFFICIAL_UPI_ID,utr_ref:utr,status:'PENDING',created_at:new Date().toISOString()};
+      const reqId = state.currentPayRef || ('PAY-'+Date.now().toString(36).toUpperCase());
+      const req={id:reqId,user_id:state.user.id,user_email:email,plan_name:'Creator Pro',amount_inr:99,upi_id:OFFICIAL_UPI_ID,utr_ref:utr,status:'PENDING',created_at:new Date().toISOString()};
       if(supabaseClient&&state.sbConnected){
         try{
           const {error}=await supabaseClient.from('payment_requests').insert(req);
-          if(error){btn.disabled=false;btn.textContent='Submit ₹99 Payment for Activation';showToast(`Could not submit payment: ${error.message}`,'warn');return;}
-        }catch(err){btn.disabled=false;btn.textContent='Submit ₹99 Payment for Activation';showToast('Network error submitting payment.','warn');return;}
+          if(error){btn.disabled=false;btn.innerHTML='<i data-lucide="send" class="w-3.5 h-3.5"></i><span>Submit ₹99 Payment for Activation</span>';if(window.lucide)lucide.createIcons();showToast(`Could not submit payment: ${error.message}`,'warn');return;}
+        }catch(err){btn.disabled=false;btn.innerHTML='<i data-lucide="send" class="w-3.5 h-3.5"></i><span>Submit ₹99 Payment for Activation</span>';if(window.lucide)lucide.createIcons();showToast('Network error submitting payment.','warn');return;}
       }
       state.pendingUtr=true;
-      btn.disabled=false;btn.textContent='Submit ₹99 Payment for Activation';
+      state.awaitingUpiReturn=false;
+      btn.disabled=false;btn.innerHTML='<i data-lucide="send" class="w-3.5 h-3.5"></i><span>Submit ₹99 Payment for Activation</span>';
+      if(window.lucide)lucide.createIcons();
       document.getElementById('pay-utr').value='';
       document.getElementById('pay-pending-banner').classList.remove('hidden');
       updateConnectionBadges();
