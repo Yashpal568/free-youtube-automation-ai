@@ -440,6 +440,25 @@
       border-color: rgba(16, 185, 129, 0.65) !important;
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
     }
+    /* Settings Dynamic Connected Buttons */
+    @keyframes cpConnectedPop {
+      0% { opacity: 0; transform: scale(0.92); }
+      65% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .cp-connected-btn {
+      background: linear-gradient(135deg, rgba(16,185,129,0.16) 0%, rgba(5,150,105,0.22) 100%);
+      border: 1px solid rgba(16,185,129,0.45);
+      box-shadow: 0 6px 20px -8px rgba(16,185,129,0.45);
+      animation: cpConnectedPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .cp-connected-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(52,211,153,0.75);
+      box-shadow: 0 10px 26px -8px rgba(16,185,129,0.6);
+    }
+    .cp-connected-btn:active { transform: scale(0.985); }
 
     /* Animated Pro Border */
     .pro-ring {
@@ -1311,13 +1330,38 @@
                     <span class="px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border border-rose-500/20 text-[10px] font-mono font-bold tracking-wide">2. YOUTUBE API</span>
                     <span id="yt-status-badge" class="text-[11px] font-mono font-medium text-sec">Off</span>
                   </div>
-                  <div id="yt-oauth-status-note" class="text-[11px] text-sec card-elevated rounded-xl px-3.5 py-2.5 border border-sub leading-relaxed">Google OAuth ready — click Authorize to connect your YouTube channel.</div>
-                  <button type="button" onclick="authorizeYouTubeOAuth()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white border border-rose-400/25 shadow-sm shadow-rose-900/25 text-xs font-semibold transition-all flex items-center justify-center gap-2 hover:-translate-y-[1px]">
-                    <span>Authorize YouTube OAuth</span>
-                  </button>
-                  <div class="flex gap-2">
-                    <input id="yt-token-input" type="password" placeholder="Or paste Access Token (ya29...)" class="flex-1 min-w-0 input-base rounded-xl px-3 py-2 text-xs font-mono" />
-                    <button type="button" onclick="connectYouTubeToken()" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold shrink-0">Load</button>
+
+                  <!-- Connected State (Replaces OAuth button + token field; tap to switch channel!) -->
+                  <div id="yt-connected-box" class="hidden space-y-2">
+                    <button type="button" onclick="authorizeYouTubeOAuth(true)" class="cp-connected-btn w-full rounded-2xl p-4 text-left flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/35 shrink-0 font-bold text-sm">✓</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                            <span>Connected</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          </div>
+                          <div id="yt-connected-channel-name" class="text-[11px] text-sec font-medium truncate">YouTube Channel Active</div>
+                          <div class="text-[10px] text-emerald-600/90 dark:text-emerald-400/90 font-medium mt-0.5">Tap to switch channel / account ↻</div>
+                        </div>
+                      </div>
+                      <i data-lucide="repeat" class="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0"></i>
+                    </button>
+                    <div class="flex items-center justify-end gap-3 text-[10px] font-semibold">
+                      <button type="button" onclick="disconnectYouTube()" class="text-rose-500 hover:underline">Disconnect</button>
+                    </div>
+                  </div>
+
+                  <!-- Disconnected State -->
+                  <div id="yt-disconnected-box" class="space-y-3">
+                    <div id="yt-oauth-status-note" class="text-[11px] text-sec card-elevated rounded-xl px-3.5 py-2.5 border border-sub leading-relaxed">Google OAuth ready — click Authorize to connect your YouTube channel.</div>
+                    <button type="button" onclick="authorizeYouTubeOAuth(false)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white border border-rose-400/25 shadow-sm shadow-rose-900/25 text-xs font-semibold transition-all flex items-center justify-center gap-2 hover:-translate-y-[1px]">
+                      <span>Authorize YouTube OAuth</span>
+                    </button>
+                    <div class="flex gap-2">
+                      <input id="yt-token-input" type="password" placeholder="Or paste Access Token (ya29...)" class="flex-1 min-w-0 input-base rounded-xl px-3 py-2 text-xs font-mono" />
+                      <button type="button" onclick="connectYouTubeToken()" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold shrink-0">Load</button>
+                    </div>
                   </div>
                 </div>
                 <p class="text-[10px] text-mut pt-2 border-t border-sub">Token stored strictly in sessionStorage; wiped on Sign Out.</p>
@@ -1330,10 +1374,34 @@
                     <span class="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-mono font-bold tracking-wide">3. BYOK GEMINI</span>
                     <span id="vault-status-badge" class="text-[11px] font-mono font-medium text-sec">Off</span>
                   </div>
-                  <div class="flex gap-2">
-                    <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="flex-1 min-w-0 input-base rounded-xl px-3 py-2.5 text-xs font-mono" />
-                    <button type="button" onclick="saveAndTestKey()" class="px-4 py-2.5 rounded-xl btn-accent text-xs font-semibold shrink-0">Save</button>
+
+                  <!-- Connected State (Replaces entire key input + Save button!) -->
+                  <div id="gemini-connected-box" class="hidden space-y-2">
+                    <button type="button" onclick="openGeminiKeyEditor()" class="cp-connected-btn w-full rounded-2xl p-4 text-left flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/35 shrink-0 font-bold text-sm">✓</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                            <span>Connected</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          </div>
+                          <div id="gemini-masked-key" class="text-[11px] font-mono text-sec truncate">AIza••••••••</div>
+                          <div class="text-[10px] text-emerald-600/90 dark:text-emerald-400/90 font-medium mt-0.5">Tap to change API key</div>
+                        </div>
+                      </div>
+                      <i data-lucide="key-round" class="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0"></i>
+                    </button>
+                    <div class="flex items-center justify-end gap-3 text-[10px] font-semibold">
+                      <button type="button" onclick="disconnectGeminiKey()" class="text-rose-500 hover:underline">Remove Key</button>
+                    </div>
                   </div>
+
+                  <!-- Disconnected / Edit State -->
+                  <div id="gemini-disconnected-box" class="flex gap-2">
+                    <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="flex-1 min-w-0 input-base rounded-xl px-3 py-2.5 text-xs font-mono" />
+                    <button id="btn-save-gemini" type="button" onclick="saveAndTestKey()" class="px-4 py-2.5 rounded-xl btn-accent text-xs font-semibold shrink-0 flex items-center gap-1.5"><span>Save</span></button>
+                  </div>
+
                   <div class="flex items-center justify-between pt-1">
                     <div class="flex items-center gap-2.5">
                       <button type="button" aria-label="Indigo accent" onclick="setAccent('indigo')" class="w-5 h-5 rounded-full bg-indigo-600 ring-2 ring-offset-2 ring-offset-transparent ring-transparent hover:ring-indigo-400 hover:scale-110 transition"></button>
@@ -1771,7 +1839,7 @@
       showToast('Signed out & session keys wiped.','info');
     }
 
-    function authorizeYouTubeOAuth(){
+    function authorizeYouTubeOAuth(forceSelect=false){
       const cid=state.ytClientId||GLOBAL_CFG.GOOGLE_OAUTH_CLIENT_ID||'';
       if(!cid.includes('.apps.googleusercontent.com')){showToast('Google OAuth Client ID is not configured yet — paste an access token below.','warn');return;}
       if(typeof google==='undefined'||!google.accounts?.oauth2){showToast('Google Identity script not loaded — paste Access Token below.','warn');return;}
@@ -1779,7 +1847,14 @@
         client_id:cid,
         scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl',
         callback:r=>{if(r.access_token){state.ytAccessToken=r.access_token;try{sessionStorage.setItem(SESS.YT_TOKEN,r.access_token);}catch(e){}fetchRealYouTubeChannelData(false);}}
-      }).requestAccessToken();
+      }).requestAccessToken(forceSelect?{prompt:'select_account'}:{prompt:'select_account'});
+    }
+    function disconnectYouTube(){
+      state.ytAccessToken='';state.ytConnected=false;state.liveChannel=null;state.liveVideos=[];
+      try{sessionStorage.removeItem(SESS.YT_TOKEN);}catch(e){}
+      const ytInp=document.getElementById('yt-token-input');if(ytInp)ytInp.value='';
+      updateConnectionBadges();renderAll();
+      showToast('YouTube disconnected. Tap Authorize to connect another channel.','info');
     }
     function connectYouTubeToken(){
       const t=document.getElementById('yt-token-input').value.trim();
@@ -2636,23 +2711,81 @@
       navigator.clipboard?.writeText(val).then(() => showToast(`Copied ${kind === 'id' ? 'ID' : 'tags'}!`, 'success')).catch(() => fallbackCopy(val, () => showToast('Copied!', 'success')));
     }
 
+    let geminiEditing=false;
+    function openGeminiKeyEditor(){
+      geminiEditing=true;
+      const inp=document.getElementById('gemini-key-input');
+      if(inp){inp.value=state.apiKey||'';setTimeout(()=>inp.focus(),50);}
+      updateConnectionBadges();
+    }
+    function disconnectGeminiKey(){
+      state.apiKey='';geminiEditing=false;
+      try{sessionStorage.removeItem(SESS.API);}catch(e){}
+      const inp=document.getElementById('gemini-key-input');if(inp)inp.value='';
+      updateConnectionBadges();
+      showToast('Gemini API key removed from session.','info');
+    }
     async function saveAndTestKey(){
       const k=(document.getElementById('gemini-key-input').value||'').trim();
       if(k.length<20){showToast('Invalid Gemini API key (expected AIzaSy...)','warn');return;}
-      state.apiKey=k;try{sessionStorage.setItem(SESS.API,k);}catch(e){}
-      updateConnectionBadges();
+      const btn=document.getElementById('btn-save-gemini');
+      if(btn){btn.disabled=true;btn.innerHTML='<span class="animate-spin inline-block">↻</span><span>Checking...</span>';}
       try{
         const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
-        if(res.ok){showToast('Gemini API Key verified & active! ✓','success');}
-        else{let m='';try{m=(await res.json())?.error?.message||'';}catch(e){}showToast(`Key saved, but Google returned ${res.status}: ${m.slice(0,80)||'Check key permissions.'}`,'warn');}
-      }catch(e){showToast('Key saved in sessionStorage (network check skipped).','info');}
+        if(!res.ok){
+          let m='';try{m=(await res.json())?.error?.message||'';}catch(e){}
+          showToast(`Invalid key (${res.status}): ${m.slice(0,80)||'Check Google AI Studio.'}`,'warn');
+          return;
+        }
+        state.apiKey=k;geminiEditing=false;
+        try{sessionStorage.setItem(SESS.API,k);}catch(e){}
+        updateConnectionBadges();
+        showToast('Gemini API Key Connected & Verified! ✓','success');
+      }catch(e){
+        state.apiKey=k;geminiEditing=false;
+        try{sessionStorage.setItem(SESS.API,k);}catch(er){}
+        updateConnectionBadges();
+        showToast('Key saved in sessionStorage (network check skipped).','info');
+      }finally{
+        if(btn){btn.disabled=false;btn.innerHTML='<span>Save</span>';}
+      }
     }
     function updateConnectionBadges(){
       document.getElementById('header-sb-pill').textContent=state.sbConnected?'Supabase: RLS':'Supabase: Off';
       document.getElementById('header-yt-pill').textContent=state.ytConnected?'YT: Live':'YouTube: Off';
       document.getElementById('sb-status-badge').textContent=state.sbConnected?'Connected':'Off';
-      document.getElementById('yt-status-badge').textContent=state.ytConnected?'Live':'Off';
-      document.getElementById('vault-status-badge').textContent=state.apiKey?'Active':'Off';
+      const ytBadge=document.getElementById('yt-status-badge');
+      ytBadge.textContent=state.ytConnected?'Connected':'Off';
+      ytBadge.className=state.ytConnected?'text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400':'text-[11px] font-mono font-medium text-sec';
+      const vBadge=document.getElementById('vault-status-badge');
+      vBadge.textContent=state.apiKey?'Connected':'Off';
+      vBadge.className=state.apiKey?'text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400':'text-[11px] font-mono font-medium text-sec';
+
+      // Toggle Card 2 YouTube Connected vs Disconnected UI
+      const ytConn=document.getElementById('yt-connected-box');
+      const ytDisc=document.getElementById('yt-disconnected-box');
+      if(ytConn&&ytDisc){
+        ytConn.classList.toggle('hidden',!state.ytConnected);
+        ytDisc.classList.toggle('hidden',Boolean(state.ytConnected));
+        const chName=document.getElementById('yt-connected-channel-name');
+        if(chName&&state.liveChannel){
+          chName.textContent=`${state.liveChannel.title} · ${Number(state.liveChannel.subscribers||0).toLocaleString()} subs`;
+        }
+      }
+
+      // Toggle Card 3 Gemini Connected vs Disconnected/Edit UI
+      const gemConn=document.getElementById('gemini-connected-box');
+      const gemDisc=document.getElementById('gemini-disconnected-box');
+      if(gemConn&&gemDisc){
+        const showConn=Boolean(state.apiKey)&&!geminiEditing;
+        gemConn.classList.toggle('hidden',!showConn);
+        gemDisc.classList.toggle('hidden',showConn);
+        const mask=document.getElementById('gemini-masked-key');
+        if(mask&&state.apiKey){
+          mask.textContent=`${state.apiKey.slice(0,4)}••••••••${state.apiKey.slice(-4)}`;
+        }
+      }
+      if(window.lucide?.createIcons)lucide.createIcons();
       document.getElementById('vault-dot').className=(state.sbConnected&&state.ytConnected&&state.apiKey)?'w-2 h-2 rounded-full bg-emerald-400':'w-2 h-2 rounded-full bg-amber-400';
       document.getElementById('sb-ch-name').textContent=state.liveChannel?.title||'Connect YouTube';
       document.getElementById('sb-ch-subs').textContent=state.liveChannel?`${state.liveChannel.subscribers.toLocaleString()} subs`:'Authorize channel';
