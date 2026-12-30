@@ -2065,6 +2065,7 @@
           }catch(e){}
         }
         // Silently sync Option B Encrypted Vault status & auto-mint fresh YouTube token across Phone & PC!
+        renderPackager();
         syncVaultOnLoad();
       }catch(e){}
     }
@@ -2138,6 +2139,8 @@
       try{
         const {data:{session}}=await supabaseClient.auth.getSession();
         if(!session?.access_token)return null;
+        const ac=new AbortController();
+        const tId=setTimeout(()=>ac.abort(),18000);
         const res=await fetch(`${state.sbUrl}/functions/v1/vault-api`,{
           method:'POST',
           headers:{
@@ -2145,12 +2148,17 @@
             'Authorization':`Bearer ${session.access_token}`,
             'apikey':state.sbAnon
           },
-          body:JSON.stringify({action,...payload})
+          body:JSON.stringify({action,...payload}),
+          signal:ac.signal
         });
+        clearTimeout(tId);
         const data=await res.json().catch(()=>({}));
-        if(!res.ok)return {__error:true,status:res.status,error:data.error||`Vault error (${res.status})`};
+        if(!res.ok){
+          const msg=typeof data?.error==='string'?data.error:(data?.error?.message||data?.message||`Vault error (${res.status})`);
+          return {__error:true,status:res.status,error:msg};
+        }
         return data;
-      }catch(e){return null;}
+      }catch(e){return {__error:true,status:0,error:e?.name==='AbortError'?'Request timed out (18s).':'Network error calling Vault.'};}
     }
 
     async function syncVaultOnLoad(){
@@ -2573,7 +2581,7 @@
       if (!force && _geminiModelCache.key === apiKey && _geminiModelCache.textModels.length) {
         return _geminiModelCache;
       }
-      const fallbackText = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+      const fallbackText = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
       const fallbackImg = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-2.0-flash-exp-image-generation'];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`);
@@ -2633,8 +2641,9 @@
     async function callGeminiWithFallback(apiKey,parts,expectJson=true,onProgress=null){
       // If Gemini key lives encrypted in Supabase Vault (synced from another device!), proxy securely server-side!
       if(!apiKey && state.vaultReady && state.vaultHasGemini){
-        const vaultModels=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash','gemini-2.5-flash-lite'];
+        const vaultModels=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-flash-latest','gemini-2.5-flash-lite','gemini-2.5-flash'];
         let vErr='Vault Gemini generation failed.';
+        let hitDailyQuota=false;
         for(const vm of vaultModels){
           onProgress?.(`Vault calling ${vm}...`);
           const res=await callVaultApi('gemini_generate',{model:vm,payload:{contents:[{parts}],generationConfig:{temperature:0.7,maxOutputTokens:4096,...(expectJson?{responseMimeType:'application/json'}:{})}}});
@@ -2643,8 +2652,15 @@
             const text=outParts.filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('\n').trim();
             if(text)return {text,model:vm};
           }
-          vErr=res?.error||`${vm} unavailable`;
+          const rawErr = typeof res?.error==='string' ? res.error : (res?.error?.message || `${vm} unavailable`);
+          if(res?.status===429 || /quota|RESOURCE_EXHAUSTED|per day/i.test(rawErr)){
+            hitDailyQuota=true;
+            vErr=`Daily free-tier quota exceeded on ${vm} (${rawErr.slice(0,110)})`;
+            continue;
+          }
+          vErr=`${vm} (${res?.status||'err'}): ${rawErr.slice(0,120)}`;
         }
+        if(hitDailyQuota) throw new Error('Gemini Free Tier Daily Quota Reached (20 req/day). Wait for reset or paste a new AI Studio key in Settings.');
         throw new Error(vErr);
       }
       const { textModels: allModels } = await discoverGeminiModels(apiKey);
@@ -3125,7 +3141,8 @@
             : 'Generating titles, SEO & thumbnail from frames...';
           renderPackager();
 
-          const prompt=`You are a top YouTube CTR & SEO strategist for Indian + global creators.\n${analysisMode==='FULL_AV'?'You have been given the COMPLETE VIDEO WITH AUDIO. WATCH the scenes and LISTEN carefully to every spoken word (Hindi/Hinglish/English), topic, hook, climax, and onscreen text. Do NOT guess randomly — base EVERY title, description, tag, and thumbnail strictly on what is ACTUALLY said and shown in this video.':'Analyze ALL attached video frames carefully from start to end and base everything on what is actually shown.'}\nFilename: ${c.filename}\nFormat: ${c.isShort?'YouTube Short (9:16 vertical)':'Long-form YouTube Video (16:9)'}\n\nReturn STRICT JSON only (no markdown fences) with these exact keys:\n{\n  "videoSummary": "Crisp 1-2 sentence summary proving exactly what was shown and spoken in this video (in Hinglish/English).",\n  "titles": [\n    "Curiosity/question-style viral SEO title 1 based on the actual video topic (max 82 chars)",\n    "High-CTR Hinglish/English title 2 matching what is spoken (max 82 chars)",\n    "Bold claim or number-based title 3 (max 82 chars)",\n    "Relatable problem-solution question title 4 (max 82 chars)",\n    "Direct keyword-rich search SEO title 5 (max 82 chars)"\n  ],\n  "thumbnailHook": "2 to 4 ULTRA PUNCHY UPPERCASE WORDS summarizing the exact video hook (e.g. STOP DOING THIS!)",\n  "thumbnailBadge": "1 to 2 word badge (e.g. MUST WATCH, VIRAL TIP, SHOCKING)",\n  "thumbnailTheme": "one of: crimson, gold, electric, emerald",\n  "thumbnailPrompt": "Detailed cinematic image-generation prompt describing the exact subject, emotion, scene, dramatic lighting, bold colors, and high-CTR composition based on what ACTUALLY happened in this video.",\n  "description": "Well-spaced SEO description using \\n\\n line breaks:\\n- Strong 1-line opening hook matching the spoken topic\\n\\n- 2-line value summary of what viewers learn\\n\\n- 3 short bullet points starting with ✅\\n\\n- Strong CTA (Subscribe, Like & Comment)\\n\\n- 5 relevant hashtags on the last line",\n  "tags": "#tag1 #tag2 #tag3 #tag4 #tag5 #tag6 #tag7 #tag8 #tag9 #tag10 #tag11 #tag12"\n}`;
+          const hasVisuals = parts.some(p=>p.fileData||p.inlineData);
+          const prompt=`You are a top YouTube CTR & SEO strategist for Indian + global creators.\n${analysisMode==='FULL_AV'?'You have been given the COMPLETE VIDEO WITH AUDIO. WATCH the scenes and LISTEN carefully to every spoken word (Hindi/Hinglish/English), topic, hook, climax, and onscreen text. Do NOT guess randomly — base EVERY title, description, tag, and thumbnail strictly on what is ACTUALLY said and shown in this video.':hasVisuals?'Analyze ALL attached video frames carefully from start to end and base everything on what is actually shown.':'No video file is attached on this device — generate SEO metadata strictly from the draft title and filename below (and note in videoSummary that attaching the video file enables frame analysis).'}\nFilename: ${c.filename}\nDraft Title: ${c.title}\nFormat: ${c.isShort?'YouTube Short (9:16 vertical)':'Long-form YouTube Video (16:9)'}\n\nReturn STRICT JSON only (no markdown fences) with these exact keys:\n{\n  "videoSummary": "Crisp 1-2 sentence summary proving exactly what was shown and spoken in this video (in Hinglish/English).",\n  "titles": [\n    "Curiosity/question-style viral SEO title 1 based on the actual video topic (max 82 chars)",\n    "High-CTR Hinglish/English title 2 matching what is spoken (max 82 chars)",\n    "Bold claim or number-based title 3 (max 82 chars)",\n    "Relatable problem-solution question title 4 (max 82 chars)",\n    "Direct keyword-rich search SEO title 5 (max 82 chars)"\n  ],\n  "thumbnailHook": "2 to 4 ULTRA PUNCHY UPPERCASE WORDS summarizing the exact video hook (e.g. STOP DOING THIS!)",\n  "thumbnailBadge": "1 to 2 word badge (e.g. MUST WATCH, VIRAL TIP, SHOCKING)",\n  "thumbnailTheme": "one of: crimson, gold, electric, emerald",\n  "thumbnailPrompt": "Detailed cinematic image-generation prompt describing the exact subject, emotion, scene, dramatic lighting, bold colors, and high-CTR composition based on what ACTUALLY happened in this video.",\n  "description": "Well-spaced SEO description using \\n\\n line breaks:\\n- Strong 1-line opening hook matching the spoken topic\\n\\n- 2-line value summary of what viewers learn\\n\\n- 3 short bullet points starting with ✅\\n\\n- Strong CTA (Subscribe, Like & Comment)\\n\\n- 5 relevant hashtags on the last line",\n  "tags": "#tag1 #tag2 #tag3 #tag4 #tag5 #tag6 #tag7 #tag8 #tag9 #tag10 #tag11 #tag12"\n}`;
           parts.unshift({text:prompt});
 
           const {text}=await callGeminiWithFallback(state.apiKey,parts,true,(statusMsg)=>{
@@ -3256,7 +3273,14 @@
         state.aiStrategy.defaultSlotIST = rankedSlots[0].time;
         try { localStorage.setItem(STORE.STRATEGY, JSON.stringify(state.aiStrategy)); } catch(e){}
       }
+      // Also sync updated IST schedule times into Dashboard queue & Supabase upload_queue immediately!
+      state.stagedClips.forEach(c=>{
+        const q=state.scheduledQueue.find(x=>x.id===c.uid);
+        if(q && c.schedule)q.schedule=c.schedule;
+      });
+      syncStagedMetadataToSupabase();
       renderPackager();
+      renderAll();
       if (!silent) {
         const msg = analyzedCount >= 3
           ? `Analyzed ${analyzedCount} channel videos → assigned ${assigned} best IST slot(s)!`
@@ -3371,12 +3395,13 @@
 
     function renderAll(){
       const all=[...state.scheduledQueue,...state.liveVideos];
-      document.getElementById('kpi-sched-count').textContent=all.filter(x=>x.status==='SCHEDULED').length;
+      const pendingCount=all.filter(x=>x.status==='SCHEDULED'||x.status==='DRAFT').length;
+      document.getElementById('kpi-sched-count').textContent=pendingCount;
       document.getElementById('kpi-pub-count').textContent=state.liveChannel?state.liveChannel.videoCount.toLocaleString():'—';
       document.getElementById('kpi-active-slot').textContent=`${state.aiStrategy.defaultSlotIST} IST`;
       document.getElementById('kpi-live-views').textContent=state.liveChannel?state.liveChannel.views.toLocaleString():'—';
       document.getElementById('kpi-live-subs').textContent=state.liveChannel?`${state.liveChannel.subscribers.toLocaleString()} subs`:'Connect YouTube';
-      document.getElementById('nav-queue-badge').textContent=all.filter(x=>x.status==='SCHEDULED').length;
+      document.getElementById('nav-queue-badge').textContent=pendingCount;
       document.getElementById('schedule-calendar-wrap').innerHTML=all.length?all.map(item=>`<button type="button" onclick="openVideoDetail('${escapeHtml(item.id)}')" class="card spotlight hover-subtle rounded-2xl p-4 space-y-2.5 text-left w-full group"><div class="flex justify-between text-[11px]"><span class="font-mono text-accent font-bold">${escapeHtml(item.id)}</span><span class="badge-accent px-2 py-0.5 rounded-full text-[10px] font-bold">${escapeHtml(item.status)}</span></div>${item.thumbUrl?`<img src="${escapeHtml(item.thumbUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-32 rounded-xl object-cover"/>`:''}<div class="text-xs font-semibold leading-snug group-hover:text-accent transition">${escapeHtml(item.title)}</div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${escapeHtml(item.schedule)}</span><span>${escapeHtml(item.views)}</span></div><div class="text-[10px] text-accent font-semibold opacity-80 group-hover:opacity-100">View Details, Tags &amp; Comments →</div></button>`).join(''):`<div class="col-span-full card rounded-3xl p-12 text-center space-y-4"><div class="w-12 h-12 rounded-2xl bg-indigo-500/12 border border-indigo-500/20 text-indigo-500 dark:text-indigo-400 mx-auto flex items-center justify-center"><i data-lucide="video" class="w-6 h-6"></i></div><div class="space-y-1"><div class="font-display font-bold text-base">Zero Fake Data — Ready for Your Videos</div><p class="text-xs text-mut max-w-md mx-auto">Upload a batch of videos or authorize your YouTube channel to stream live telemetry and AI scheduling.</p></div><div class="flex flex-wrap justify-center gap-2.5 pt-1"><button type="button" onclick="navigate('packager')" class="px-5 py-2.5 rounded-xl btn-accent text-xs font-semibold">+ Bulk Upload Videos</button><button type="button" onclick="navigate('vault')" class="px-5 py-2.5 rounded-xl card-elevated hover-subtle text-xs font-semibold">Connect YouTube API →</button></div></div>`;
       document.getElementById('audit-reports-list').innerHTML=state.auditReports.length?state.auditReports.map(r=>`<div class="card spotlight rounded-2xl p-5 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-accent">${escapeHtml(r.title)}</div>${r.slot?`<span class="font-mono text-[10px] badge-accent px-2 py-0.5 rounded-full">Slot: ${escapeHtml(r.slot)} IST</span>`:''}</div><p class="text-xs text-sec leading-relaxed">${escapeHtml(r.summary)}</p></div>`).join(''):'';
       renderProDashboard();renderLiveChart();
