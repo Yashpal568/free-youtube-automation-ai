@@ -117,7 +117,7 @@
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1416,18 +1416,34 @@
               </div>
             </div>
 
-            <!-- Publishing Pipeline Header + Interactive Filter Tabs -->
+            <!-- Publishing Pipeline Header + Interactive Filter Tabs + Date Range -->
             <div class="space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                  <h3 class="font-display font-bold text-base tracking-tight">Publishing Pipeline</h3>
-                  <span id="dash-pipeline-count" class="px-2 py-0.5 rounded-full card-elevated border border-sub text-[10.5px] font-semibold text-sec tabular-nums">0</span>
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <h3 class="font-display font-bold text-base tracking-tight">Publishing Pipeline</h3>
+                    <span id="dash-pipeline-count" class="px-2 py-0.5 rounded-full card-elevated border border-sub text-[10.5px] font-semibold text-sec tabular-nums">0</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.04] border border-sub self-start sm:self-auto text-[11px] font-semibold flex-wrap">
+                    <button type="button" onclick="setDashFilter('ALL')" data-dfilter="ALL" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-[#171a26] text-primary shadow-sm border border-sub">All</button>
+                    <button type="button" onclick="setDashFilter('SCHEDULED')" data-dfilter="SCHEDULED" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary border border-transparent">Scheduled</button>
+                    <button type="button" onclick="setDashFilter('UPLOADED')" data-dfilter="UPLOADED" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary border border-transparent">Uploaded</button>
+                    <button type="button" onclick="setDashFilter('DRAFT')" data-dfilter="DRAFT" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary border border-transparent">Drafts</button>
+                  </div>
                 </div>
-                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.04] border border-sub self-start sm:self-auto text-[11px] font-semibold">
-                  <button type="button" onclick="setDashFilter('ALL')" data-dfilter="ALL" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-[#171a26] text-primary shadow-sm">All</button>
-                  <button type="button" onclick="setDashFilter('SCHEDULED')" data-dfilter="SCHEDULED" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary">Scheduled</button>
-                  <button type="button" onclick="setDashFilter('UPLOADED')" data-dfilter="UPLOADED" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary">Uploaded</button>
-                  <button type="button" onclick="setDashFilter('DRAFT')" data-dfilter="DRAFT" class="dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary">Drafts</button>
+                <!-- Date Range Filter Bar -->
+                <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl card border border-sub">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sec pl-1 pr-1">
+                    <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400"></i>
+                    <span>Date Range</span>
+                  </span>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <input id="dash-date-from" type="date" onchange="setDashDateRange()" aria-label="From date" class="input-base rounded-lg px-2.5 py-1.5 text-[11px] font-mono" />
+                    <span class="text-[11px] text-mut font-medium">to</span>
+                    <input id="dash-date-to" type="date" onchange="setDashDateRange()" aria-label="To date" class="input-base rounded-lg px-2.5 py-1.5 text-[11px] font-mono" />
+                  </div>
+                  <button id="dash-date-clear" type="button" onclick="clearDashDateRange()" class="hidden px-2.5 py-1.5 rounded-lg card-elevated hover-subtle border border-sub text-[11px] font-semibold text-sec hover:text-rose-500 transition">Clear Dates</button>
+                  <span id="dash-date-summary" class="ml-auto text-[11px] text-mut pr-1">Showing all dates</span>
                 </div>
               </div>
 
@@ -2400,13 +2416,7 @@
           return;
         } catch(e){}
       }
-      // Graceful fallback if CDN script blocked
-      const img = document.createElement('img');
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=184x184&margin=4&data=${encodeURIComponent(uri)}`;
-      img.alt = 'CreatorPilot Pro ₹99 UPI QR Code';
-      img.width = 184; img.height = 184;
-      img.className = 'rounded-lg';
-      container.appendChild(img);
+      container.innerHTML = `<div class="p-3 text-center space-y-2"><div class="text-[11px] font-semibold text-slate-700">Loading QR...</div><button type="button" onclick="renderPayQr()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-semibold">Retry QR</button></div>`;
     }
     function handleUpiAppClick(appName, evt){
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
@@ -4485,6 +4495,8 @@
     }
 
     state.dashFilter = 'ALL';
+    state.dashDateFrom = '';
+    state.dashDateTo = '';
     function setDashFilter(f){
       state.dashFilter = f || 'ALL';
       document.querySelectorAll('.dash-filter-btn').forEach(b=>{
@@ -4494,6 +4506,27 @@
           : 'dash-filter-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary border border-transparent';
       });
       renderAll();
+    }
+    function setDashDateRange(){
+      const f = document.getElementById('dash-date-from');
+      const t = document.getElementById('dash-date-to');
+      state.dashDateFrom = f?.value || '';
+      state.dashDateTo = t?.value || '';
+      renderAll();
+    }
+    function clearDashDateRange(){
+      state.dashDateFrom = '';
+      state.dashDateTo = '';
+      const f = document.getElementById('dash-date-from');
+      const t = document.getElementById('dash-date-to');
+      if(f) f.value = '';
+      if(t) t.value = '';
+      renderAll();
+    }
+    function extractItemDateKey(item){
+      const raw = String(item?.schedule || item?.publishedAt || item?.createdAt || '');
+      const m = raw.match(/(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : '';
     }
 
     function renderAll(){
@@ -4506,8 +4539,51 @@
       document.getElementById('kpi-live-subs').textContent=state.liveChannel?`${state.liveChannel.subscribers.toLocaleString()} subscribers`:'Connect YouTube';
       document.getElementById('nav-queue-badge').textContent=pendingCount;
 
+      // Apply Date Range filter first so tab counts stay accurate for the selected window
+      const fromD = state.dashDateFrom || '';
+      const toD = state.dashDateTo || '';
+      const hasDateFilter = Boolean(fromD || toD);
+      const dateFiltered = hasDateFilter ? all.filter(x => {
+        const dk = extractItemDateKey(x);
+        if (!dk) return false;
+        if (fromD && dk < fromD) return false;
+        if (toD && dk > toD) return false;
+        return true;
+      }) : all;
+
+      const clearBtn = document.getElementById('dash-date-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !hasDateFilter);
+      const summaryEl = document.getElementById('dash-date-summary');
+      if (summaryEl) {
+        if (fromD && toD) summaryEl.textContent = `${fromD} → ${toD}`;
+        else if (fromD) summaryEl.textContent = `From ${fromD}`;
+        else if (toD) summaryEl.textContent = `Until ${toD}`;
+        else summaryEl.textContent = 'Showing all dates';
+      }
+
+      const normStatus = (st) => {
+        const s = String(st||'').toUpperCase();
+        if (s === 'PUBLISHED') return 'UPLOADED';
+        return s || 'DRAFT';
+      };
+
+      // Live counts on every filter pill
+      const counts = {
+        ALL: dateFiltered.length,
+        SCHEDULED: dateFiltered.filter(x => normStatus(x.status) === 'SCHEDULED').length,
+        UPLOADED: dateFiltered.filter(x => normStatus(x.status) === 'UPLOADED').length,
+        DRAFT: dateFiltered.filter(x => normStatus(x.status) === 'DRAFT').length,
+      };
+      const labelMap = { ALL: 'All', SCHEDULED: 'Scheduled', UPLOADED: 'Uploaded', DRAFT: 'Drafts' };
+      document.querySelectorAll('.dash-filter-btn').forEach(b => {
+        const k = b.dataset.dfilter;
+        if (k && labelMap[k]) b.textContent = `${labelMap[k]} (${counts[k] ?? 0})`;
+      });
+
       const activeFilter = state.dashFilter || 'ALL';
-      const filtered = activeFilter === 'ALL' ? all : all.filter(x => String(x.status||'').toUpperCase() === activeFilter);
+      const filtered = activeFilter === 'ALL'
+        ? dateFiltered
+        : dateFiltered.filter(x => normStatus(x.status) === activeFilter);
       const countEl = document.getElementById('dash-pipeline-count');
       if (countEl) countEl.textContent = filtered.length;
 
