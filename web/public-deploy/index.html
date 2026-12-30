@@ -3481,29 +3481,39 @@
     }
     function updateConnectionBadges(){
       document.getElementById('header-sb-pill').textContent=state.sbConnected?'Supabase: RLS':'Supabase: Off';
-      document.getElementById('header-yt-pill').textContent=state.ytConnected?'YT: Live':'YouTube: Off';
+      const hasSyncedCh=Boolean(state.liveChannel?.id);
+      document.getElementById('header-yt-pill').textContent=state.ytConnected?'YT: Live':hasSyncedCh?`YT: ${String(state.liveChannel.title||'Synced').slice(0,14)}`:'YouTube: Off';
       document.getElementById('sb-status-badge').textContent=state.sbConnected?'Connected':'Off';
       const ytBadge=document.getElementById('yt-status-badge');
-      ytBadge.textContent=state.ytConnected?'Connected':'Off';
-      ytBadge.className=state.ytConnected?'text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400':'text-[11px] font-mono font-medium text-sec';
+      if(state.ytConnected){
+        ytBadge.textContent='Connected';
+        ytBadge.className='text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400';
+      }else if(hasSyncedCh){
+        ytBadge.textContent='Synced';
+        ytBadge.className='text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-300';
+      }else{
+        ytBadge.textContent='Off';
+        ytBadge.className='text-[11px] font-mono font-medium text-sec';
+      }
       const vBadge=document.getElementById('vault-status-badge');
       vBadge.textContent=state.apiKey?'Connected':'Off';
       vBadge.className=state.apiKey?'text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400':'text-[11px] font-mono font-medium text-sec';
 
-      // Toggle Card 2 YouTube Connected vs Disconnected UI (also shows synced channel name from other device!)
+      // Toggle Card 2 YouTube: show sleek Connected button when live OR synced from another device!
       const ytConn=document.getElementById('yt-connected-box');
       const ytDisc=document.getElementById('yt-disconnected-box');
       if(ytConn&&ytDisc){
-        ytConn.classList.toggle('hidden',!state.ytConnected);
-        ytDisc.classList.toggle('hidden',Boolean(state.ytConnected));
+        const showConnBox=state.ytConnected||hasSyncedCh;
+        ytConn.classList.toggle('hidden',!showConnBox);
+        ytDisc.classList.toggle('hidden',showConnBox);
         const chName=document.getElementById('yt-connected-channel-name');
         if(chName&&state.liveChannel){
-          chName.textContent=`${state.liveChannel.title} · ${Number(state.liveChannel.subscribers||0).toLocaleString()} subs`;
+          chName.textContent=`${state.liveChannel.title} · ${Number(state.liveChannel.subscribers||0).toLocaleString()} subs${state.ytConnected?'':' · Re-auth to upload here'}`;
         }
-        const noteEl=document.getElementById('yt-oauth-status-note');
-        if(noteEl&&!state.ytConnected&&state.liveChannel?.title){
-          noteEl.innerHTML=`Synced channel: <strong>${escapeHtml(state.liveChannel.title)}</strong> (${Number(state.liveChannel.subscribers||0).toLocaleString()} subs). Tap Authorize to enable uploads on this device.`;
-        }
+        const ytBtnLabel=ytConn.querySelector('.cp-connected-btn .tracking-tight');
+        if(ytBtnLabel)ytBtnLabel.textContent=state.ytConnected?'Connected':'Synced · Tap to Authorize';
+        const ytPillLabel=ytConn.querySelector('.cp-connected-action-pill span');
+        if(ytPillLabel)ytPillLabel.textContent=state.ytConnected?'Switch':'Authorize';
       }
 
       // Toggle Card 3 Gemini Connected vs Disconnected/Edit UI
