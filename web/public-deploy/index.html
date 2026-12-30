@@ -4446,7 +4446,30 @@
           const metadata={snippet:{title:(c.title||c.filename).slice(0,100),description:c.description||c.tags||'',tags:tagList,categoryId:'22'},status:{privacyStatus:'private',selfDeclaredMadeForKids:false},paidProductPlacementDetails:{hasPaidProductPlacement:false}};
           if(publishAtUtc && new Date(publishAtUtc).getTime()>Date.now()+60000)metadata.status.publishAt=publishAtUtc;
           const initRes=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,paidProductPlacementDetails',{method:'POST',headers:{Authorization:`Bearer ${state.ytAccessToken}`,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Length':String(c.file.size),'X-Upload-Content-Type':c.file.type||'video/mp4'},body:JSON.stringify(metadata)});
-          if(!initRes.ok){const errTxt=await initRes.text().catch(()=>'');throw new Error(`Init failed (${initRes.status}): ${errTxt.slice(0,140)}`);}
+          if(!initRes.ok){
+            const errTxt=await initRes.text().catch(()=>'');
+            let parsedMsg='';
+            let reason='';
+            try{
+              const ej=JSON.parse(errTxt);
+              parsedMsg=ej?.error?.message||'';
+              reason=ej?.error?.errors?.[0]?.reason||'';
+            }catch(pe){}
+            const lower=(parsedMsg+' '+errTxt).toLowerCase();
+            if(reason==='uploadLimitExceeded'||lower.includes('exceeded the number of videos')){
+              throw new Error('YouTube daily upload limit reached for this channel. Save as draft and try again in 24 hours.');
+            }
+            if(reason==='quotaExceeded'||lower.includes('quotaexceeded')){
+              throw new Error('YouTube API daily quota reached. Try again after quota resets.');
+            }
+            if(initRes.status===401){
+              throw new Error('YouTube session expired — please reconnect your channel in Settings.');
+            }
+            if(initRes.status===403){
+              throw new Error('Upload permission missing — reconnect YouTube OAuth in Settings with upload access.');
+            }
+            throw new Error(parsedMsg || `Upload could not start (HTTP ${initRes.status}). Please try again.`);
+          }
           const uploadUrl=initRes.headers.get('Location');if(!uploadUrl)throw new Error('YouTube did not return resumable upload URL.');
           // Update ONLY the progress bar DOM in place (eliminates screen flashing / DOM thrashing!)
           let lastPct=-1;
