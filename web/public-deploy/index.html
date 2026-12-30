@@ -1724,7 +1724,7 @@
       try {
         const t=localStorage.getItem(STORE.THEME), a=localStorage.getItem(STORE.ACCENT);
         const su=GLOBAL_CFG.SUPABASE_URL||'', sa=GLOBAL_CFG.SUPABASE_ANON_KEY||'', cid=GLOBAL_CFG.GOOGLE_OAUTH_CLIENT_ID||'';
-        const k=sessionStorage.getItem(SESS.API)||'', yt=sessionStorage.getItem(SESS.YT_TOKEN)||'';
+        const k=sessionStorage.getItem(SESS.API)||localStorage.getItem(SESS.API)||'', yt=sessionStorage.getItem(SESS.YT_TOKEN)||'';
         if(t)state.theme=t; if(a)state.accent=a;
         if(su)state.sbUrl=su; if(sa)state.sbAnon=sa; if(cid)state.ytClientId=cid;
         if(k){state.apiKey=k;document.getElementById('gemini-key-input').value=k;}
@@ -1801,6 +1801,32 @@
         }));
         store.put(payload,IDB_KEY);
       }catch(e){}
+      // Also sync lightweight TEXT-ONLY draft metadata (~0.5 KB/row, ZERO video files!) to Supabase RLS so PC & Phone stay in sync!
+      syncStagedMetadataToSupabase();
+    }
+    let _sbQueueSyncTimer=null;
+    function syncStagedMetadataToSupabase(){
+      if(!supabaseClient||!state.sbConnected||!state.user||!state.stagedClips.length)return;
+      clearTimeout(_sbQueueSyncTimer);
+      _sbQueueSyncTimer=setTimeout(async()=>{
+        try{
+          const rows=state.stagedClips.slice(0,25).map(c=>({
+            id:c.uid,
+            user_id:state.user.id,
+            channel_id:state.liveChannel?.id||'default',
+            video_filename:c.filename,
+            title:(c.title||c.filename).slice(0,200),
+            description:(c.description||'').slice(0,4800),
+            tags:(c.tags||'').slice(0,500),
+            schedule_ist:c.schedule||'',
+            is_short:Boolean(c.isShort),
+            status:c.uploadStatus==='UPLOADED'?'UPLOADED':(c.uploadStatus==='FAILED'?'FAILED':'DRAFT'),
+            youtube_video_id:c.youtubeVideoId||null,
+            last_error:c.error||null
+          }));
+          await supabaseClient.from('upload_queue').upsert(rows);
+        }catch(e){}
+      },1200);
     }
     async function restoreStagedClipsFromIDB(){
       try{
@@ -2046,7 +2072,7 @@
       state.ytAccessToken='';state.ytConnected=false;state.apiKey='';
       clearStagedClipsIDB();
       try{
-        sessionStorage.removeItem(SESS.YT_TOKEN);sessionStorage.removeItem(SESS.API);sessionStorage.removeItem(SESS.MODE);sessionStorage.removeItem(SESS.VIEW);
+        sessionStorage.removeItem(SESS.YT_TOKEN);sessionStorage.removeItem(SESS.API);localStorage.removeItem(SESS.API);sessionStorage.removeItem(SESS.MODE);sessionStorage.removeItem(SESS.VIEW);
         localStorage.removeItem(STORE.QUEUE);localStorage.removeItem(STORE.AUDITS);localStorage.removeItem(STORE.STRATEGY);localStorage.removeItem(STORE.PAYS);localStorage.removeItem(STORE.USERS);
       }catch(e){}
       const gk=document.getElementById('gemini-key-input');if(gk)gk.value='';
@@ -3413,10 +3439,10 @@
     }
     function disconnectGeminiKey(){
       state.apiKey='';geminiEditing=false;_geminiModelCache={key:'',textModels:[],imageModels:[]};
-      try{sessionStorage.removeItem(SESS.API);}catch(e){}
+      try{sessionStorage.removeItem(SESS.API);localStorage.removeItem(SESS.API);}catch(e){}
       const inp=document.getElementById('gemini-key-input');if(inp)inp.value='';
       updateConnectionBadges();
-      showToast('Gemini API key removed from session.','info');
+      showToast('Gemini API key removed from this device.','info');
     }
     async function saveAndTestKey(){
       const k=(document.getElementById('gemini-key-input').value||'').trim();
@@ -3431,16 +3457,17 @@
           return;
         }
         state.apiKey=k;geminiEditing=false;
-        try{sessionStorage.setItem(SESS.API,k);}catch(e){}
+        // Persists strictly on THIS device's browser (NEVER sent to Supabase — keeps zero-knowledge BYOK!)
+        try{sessionStorage.setItem(SESS.API,k);localStorage.setItem(SESS.API,k);}catch(e){}
         const disc=await discoverGeminiModels(k,true);
         const topModel=disc.textModels?.[0]||'Gemini Flash';
         updateConnectionBadges();
-        showToast(`Connected · ${topModel} ✓`,'success');
+        showToast(`Connected · ${topModel} ✓ (Saved on this device)`,'success');
       }catch(e){
         state.apiKey=k;geminiEditing=false;
-        try{sessionStorage.setItem(SESS.API,k);}catch(er){}
+        try{sessionStorage.setItem(SESS.API,k);localStorage.setItem(SESS.API,k);}catch(er){}
         updateConnectionBadges();
-        showToast('Key saved in sessionStorage (network check skipped).','info');
+        showToast('Key saved on this device (network check skipped).','info');
       }finally{
         if(btn){btn.disabled=false;btn.innerHTML='<span>Save</span>';}
       }
