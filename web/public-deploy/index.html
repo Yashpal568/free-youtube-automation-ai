@@ -1743,6 +1743,9 @@
           thumbnailBadge:c.thumbnailBadge||'',
           thumbnailTheme:c.thumbnailTheme||'crimson',
           thumbnailPrompt:c.thumbnailPrompt||'',
+          videoSummary:c.videoSummary||'',
+          analysisMode:c.analysisMode||'',
+          slotReason:c.slotReason||'',
           title:c.title||'',
           titleOptions:Array.isArray(c.titleOptions)?c.titleOptions:[],
           titlePickerOpen:Boolean(c.titlePickerOpen),
@@ -2611,7 +2614,7 @@
             </div>
 
             <div class="flex-1 space-y-2.5 min-w-0">
-              ${c.packaging?`<div class="space-y-2"><div class="h-10 rounded-xl skeleton"></div><div class="h-20 rounded-xl skeleton"></div><div class="h-16 rounded-xl skeleton"></div><div class="text-[10px] font-mono text-accent animate-pulse">AI analyzing video frame &amp; writing SEO...</div></div>`:`
+              ${c.packaging?`<div class="space-y-2"><div class="h-10 rounded-xl skeleton"></div><div class="h-20 rounded-xl skeleton"></div><div class="h-16 rounded-xl skeleton"></div><div class="text-[10px] font-mono text-accent animate-pulse">${escapeHtml(c.packagingStatus||'AI watching video & listening to audio...')}</div></div>`:`
               <!-- Title Box with Locked Green State + Re-Open + Regenerate Icon -->
               <div class="space-y-1.5">
                 <div class="relative">
@@ -2663,6 +2666,7 @@
             <label class="sm:col-span-2 flex items-center justify-center gap-1.5 py-2 rounded-xl card-elevated border border-sub text-[11px] font-medium cursor-pointer select-none"><input type="checkbox" ${c.isShort?'checked':''} onchange="state.stagedClips[${i}].isShort=this.checked;renderPackager()" class="accent-indigo-500"/> Short</label>
           </div>
 
+          ${c.videoSummary?`<div class="text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 leading-snug"><strong class="font-mono uppercase text-[9px] mr-1">${c.analysisMode==='FULL_AV'?'🎧 Full Video+Audio AI':'👁 Multi-Frame AI'}:</strong>${escapeHtml(c.videoSummary)}</div>`:''}
           ${c.slotReason?`<div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-xl px-3 py-1.5 flex items-center gap-1.5"><span>⏰</span><span class="truncate">${escapeHtml(c.slotReason)}</span></div>`:''}
           ${c.uploadStatus==='UPLOADING'||c.progress>0?`<div class="space-y-1"><div class="w-full h-2 bg-zinc-800/50 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:${c.progress}%"></div></div><div class="text-[10px] font-mono text-sec flex justify-between"><span>${c.uploadStatus==='UPLOADED'?'Uploaded &amp; Scheduled':'Uploading to YouTube v3...'}</span><span>${c.progress}%</span></div></div>`:''}
           ${c.youtubeVideoId?`<div class="text-[11px] font-mono text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3 py-1.5 flex items-center justify-between"><span>Scheduled on YouTube</span><a href="https://youtube.com/watch?v=${encodeURIComponent(c.youtubeVideoId)}" target="_blank" rel="noopener noreferrer" class="underline font-bold">${escapeHtml(c.youtubeVideoId)} ↗</a></div>`:''}
@@ -2671,6 +2675,59 @@
       }).join('');
       if(window.lucide?.createIcons)lucide.createIcons();
       scheduleSaveStagedClips();
+    }
+
+    // Real Full Video + Audio Analysis via Official Gemini Files API (zero extra servers!)
+    async function uploadVideoToGeminiFilesApi(file, apiKey, onStatus){
+      const mime = file.type && file.type.startsWith('video/') ? file.type : 'video/mp4';
+      onStatus?.('Uploading video to Gemini for audio + frame analysis...');
+      const startRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: {
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': String(file.size),
+          'X-Goog-Upload-Header-Content-Type': mime,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ file: { display_name: file.name.slice(0, 80) } })
+      });
+      if (!startRes.ok) {
+        let m = ''; try { m = (await startRes.json())?.error?.message || ''; } catch(e){}
+        throw new Error(`Files API start failed (${startRes.status}): ${m.slice(0,90)}`);
+      }
+      const uploadUrl = startRes.headers.get('X-Goog-Upload-URL') || startRes.headers.get('x-goog-upload-url');
+      if (!uploadUrl) throw new Error('Files API did not expose upload URL (CORS).');
+
+      const putRes = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'X-Goog-Upload-Offset': '0',
+          'X-Goog-Upload-Command': 'upload, finalize'
+        },
+        body: file
+      });
+      if (!putRes.ok) throw new Error(`Files API upload failed (${putRes.status}).`);
+      const uploaded = await putRes.json();
+      let fileInfo = uploaded?.file || uploaded;
+      if (!fileInfo?.name || !fileInfo?.uri) throw new Error('Files API returned invalid file metadata.');
+
+      // Poll until Gemini finishes decoding video frames + audio track (state === 'ACTIVE')
+      for (let i = 0; i < 36; i++) {
+        if (fileInfo.state === 'ACTIVE') return fileInfo;
+        if (fileInfo.state === 'FAILED') throw new Error('Gemini failed to process this video file.');
+        onStatus?.(`Gemini watching video & listening to audio (${(i+1)*2}s)...`);
+        await new Promise(r => setTimeout(r, 2500));
+        const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileInfo.name}?key=${encodeURIComponent(apiKey)}`);
+        if (!pollRes.ok) continue;
+        fileInfo = await pollRes.json();
+      }
+      throw new Error('Gemini video processing timed out.');
+    }
+
+    async function deleteGeminiFileSafe(fileName, apiKey){
+      if (!fileName || !apiKey) return;
+      try { await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${encodeURIComponent(apiKey)}`, { method: 'DELETE' }); } catch(e){}
     }
 
     async function generateAllPackages(){
@@ -2684,21 +2741,58 @@
       const total=state.stagedClips.length;
       for(let idx=0;idx<total;idx++){
         const c=state.stagedClips[idx];
-        btn.textContent=`Packaging ${idx+1}/${total} with Gemini...`;
-        c.packaging=true;c.error='';renderPackager();
+        btn.innerHTML=`<span class="animate-spin inline-block">↻</span><span>Analyzing ${idx+1}/${total} (Video + Audio)...</span>`;
+        c.packaging=true;c.packagingStatus='Starting full video + audio analysis...';c.error='';renderPackager();
+        let uploadedGeminiFile=null;
         try{
-          const prompt=`You are a top YouTube CTR & SEO strategist for Indian + global creators.\nCarefully analyze ALL attached video frames (start, middle, end of the video) along with the metadata below to deeply understand what this video is truly about.\nFilename: ${c.filename}\nDraft Title: ${c.title}\nFormat: ${c.isShort?'YouTube Short (9:16 vertical)':'Long-form YouTube Video (16:9)'}\n\nReturn STRICT JSON only (no markdown fences) with these exact keys:\n{\n  "titles": [\n    "Curiosity/question-style viral SEO title 1 (max 82 chars)",\n    "High-CTR Hinglish/English title 2 (max 82 chars)",\n    "Bold claim or number-based title 3 (max 82 chars)",\n    "Relatable problem-solution question title 4 (max 82 chars)",\n    "Direct keyword-rich search SEO title 5 (max 82 chars)"\n  ],\n  "thumbnailHook": "2 to 4 ULTRA PUNCHY UPPERCASE WORDS for thumbnail overlay (e.g. STOP DOING THIS!)",\n  "thumbnailBadge": "1 to 2 word badge (e.g. MUST WATCH, VIRAL TIP, SHOCKING)",\n  "thumbnailTheme": "one of: crimson, gold, electric, emerald",\n  "thumbnailPrompt": "Detailed cinematic image-generation prompt describing the exact subject, emotion, dramatic lighting, bold colors, and high-CTR composition based on what is actually happening in this video — ready for Gemini image generation.",\n  "description": "Well-spaced SEO description using \\n\\n line breaks:\\n- Strong 1-line opening hook\\n\\n- 2-line value summary\\n\\n- 3 short bullet points starting with ✅\\n\\n- Strong CTA (Subscribe, Like & Comment)\\n\\n- 5 relevant hashtags on the last line",\n  "tags": "#tag1 #tag2 #tag3 #tag4 #tag5 #tag6 #tag7 #tag8 #tag9 #tag10 #tag11 #tag12"\n}`;
-          const parts=[{text:prompt}];
-          const framesToSend=(c.analysisFrames&&c.analysisFrames.length)?c.analysisFrames:(c.previewUrl?[c.previewUrl]:[]);
-          for(const fUrl of framesToSend.slice(0,3)){
-            if(fUrl&&fUrl.startsWith('data:image/')){
-              const comma=fUrl.indexOf(',');
-              const mime=fUrl.slice(5,fUrl.indexOf(';'))||'image/jpeg';
-              if(comma>0)parts.push({inlineData:{mimeType:mime,data:fUrl.slice(comma+1)}});
+          const parts=[];
+          let analysisMode='FRAMES';
+
+          // 1) PRIMARY: Upload REAL video (frames + audio speech!) to Gemini Files API (files up to 120 MB in browser)
+          if(c.file && c.file.size <= 120 * 1024 * 1024){
+            try{
+              uploadedGeminiFile = await uploadVideoToGeminiFilesApi(c.file, state.apiKey, (msg)=>{
+                c.packagingStatus = msg;
+                renderPackager();
+              });
+              parts.push({ fileData: { mimeType: uploadedGeminiFile.mimeType || c.file.type || 'video/mp4', fileUri: uploadedGeminiFile.uri } });
+              analysisMode='FULL_AV';
+            }catch(fe){
+              // Fallback smoothly to 6-frame visual analysis if browser/network blocks Files API
+              c.packagingStatus='Using 6-frame visual analysis...';renderPackager();
+              const sixFrames = await extractVideoFrames(c.file, [0.08, 0.24, 0.42, 0.58, 0.74, 0.90]);
+              const framesToUse = sixFrames.length ? sixFrames : (c.analysisFrames?.length ? c.analysisFrames : (c.previewUrl ? [c.previewUrl] : []));
+              for(const fUrl of framesToUse.slice(0,6)){
+                if(fUrl&&fUrl.startsWith('data:image/')){
+                  const comma=fUrl.indexOf(',');
+                  const mime=fUrl.slice(5,fUrl.indexOf(';'))||'image/jpeg';
+                  if(comma>0)parts.push({inlineData:{mimeType:mime,data:fUrl.slice(comma+1)}});
+                }
+              }
+            }
+          } else {
+            const framesToUse=(c.analysisFrames&&c.analysisFrames.length)?c.analysisFrames:(c.previewUrl?[c.previewUrl]:[]);
+            for(const fUrl of framesToUse.slice(0,6)){
+              if(fUrl&&fUrl.startsWith('data:image/')){
+                const comma=fUrl.indexOf(',');
+                const mime=fUrl.slice(5,fUrl.indexOf(';'))||'image/jpeg';
+                if(comma>0)parts.push({inlineData:{mimeType:mime,data:fUrl.slice(comma+1)}});
+              }
             }
           }
+
+          c.packagingStatus = analysisMode==='FULL_AV'
+            ? 'Generating exact titles, SEO & thumbnail from video + audio...'
+            : 'Generating titles, SEO & thumbnail from frames...';
+          renderPackager();
+
+          const prompt=`You are a top YouTube CTR & SEO strategist for Indian + global creators.\n${analysisMode==='FULL_AV'?'You have been given the COMPLETE VIDEO WITH AUDIO. WATCH the scenes and LISTEN carefully to every spoken word (Hindi/Hinglish/English), topic, hook, climax, and onscreen text. Do NOT guess randomly — base EVERY title, description, tag, and thumbnail strictly on what is ACTUALLY said and shown in this video.':'Analyze ALL attached video frames carefully from start to end and base everything on what is actually shown.'}\nFilename: ${c.filename}\nFormat: ${c.isShort?'YouTube Short (9:16 vertical)':'Long-form YouTube Video (16:9)'}\n\nReturn STRICT JSON only (no markdown fences) with these exact keys:\n{\n  "videoSummary": "Crisp 1-2 sentence summary proving exactly what was shown and spoken in this video (in Hinglish/English).",\n  "titles": [\n    "Curiosity/question-style viral SEO title 1 based on the actual video topic (max 82 chars)",\n    "High-CTR Hinglish/English title 2 matching what is spoken (max 82 chars)",\n    "Bold claim or number-based title 3 (max 82 chars)",\n    "Relatable problem-solution question title 4 (max 82 chars)",\n    "Direct keyword-rich search SEO title 5 (max 82 chars)"\n  ],\n  "thumbnailHook": "2 to 4 ULTRA PUNCHY UPPERCASE WORDS summarizing the exact video hook (e.g. STOP DOING THIS!)",\n  "thumbnailBadge": "1 to 2 word badge (e.g. MUST WATCH, VIRAL TIP, SHOCKING)",\n  "thumbnailTheme": "one of: crimson, gold, electric, emerald",\n  "thumbnailPrompt": "Detailed cinematic image-generation prompt describing the exact subject, emotion, scene, dramatic lighting, bold colors, and high-CTR composition based on what ACTUALLY happened in this video.",\n  "description": "Well-spaced SEO description using \\n\\n line breaks:\\n- Strong 1-line opening hook matching the spoken topic\\n\\n- 2-line value summary of what viewers learn\\n\\n- 3 short bullet points starting with ✅\\n\\n- Strong CTA (Subscribe, Like & Comment)\\n\\n- 5 relevant hashtags on the last line",\n  "tags": "#tag1 #tag2 #tag3 #tag4 #tag5 #tag6 #tag7 #tag8 #tag9 #tag10 #tag11 #tag12"\n}`;
+          parts.unshift({text:prompt});
+
           const {text}=await callGeminiWithFallback(state.apiKey,parts,true);
           const parsed=extractJsonObject(text);
+          c.analysisMode=analysisMode;
+          c.videoSummary=String(parsed.videoSummary||'').trim().slice(0,260);
           const opts=Array.isArray(parsed.titles)?parsed.titles.map(t=>String(t||'').trim().slice(0,95)).filter(Boolean).slice(0,5):[];
           if(opts.length){c.titleOptions=opts;c.title=opts[0];c.titlePickerOpen=true;c.titleLocked=false;c.titleFlashingIdx=-1;}
           else if(parsed.title){c.title=String(parsed.title).trim().slice(0,95);c.titleOptions=[c.title];c.titlePickerOpen=false;c.titleLocked=true;}
@@ -2712,9 +2806,8 @@
           c.thumbnailBadge=String(parsed.thumbnailBadge||'MUST WATCH').trim().slice(0,18);
           c.thumbnailTheme=THUMB_THEMES[parsed.thumbnailTheme]?parsed.thumbnailTheme:'crimson';
           c.thumbnailPrompt=String(parsed.thumbnailPrompt||'').trim().slice(0,700);
-          // Generate REAL thumbnail image directly via Gemini API (auto-fallback to Studio CTR canvas if free-tier key lacks image quota)
           if(c.thumbSource!=='CUSTOM'){
-            c.thumbBusy=true;renderPackager();
+            c.thumbBusy=true;c.packagingStatus='Generating custom AI thumbnail...';renderPackager();
             const imgRes=await generateGeminiAiThumbnail(c,state.apiKey);
             if(!imgRes.ok){
               await renderHighCtrThumbnail(c,c.thumbnailTheme);
@@ -2729,9 +2822,9 @@
           c.error=err?.message||'Gemini packaging failed. Check API key & retry.';
           failCount++;
         }finally{
-          c.packaging=false;renderPackager();
+          if(uploadedGeminiFile?.name)deleteGeminiFileSafe(uploadedGeminiFile.name,state.apiKey);
+          c.packaging=false;c.packagingStatus='';renderPackager();
         }
-        // Polite delay between videos on bulk batches to avoid free-tier 429 burst limits
         if(idx<total-1)await new Promise(r=>setTimeout(r,1200));
       }
       state.isPackaging=false;btn.disabled=false;btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Create Title, Thumbnail &amp; SEO</span>';if(window.lucide?.createIcons)lucide.createIcons();
