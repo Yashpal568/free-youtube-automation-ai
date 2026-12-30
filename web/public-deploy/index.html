@@ -4890,6 +4890,7 @@
           cw.innerHTML = '<div class="py-8 text-center text-mut space-y-3"><div>Your YouTube session expired. Reconnect in Settings to view live stats &amp; comments.</div><button type="button" onclick="navigate(\'vault\')" class="px-4 py-2 rounded-xl btn-accent text-xs font-semibold">Reconnect YouTube</button></div>';
           return;
         }
+        let isUnpublished = String(currentDetailItem.status || '').toUpperCase() === 'SCHEDULED';
         if (vr.ok) {
           const v = (await vr.json()).items?.[0];
           if (v) {
@@ -4900,12 +4901,22 @@
             currentDetailItem.viewsNum = Number(v.statistics?.viewCount || 0);
             currentDetailItem.likesNum = Number(v.statistics?.likeCount || 0);
             currentDetailItem.commentsNum = Number(v.statistics?.commentCount || 0);
+            const priv = String(v.status?.privacyStatus || '').toLowerCase();
+            if (priv === 'private' || priv === 'unlisted' && v.status?.publishAt) isUnpublished = true;
+            else if (priv === 'public') isUnpublished = false;
             renderVideoDetailView(currentDetailItem);
           }
         }
+        // Scheduled / private videos always return 403 from YouTube commentThreads API — skip cleanly!
+        if (isUnpublished) {
+          cw.innerHTML = '<div class="py-8 text-center space-y-1.5"><div class="text-xs font-semibold text-sec">Comments unlock after publish</div><div class="text-[11px] text-mut">This video is currently scheduled/private on YouTube. Live comments &amp; replies appear once it goes public.</div></div>';
+          return;
+        }
         const cr = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&videoId=${encodeURIComponent(ytId)}&maxResults=25`, { headers });
         if (!cr.ok) {
-          cw.innerHTML = `<div class="py-8 text-center text-mut">Could not load comments (HTTP ${cr.status}). Comments may be disabled or token needs <code class="font-mono text-accent">youtube.force-ssl</code> scope.</div>`;
+          cw.innerHTML = cr.status === 403
+            ? '<div class="py-8 text-center text-mut">Comments are disabled on this video or unlock once it is public on YouTube.</div>'
+            : `<div class="py-8 text-center text-mut">Could not load comments (HTTP ${cr.status}).</div>`;
           return;
         }
         const threads = (await cr.json()).items || [];
