@@ -8,6 +8,23 @@
   <meta name="keywords" content="youtube automation, google youtube automation, gemini video creation, claude youtube automation, ai youtube shorts scheduler, free youtube automation tool india, byok gemini youtube bot, faceless youtube video creation, youtube data api v3 scheduler, multi tenant youtube saas, 99 rs youtube automation" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#10b981" />
+  <script>
+    // Zero-flash synchronous restore before body paints (fixes marketing screen flash on pull-to-refresh!)
+    try {
+      var _t = localStorage.getItem('cp6_theme');
+      if (_t === 'light') document.documentElement.classList.remove('dark');
+      else if (_t === 'dark') document.documentElement.classList.add('dark');
+      var _m = sessionStorage.getItem('cp6_mode');
+      if (_m === 'app' || window.location.hash.indexOf('access_token=') !== -1) {
+        document.documentElement.classList.add('cp-boot-app');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* Immediately hide marketing landing page & show dashboard at 0ms when refreshing inside dashboard */
+    html.cp-boot-app #mode-marketing { display: none !important; }
+    html.cp-boot-app #mode-app { display: block !important; }
+  </style>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="canonical" href="https://creatorpilot.quantumesh.in/" />
 
@@ -1752,12 +1769,13 @@
     function openModal(id){const m=document.getElementById(id);m.classList.remove('hidden');m.classList.add('flex');if(window.lucide)lucide.createIcons();}
     function closeModal(id){const m=document.getElementById(id);m.classList.add('hidden');m.classList.remove('flex');}
 
-    function switchMode(m){
-      if(m==='app' && !state.user){openAuthModal('login');showToast('Please log in to access your Creator Dashboard.','info');return;}
+    function switchMode(m, skipScroll=false){
+      if(m==='app' && !state.user){document.documentElement.classList.remove('cp-boot-app');openAuthModal('login');showToast('Please log in to access your Creator Dashboard.','info');return;}
       state.mode=m;
+      document.documentElement.classList.remove('cp-boot-app');
       try{sessionStorage.setItem(SESS.MODE,m);}catch(e){}
       ['marketing','app'].forEach(k=>document.getElementById(`mode-${k}`).classList.toggle('hidden',m!==k));
-      window.scrollTo({top:0,behavior:'smooth'});
+      if(!skipScroll)window.scrollTo({top:0,behavior:'smooth'});
       if(m==='app')navigate(state.activeView||'schedule');
       if(window.lucide)lucide.createIcons();
     }
@@ -1854,15 +1872,19 @@
           if(fromOAuth){
             try{history.replaceState(null,'',window.location.pathname);}catch(e){}
             state.activeView='schedule';
-            switchMode('app');
+            switchMode('app',true);
           }else if(savedMode!=='marketing'){
             state.activeView=savedView;
-            switchMode('app');
+            switchMode('app',true);
+          }else{
+            document.documentElement.classList.remove('cp-boot-app');
           }
+        }else{
+          document.documentElement.classList.remove('cp-boot-app');
         }
         updateConnectionBadges();renderAll();
         if(!silent)showToast('Workspace connected securely!','success');
-      }catch(e){state.sbConnected=false;updateConnectionBadges();}
+      }catch(e){document.documentElement.classList.remove('cp-boot-app');state.sbConnected=false;updateConnectionBadges();}
     }
 
     async function loadTenantDataFromSupabase(){
