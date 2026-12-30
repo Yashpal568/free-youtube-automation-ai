@@ -1584,20 +1584,131 @@
             </div>
           </section>
 
-          <!-- VIEW 3: LIVE ANALYTICS & SELF-ADAPTING AUDIT -->
-          <section id="view-analytics" class="view-section hidden space-y-6 animate-fade-up">
-            <div class="card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-              <div><h2 class="font-display font-extrabold text-xl tracking-tight">Live YouTube Audit → Auto-Adapted Strategy</h2><p class="text-xs text-sec mt-1">Fetches real video performance from YouTube Data API v3, runs BYOK Gemini 2.5 Flash audit, and updates your winning IST slot.</p></div>
-              <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-                <div class="flex p-1 rounded-xl card-elevated text-[11px] w-full sm:w-auto justify-center">
-                  <button id="chart-type-bar" type="button" onclick="setChartType('bar')" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-semibold btn-accent">Bar</button>
-                  <button id="chart-type-line" type="button" onclick="setChartType('line')" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-medium text-sec">Line</button>
+          <!-- VIEW 3: YOUTUBE STUDIO-GRADE REAL-TIME ANALYTICS COMMAND CENTER -->
+          <section id="view-analytics" class="view-section hidden space-y-5 animate-fade-up">
+            <!-- Header Bar: Channel Title + Date Range Pills + Sync + AI Audit -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <h2 class="font-display font-bold text-2xl sm:text-[26px] tracking-tight leading-tight">Channel Analytics</h2>
+                <p class="text-[12.5px] text-sec">Real-time performance data from YouTube Data API v3 for <strong id="an-channel-name" class="text-primary font-semibold">your channel</strong>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Range Selector (YT Studio style) -->
+                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-sub text-[11px] font-semibold">
+                  <button type="button" onclick="setAnalyticsRange(7)" data-arange="7" class="an-range-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary">7d</button>
+                  <button type="button" onclick="setAnalyticsRange(28)" data-arange="28" class="an-range-btn px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-[#171a26] text-primary shadow-sm border border-sub">28d</button>
+                  <button type="button" onclick="setAnalyticsRange(90)" data-arange="90" class="an-range-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary">90d</button>
+                  <button type="button" onclick="setAnalyticsRange(0)" data-arange="0" class="an-range-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary">All</button>
                 </div>
-                <button id="btn-run-audit" type="button" onclick="runRealYouTubeAudit()" class="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-xl btn-accent text-xs font-semibold">Run Live AI Audit</button>
+                <button type="button" onclick="syncAllRealTimeData()" class="h-9 px-3.5 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync</span>
+                </button>
+                <button id="btn-run-audit" type="button" onclick="runRealYouTubeAudit()" class="h-9 px-4 rounded-xl btn-accent text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Run AI Audit</span>
+                </button>
               </div>
             </div>
-            <div class="card rounded-2xl p-6"><div id="chart-empty-state" class="py-12 text-center text-xs text-sec">Connect YouTube OAuth in Settings to plot your real video views.</div><div id="chart-canvas-wrap" class="hidden relative h-72 w-full"><canvas id="analyticsChart"></canvas></div></div>
-            <div id="audit-reports-list" class="space-y-3"></div>
+
+            <!-- Main YT Studio 2-Column Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <!-- Left 8 Cols: Metric Tabs + Interactive Chart -->
+              <div class="lg:col-span-8 card rounded-3xl overflow-hidden flex flex-col">
+                <!-- 4 Clickable YT Studio Metric Tabs -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-sub bg-slate-50/70 dark:bg-white/[0.02]">
+                  <button type="button" onclick="setAnalyticsMetric('views')" data-ametric="views" class="an-metric-tab p-4 text-left border-b-2 transition-all border-indigo-500 bg-white dark:bg-white/[0.04]">
+                    <div class="text-[11px] font-medium text-sec">Views</div>
+                    <div id="an-kpi-views" class="font-display text-xl sm:text-2xl font-bold tracking-tight tabular-nums mt-1">0</div>
+                    <div class="text-[10px] text-mut mt-0.5">Selected range</div>
+                  </button>
+                  <button type="button" onclick="setAnalyticsMetric('likes')" data-ametric="likes" class="an-metric-tab p-4 text-left border-b-2 transition-all border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]">
+                    <div class="text-[11px] font-medium text-sec">Likes</div>
+                    <div id="an-kpi-likes" class="font-display text-xl sm:text-2xl font-bold tracking-tight tabular-nums mt-1">0</div>
+                    <div class="text-[10px] text-mut mt-0.5">Total likes</div>
+                  </button>
+                  <button type="button" onclick="setAnalyticsMetric('comments')" data-ametric="comments" class="an-metric-tab p-4 text-left border-b-2 transition-all border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]">
+                    <div class="text-[11px] font-medium text-sec">Comments</div>
+                    <div id="an-kpi-comments" class="font-display text-xl sm:text-2xl font-bold tracking-tight tabular-nums mt-1">0</div>
+                    <div class="text-[10px] text-mut mt-0.5">Viewer replies</div>
+                  </button>
+                  <button type="button" onclick="setAnalyticsMetric('engagement')" data-ametric="engagement" class="an-metric-tab p-4 text-left border-b-2 transition-all border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]">
+                    <div class="text-[11px] font-medium text-sec">Engagement</div>
+                    <div id="an-kpi-engagement" class="font-display text-xl sm:text-2xl font-bold tracking-tight tabular-nums mt-1">0%</div>
+                    <div class="text-[10px] text-mut mt-0.5">(Likes+Comm)/Views</div>
+                  </button>
+                </div>
+
+                <!-- Chart Toolbar + Canvas -->
+                <div class="p-5 sm:p-6 space-y-4 flex-1 flex flex-col">
+                  <div class="flex items-center justify-between gap-2">
+                    <div id="an-chart-subtitle" class="text-xs font-semibold text-sec">Video Views Breakdown</div>
+                    <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-sub text-[11px]">
+                      <button id="chart-type-bar" type="button" onclick="setChartType('bar')" class="px-3 py-1 rounded-lg font-semibold btn-accent">Bar</button>
+                      <button id="chart-type-line" type="button" onclick="setChartType('line')" class="px-3 py-1 rounded-lg font-medium text-sec">Line</button>
+                    </div>
+                  </div>
+                  <div id="chart-empty-state" class="flex-1 min-h-[260px] flex flex-col items-center justify-center gap-3 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></div>
+                    <div class="space-y-1">
+                      <div class="text-sm font-semibold">No live analytics yet</div>
+                      <p class="text-xs text-mut max-w-xs">Authorize YouTube in Settings &amp; click Sync to stream your real channel metrics.</p>
+                    </div>
+                    <button type="button" onclick="navigate('vault')" class="px-4 py-2 rounded-xl card-elevated hover-subtle border border-sub text-xs font-semibold">Connect YouTube →</button>
+                  </div>
+                  <div id="chart-canvas-wrap" class="hidden relative h-72 w-full"><canvas id="analyticsChart"></canvas></div>
+                </div>
+              </div>
+
+              <!-- Right 4 Cols: Realtime Side Panel (Signature YT Studio Card!) -->
+              <div class="lg:col-span-4 space-y-4 flex flex-col">
+                <div class="card rounded-3xl p-5 sm:p-6 space-y-4 flex-1">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="cp-live-dot"></span>
+                      <span class="font-display font-bold text-sm tracking-tight">Realtime</span>
+                    </div>
+                    <span class="text-[10.5px] font-medium text-mut">YouTube v3 Live</span>
+                  </div>
+
+                  <div class="space-y-3 pt-1">
+                    <div class="p-3.5 rounded-2xl card-elevated border border-sub space-y-0.5">
+                      <div class="text-[11px] font-medium text-mut">Subscribers</div>
+                      <div id="an-rt-subs" class="font-display text-2xl font-bold tracking-tight tabular-nums">—</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div class="p-3.5 rounded-2xl card-elevated border border-sub space-y-0.5">
+                        <div class="text-[11px] font-medium text-mut">Lifetime Views</div>
+                        <div id="an-rt-views" class="font-display text-lg font-bold tracking-tight tabular-nums">—</div>
+                      </div>
+                      <div class="p-3.5 rounded-2xl card-elevated border border-sub space-y-0.5">
+                        <div class="text-[11px] font-medium text-mut">Total Videos</div>
+                        <div id="an-rt-videos" class="font-display text-lg font-bold tracking-tight tabular-nums">—</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Latest Video Performance Snapshot -->
+                  <div class="pt-3 border-t border-sub space-y-2.5">
+                    <div class="text-[11px] font-semibold text-mut tracking-wide">Latest Published Video</div>
+                    <div id="an-latest-video" class="text-xs text-mut">Sync YouTube to view latest video stats.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Content Leaderboard Table (Clickable rows -> Video Details!) -->
+            <div class="card rounded-3xl overflow-hidden">
+              <div class="px-5 sm:px-6 py-4 border-b border-sub flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-base tracking-tight">Top Content</h3>
+                  <p class="text-[11.5px] text-mut">Click any video to open full details, analytics &amp; comments.</p>
+                </div>
+                <span id="an-top-count" class="px-2.5 py-0.5 rounded-full card-elevated border border-sub text-[10.5px] font-semibold text-sec tabular-nums">0 videos</span>
+              </div>
+              <div id="an-top-content-wrap" class="divide-y divide-[var(--border-subtle)]"></div>
+            </div>
+
+            <!-- Saved AI Strategy Audits -->
+            <div id="audit-reports-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </section>
 
           <!-- VIEW 4: SETTINGS & SETUP GUIDE (ZERO INTERNAL SUPABASE KEYS EXPOSED) -->
@@ -2497,11 +2608,16 @@
         state.ytConnected=true;
         saveConnectedChannelMetaToSupabase();
         if(state.liveChannel.uploads){
-          const pl=await(await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=12&playlistId=${encodeURIComponent(state.liveChannel.uploads)}`,{headers})).json();
+          const pl=await(await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=25&playlistId=${encodeURIComponent(state.liveChannel.uploads)}`,{headers})).json();
           const ids=(pl.items||[]).map(i=>i.contentDetails?.videoId).filter(Boolean);
           if(ids.length){
             const vd=await(await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,status&id=${encodeURIComponent(ids.join(','))}`,{headers})).json();
-            state.liveVideos=(vd.items||[]).map(v=>({id:v.id,title:v.snippet.title,thumbUrl:v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.default?.url||'',schedule:(v.status?.publishAt||v.snippet.publishedAt||'').replace('T',' ').slice(0,16),publishedAtIso:v.status?.publishAt||v.snippet.publishedAt||'',status:v.status?.privacyStatus==='private'&&v.status?.publishAt?'SCHEDULED':'PUBLISHED',viewsNum:Number(v.statistics?.viewCount||0),views:`${Number(v.statistics?.viewCount||0).toLocaleString()} views`}));
+            state.liveVideos=(vd.items||[]).map(v=>{
+              const vn=Number(v.statistics?.viewCount||0);
+              const ln=Number(v.statistics?.likeCount||0);
+              const cn=Number(v.statistics?.commentCount||0);
+              return {id:v.id,title:v.snippet.title,description:v.snippet.description||'',tags:v.snippet.tags||[],thumbUrl:v.snippet.thumbnails?.high?.url||v.snippet.thumbnails?.medium?.url||v.snippet.thumbnails?.default?.url||'',schedule:(v.status?.publishAt||v.snippet.publishedAt||'').replace('T',' ').slice(0,16),publishedAtIso:v.status?.publishAt||v.snippet.publishedAt||'',status:v.status?.privacyStatus==='private'&&v.status?.publishAt?'SCHEDULED':'PUBLISHED',viewsNum:vn,likesNum:ln,commentsNum:cn,views:`${vn.toLocaleString()} views`};
+            });
           }
         }
         updateConnectionBadges();renderAll();
@@ -3877,12 +3993,175 @@
       document.getElementById('chart-type-line').className=t==='line'?'px-3 py-1 rounded-lg font-semibold btn-accent':'px-3 py-1 rounded-lg font-medium text-sec';
       renderLiveChart();
     }
+    state.analyticsRange = 28;
+    state.analyticsMetric = 'views';
+
+    function setAnalyticsRange(days){
+      state.analyticsRange = Number(days) || 0;
+      document.querySelectorAll('.an-range-btn').forEach(b => {
+        const active = Number(b.dataset.arange) === state.analyticsRange;
+        b.className = active
+          ? 'an-range-btn px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-[#171a26] text-primary shadow-sm border border-sub'
+          : 'an-range-btn px-3 py-1.5 rounded-lg transition-all text-sec hover:text-primary border border-transparent';
+      });
+      renderLiveChart();
+    }
+
+    function setAnalyticsMetric(metric){
+      state.analyticsMetric = metric || 'views';
+      const activeBorder = { views:'border-indigo-500', likes:'border-rose-500', comments:'border-sky-500', engagement:'border-emerald-500' };
+      document.querySelectorAll('.an-metric-tab').forEach(b => {
+        const m = b.dataset.ametric;
+        const active = m === state.analyticsMetric;
+        b.className = active
+          ? `an-metric-tab p-4 text-left border-b-2 transition-all ${activeBorder[m]||'border-indigo-500'} bg-white dark:bg-white/[0.04]`
+          : 'an-metric-tab p-4 text-left border-b-2 transition-all border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]';
+      });
+      renderLiveChart();
+    }
+
     function renderLiveChart(){
+      const chNameEl=document.getElementById('an-channel-name');
+      if(chNameEl)chNameEl.textContent=state.liveChannel?.title||'your channel';
+      const rtSubs=document.getElementById('an-rt-subs');
+      const rtViews=document.getElementById('an-rt-views');
+      const rtVids=document.getElementById('an-rt-videos');
+      if(rtSubs)rtSubs.textContent=state.liveChannel?Number(state.liveChannel.subscribers||0).toLocaleString():'—';
+      if(rtViews)rtViews.textContent=state.liveChannel?Number(state.liveChannel.views||0).toLocaleString():'—';
+      if(rtVids)rtVids.textContent=state.liveChannel?Number(state.liveChannel.videoCount||0).toLocaleString():'—';
+
       const e=document.getElementById('chart-empty-state'),w=document.getElementById('chart-canvas-wrap');
-      if(!state.liveVideos.length){e.classList.remove('hidden');w.classList.add('hidden');return;}
-      e.classList.add('hidden');w.classList.remove('hidden');
+      const topWrap=document.getElementById('an-top-content-wrap');
+      const topCount=document.getElementById('an-top-count');
+      const latestWrap=document.getElementById('an-latest-video');
+
+      if(!state.liveVideos.length){
+        if(e)e.classList.remove('hidden');
+        if(w)w.classList.add('hidden');
+        if(topCount)topCount.textContent='0 videos';
+        if(topWrap)topWrap.innerHTML=`<div class="p-8 text-center text-xs text-mut">No live YouTube videos loaded yet. Connect YouTube in Settings &amp; click Sync.</div>`;
+        if(latestWrap)latestWrap.innerHTML=`<div class="text-xs text-mut">Sync YouTube to view latest video stats.</div>`;
+        ['an-kpi-views','an-kpi-likes','an-kpi-comments'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='0';});
+        const engEl=document.getElementById('an-kpi-engagement');if(engEl)engEl.textContent='0%';
+        return;
+      }
+
+      // Filter by selected range (0 = All)
+      const rangeDays=Number(state.analyticsRange||0);
+      const cutoff=rangeDays>0?(Date.now()-rangeDays*86400000):0;
+      let vids=state.liveVideos.filter(v=>{
+        if(!cutoff)return true;
+        const ts=new Date(v.publishedAtIso||v.schedule||'').getTime();
+        return isNaN(ts)?true:ts>=cutoff;
+      });
+      if(!vids.length)vids=state.liveVideos.slice();
+
+      const totalViews=vids.reduce((a,v)=>a+Number(v.viewsNum||0),0);
+      const totalLikes=vids.reduce((a,v)=>a+Number(v.likesNum||0),0);
+      const totalComments=vids.reduce((a,v)=>a+Number(v.commentsNum||0),0);
+      const engRate=totalViews>0?(((totalLikes+totalComments)/totalViews)*100).toFixed(1):'0.0';
+
+      const kV=document.getElementById('an-kpi-views');if(kV)kV.textContent=totalViews.toLocaleString();
+      const kL=document.getElementById('an-kpi-likes');if(kL)kL.textContent=totalLikes.toLocaleString();
+      const kC=document.getElementById('an-kpi-comments');if(kC)kC.textContent=totalComments.toLocaleString();
+      const kE=document.getElementById('an-kpi-engagement');if(kE)kE.textContent=`${engRate}%`;
+
+      // Latest Video Snapshot card
+      const latest=state.liveVideos.find(v=>v.status==='PUBLISHED')||state.liveVideos[0];
+      if(latest&&latestWrap){
+        latestWrap.innerHTML=`<button type="button" onclick="openVideoDetail('${escapeHtml(latest.id)}')" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl card-elevated hover-subtle border border-sub transition group">
+          <div class="w-16 h-11 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-sub">${latest.thumbUrl?`<img src="${escapeHtml(latest.thumbUrl)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition"/>`:''}</div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-[11.5px] font-semibold leading-snug line-clamp-2 group-hover:text-indigo-500 transition">${escapeHtml(latest.title)}</div>
+            <div class="flex items-center gap-2.5 text-[10px] text-mut tabular-nums">
+              <span>${Number(latest.viewsNum||0).toLocaleString()} views</span>
+              <span>${Number(latest.likesNum||0).toLocaleString()} likes</span>
+              <span>${Number(latest.commentsNum||0).toLocaleString()} comm</span>
+            </div>
+          </div>
+        </button>`;
+      }
+
+      // Top Content Leaderboard Table
+      const ranked=[...vids].sort((a,b)=>(b.viewsNum||0)-(a.viewsNum||0));
+      const maxViews=Math.max(1,...ranked.map(v=>v.viewsNum||0));
+      if(topCount)topCount.textContent=`${ranked.length} video${ranked.length>1?'s':''}`;
+      if(topWrap){
+        topWrap.innerHTML=ranked.slice(0,12).map((v,idx)=>{
+          const pct=Math.round(((v.viewsNum||0)/maxViews)*100);
+          const eng=v.viewsNum>0?((((v.likesNum||0)+(v.commentsNum||0))/v.viewsNum)*100).toFixed(1):'0.0';
+          return `<button type="button" onclick="openVideoDetail('${escapeHtml(v.id)}')" class="w-full text-left px-5 sm:px-6 py-3.5 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition flex flex-col sm:flex-row sm:items-center gap-3 group">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <span class="w-5 text-xs font-bold text-mut tabular-nums shrink-0">#${idx+1}</span>
+              <div class="w-16 h-10 rounded-lg overflow-hidden bg-slate-900 border border-sub shrink-0">${v.thumbUrl?`<img src="${escapeHtml(v.thumbUrl)}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition"/>`:''}</div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="text-xs sm:text-[13px] font-semibold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition">${escapeHtml(v.title)}</div>
+                <div class="w-full max-w-[200px] h-1 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${pct}%"></div></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-3 sm:gap-5 text-right shrink-0 pl-8 sm:pl-0 tabular-nums text-xs">
+              <div><div class="font-semibold">${Number(v.viewsNum||0).toLocaleString()}</div><div class="text-[9.5px] text-mut">Views</div></div>
+              <div><div class="font-semibold">${Number(v.likesNum||0).toLocaleString()}</div><div class="text-[9.5px] text-mut">Likes</div></div>
+              <div><div class="font-semibold">${Number(v.commentsNum||0).toLocaleString()}</div><div class="text-[9.5px] text-mut">Comm</div></div>
+              <div><div class="font-semibold text-emerald-600 dark:text-emerald-400">${eng}%</div><div class="text-[9.5px] text-mut">Eng.</div></div>
+            </div>
+          </button>`;
+        }).join('');
+      }
+
+      // Render Interactive Chart.js Canvas
+      if(e)e.classList.add('hidden');
+      if(w)w.classList.remove('hidden');
+      const metric=state.analyticsMetric||'views';
+      const meta={
+        views:{label:'Views',color:'#6366f1',bg:'rgba(99,102,241,0.18)',sub:`Views across ${vids.length} video(s)`},
+        likes:{label:'Likes',color:'#e11d48',bg:'rgba(225,29,72,0.18)',sub:`Likes across ${vids.length} video(s)`},
+        comments:{label:'Comments',color:'#0ea5e9',bg:'rgba(14,165,233,0.18)',sub:`Comments across ${vids.length} video(s)`},
+        engagement:{label:'Engagement %',color:'#10b981',bg:'rgba(16,185,129,0.18)',sub:`Engagement rate (%) per video`}
+      }[metric]||{label:'Views',color:'#6366f1',bg:'rgba(99,102,241,0.18)',sub:'Video Views'};
+      const subEl=document.getElementById('an-chart-subtitle');if(subEl)subEl.textContent=meta.sub;
+
+      const chartVids=vids.slice(0,12).reverse();
+      const series=chartVids.map(v=>{
+        if(metric==='likes')return Number(v.likesNum||0);
+        if(metric==='comments')return Number(v.commentsNum||0);
+        if(metric==='engagement')return v.viewsNum>0?Number((((v.likesNum||0)+(v.commentsNum||0))/v.viewsNum*100).toFixed(2)):0;
+        return Number(v.viewsNum||0);
+      });
+      const isDark=document.documentElement.classList.contains('dark');
+      const tickColor=isDark?'rgba(226,232,240,0.6)':'rgba(15,23,42,0.55)';
+      const gridColor=isDark?'rgba(255,255,255,0.06)':'rgba(15,23,42,0.06)';
       if(analyticsChartInst)analyticsChartInst.destroy();
-      analyticsChartInst=new Chart(document.getElementById('analyticsChart').getContext('2d'),{type:state.chartType,data:{labels:state.liveVideos.slice(0,10).map(v=>v.title.slice(0,18)+(v.title.length>18?'…':'')),datasets:[{label:'Views',data:state.liveVideos.slice(0,10).map(v=>v.viewsNum),backgroundColor:state.chartType==='bar'?'#10b981':'rgba(16,185,129,0.2)',borderColor:'#10b981',borderWidth:2,tension:0.35,fill:state.chartType==='line',borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+      analyticsChartInst=new Chart(document.getElementById('analyticsChart').getContext('2d'),{
+        type:state.chartType,
+        data:{
+          labels:chartVids.map(v=>v.title.slice(0,16)+(v.title.length>16?'…':'')),
+          datasets:[{
+            label:meta.label,
+            data:series,
+            backgroundColor:state.chartType==='bar'?meta.color:meta.bg,
+            borderColor:meta.color,
+            borderWidth:2.2,
+            tension:0.38,
+            fill:state.chartType==='line',
+            borderRadius:8,
+            pointRadius:3.5,
+            pointHoverRadius:6,
+            pointBackgroundColor:meta.color
+          }]
+        },
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          interaction:{mode:'index',intersect:false},
+          plugins:{legend:{display:false},tooltip:{backgroundColor:isDark?'#111320':'#0f172a',padding:10,cornerRadius:10,titleFont:{family:'Inter',size:12,weight:'600'},bodyFont:{family:'Inter',size:12}}},
+          scales:{
+            x:{grid:{display:false},ticks:{color:tickColor,font:{family:'Inter',size:10.5}}},
+            y:{beginAtZero:true,grid:{color:gridColor},ticks:{color:tickColor,font:{family:'Inter',size:10.5}}}
+          }
+        }
+      });
+      if(window.lucide?.createIcons)lucide.createIcons();
     }
 
     const PRO_MODULES = [
