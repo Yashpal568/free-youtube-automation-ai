@@ -1294,42 +1294,74 @@
                 </div>
               </div>
 
-              <!-- 3-Step Visual Progress Stepper -->
+              <!-- Interactive 3-Section Stepper (Saves Gemini Quota: SEO first, Thumbnails optional, then Schedule!) -->
               <div class="grid grid-cols-3 gap-2 text-[10px] sm:text-[11px] font-semibold">
-                <div id="step-chip-1" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400">
-                  <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center shrink-0">✓</span>
-                  <span class="truncate">1. Added (<span id="batch-count-pill">0</span>)</span>
-                </div>
-                <div id="step-chip-2" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec">
-                  <span class="w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[9px] flex items-center justify-center shrink-0">2</span>
-                  <span class="truncate">2. AI Ready (<span id="batch-ai-pill">0</span>)</span>
-                </div>
-                <div id="step-chip-3" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec">
+                <button type="button" id="step-chip-1" onclick="setBulkStep(1)" class="flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left">
+                  <span class="w-4 h-4 rounded-full bg-indigo-500 text-white text-[9px] flex items-center justify-center shrink-0">1</span>
+                  <span class="truncate">Titles &amp; SEO (<span id="batch-ai-pill">0</span>/<span id="batch-count-pill">0</span>)</span>
+                </button>
+                <button type="button" id="step-chip-2" onclick="setBulkStep(2)" class="flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left">
+                  <span class="w-4 h-4 rounded-full bg-violet-500/20 text-violet-600 dark:text-violet-300 text-[9px] flex items-center justify-center shrink-0">2</span>
+                  <span class="truncate">Thumbnails (<span id="batch-thumb-pill">0</span>)</span>
+                </button>
+                <button type="button" id="step-chip-3" onclick="setBulkStep(3)" class="flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left">
                   <span class="w-4 h-4 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[9px] flex items-center justify-center shrink-0">3</span>
-                  <span class="truncate">3. Live (<span id="batch-up-pill">0</span>)</span>
+                  <span class="truncate">Upload (<span id="batch-up-pill">0</span>)</span>
+                </button>
+              </div>
+
+              <!-- SECTION 1 PANEL: Titles, Description & Tags (Low Quota — No Image Calls!) -->
+              <div id="bulk-panel-1" class="space-y-2.5">
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button id="btn-gen-packages" type="button" onclick="generateAllPackages()" class="flex-1 min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-ai text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+                    <span>Create Titles, Description &amp; Tags</span>
+                  </button>
+                  <button type="button" onclick="setBulkStep(2)" class="min-h-[46px] px-4 py-2.5 rounded-2xl card-elevated hover-subtle border border-sub text-xs font-semibold text-primary flex items-center justify-center gap-1.5 shrink-0">
+                    <span>Next: Thumbnails</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <p class="text-[11px] text-mut">Low Gemini quota mode: analyzes full video + audio for titles, description &amp; tags ONLY — thumbnails are handled separately in Step 2.</p>
+              </div>
+
+              <!-- SECTION 2 PANEL: Thumbnails (Your Choice — AI, Free Studio CTR, or Custom Upload!) -->
+              <div id="bulk-panel-2" class="hidden space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button id="btn-gen-ai-thumbs" type="button" onclick="generateAllAiThumbnails()" class="min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-ai text-xs font-semibold flex items-center justify-center gap-2">
+                    <i data-lucide="image-plus" class="w-4 h-4 shrink-0"></i>
+                    <span>Generate AI Thumbnails (Uses Quota)</span>
+                  </button>
+                  <button type="button" onclick="generateAllStudioThumbs()" class="min-h-[46px] px-4 py-2.5 rounded-2xl btn-accent text-xs font-semibold flex items-center justify-center gap-2">
+                    <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i>
+                    <span>Free Studio CTR Thumbs (₹0 Quota)</span>
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                  <span class="text-mut">Or tap <strong>+ Add Thumbnail By Yourself</strong> on any video card below.</span>
+                  <button type="button" onclick="setBulkStep(3)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl card-elevated hover-subtle border border-sub font-semibold text-primary">
+                    <span>Next: Schedule &amp; Upload</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
               </div>
 
-              <!-- Clear Primary Actions -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button id="btn-gen-packages" type="button" onclick="generateAllPackages()" class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-ai text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
-                  <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-                  <span>Create Title, Thumbnail &amp; SEO</span>
-                </button>
-                <button id="btn-upload-yt" type="button" onclick="uploadAllToYouTube()" class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-yt text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
-                  <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
-                  <span>Upload &amp; Schedule on YouTube</span>
-                </button>
-              </div>
-
-              <!-- Secondary Helper Row (Clear Purpose — No Confusion!) -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sub text-[11px]">
-                <button type="button" onclick="applyBestYouTubeSlots(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-indigo-600 dark:text-indigo-300 hover:border-indigo-400/60 transition">
-                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i><span>Auto-Pick Best YT Times (IST)</span>
-                </button>
-                <button type="button" onclick="approveAllToQueue()" title="Save these videos as drafts in your Dashboard without uploading to YouTube yet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-sec hover:text-primary transition">
-                  <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span>Save as Drafts (Upload Later)</span>
-                </button>
+              <!-- SECTION 3 PANEL: Best-Time Analysis, Schedule & Upload -->
+              <div id="bulk-panel-3" class="hidden space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button id="btn-upload-yt" type="button" onclick="uploadAllToYouTube()" class="min-h-[46px] px-4 py-2.5 rounded-2xl cp-btn-yt text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-2">
+                    <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
+                    <span>Upload &amp; Schedule on YouTube</span>
+                  </button>
+                  <button type="button" onclick="applyBestYouTubeSlots(false)" class="min-h-[46px] px-4 py-2.5 rounded-2xl card-elevated hover-subtle border border-sub text-xs font-semibold text-indigo-600 dark:text-indigo-300 flex items-center justify-center gap-1.5">
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                    <span>Auto-Pick Best YT Times (IST)</span>
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                  <span class="text-mut">Auto-analyzes your YouTube channel views to schedule every video at its best IST slot.</span>
+                  <button type="button" onclick="approveAllToQueue()" title="Save these videos as drafts in your Dashboard without uploading to YouTube yet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg card-elevated hover-subtle border border-sub font-medium text-sec hover:text-primary transition">
+                    <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span>Save as Drafts (Upload Later)</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -2541,9 +2573,11 @@
       sb.classList.remove('hidden');sb.textContent=total;
 
       const aiCount=state.stagedClips.filter(x=>x.aiReady).length;
+      const thumbCount=state.stagedClips.filter(x=>Boolean(x.thumbPreviewUrl||x.thumbFile)).length;
       const upCount=state.stagedClips.filter(x=>x.uploadStatus==='UPLOADED').length;
       const countEl=document.getElementById('batch-count-pill');if(countEl)countEl.textContent=total;
       const aiEl=document.getElementById('batch-ai-pill');if(aiEl)aiEl.textContent=aiCount;
+      const thEl=document.getElementById('batch-thumb-pill');if(thEl)thEl.textContent=thumbCount;
       const upEl=document.getElementById('batch-up-pill');if(upEl)upEl.textContent=upCount;
 
       const hl=document.getElementById('batch-headline');
@@ -2553,20 +2587,37 @@
         if(hl)hl.textContent=`All ${total} video${total>1?'s':''} uploaded & scheduled!`;
         if(sub)sub.textContent='Your YouTube pipeline is live. View scheduled times in your Creator Dashboard.';
         if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+      } else if(state.bulkStep===2){
+        if(hl)hl.textContent=`Step 2: Add or generate thumbnails`;
+        if(sub)sub.textContent='Choose AI thumbnails (uses quota), Free Studio CTR thumbnails (₹0 quota), or upload your own.';
+        if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-violet-500 animate-pulse shrink-0';
+      } else if(state.bulkStep===3){
+        if(hl)hl.textContent=`Step 3: Schedule & Upload to YouTube`;
+        if(sub)sub.textContent='Auto-picks the best IST time slot from your channel analytics before uploading.';
+        if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0';
       } else if(aiCount===total){
-        if(hl)hl.textContent=`Your ${total} video${total>1?'s are':' is'} ready to upload!`;
-        if(sub)sub.textContent='Pick your favorite title on each card, check the generated CTR thumbnail, and tap Upload & Schedule.';
+        if(hl)hl.textContent=`Titles, Descriptions & Tags ready!`;
+        if(sub)sub.textContent='Pick your favorite title on each card, then tap "Next: Thumbnails" to continue.';
         if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
       } else {
-        if(hl)hl.textContent=`Your ${total} video${total>1?'s are':' is'} staged`;
-        if(sub)sub.textContent='Tap "Create Title, Thumbnail & SEO" to auto-generate 5 clickable titles, CTR thumbnails & tags.';
+        if(hl)hl.textContent=`Step 1: Your ${total} video${total>1?'s are':' is'} staged`;
+        if(sub)sub.textContent='Generate Titles, Descriptions & Tags first — saves Gemini quota by keeping Thumbnails optional.';
         if(dot)dot.className='w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse shrink-0';
       }
 
-      const s2=document.getElementById('step-chip-2');
-      if(s2)s2.className=aiCount>0?'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-indigo-500/12 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300':'flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec';
-      const s3=document.getElementById('step-chip-3');
-      if(s3)s3.className=upCount>0?'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400':'flex items-center gap-1.5 px-2.5 py-2 rounded-xl card-elevated border border-sub text-sec';
+      const curStep=state.bulkStep||1;
+      [1,2,3].forEach(n=>{
+        const p=document.getElementById(`bulk-panel-${n}`);
+        if(p)p.classList.toggle('hidden',n!==curStep);
+        const ch=document.getElementById(`step-chip-${n}`);
+        if(ch){
+          ch.className=n===curStep
+            ?'flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left bg-indigo-500/15 border-indigo-500/50 text-indigo-700 dark:text-indigo-200 shadow-sm'
+            :(n===1&&aiCount===total)||(n===2&&thumbCount===total)||(n===3&&upCount===total)
+            ?'flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+            :'flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl border transition text-left card-elevated border-sub text-sec hover:border-indigo-400/40';
+        }
+      });
 
       l.innerHTML=state.stagedClips.map((c,i)=>{
         const thumb=c.thumbPreviewUrl||c.previewUrl;
@@ -2675,6 +2726,49 @@
       }).join('');
       if(window.lucide?.createIcons)lucide.createIcons();
       scheduleSaveStagedClips();
+    }
+
+    function setBulkStep(step){
+      state.bulkStep = [1,2,3].includes(step) ? step : 1;
+      renderPackager();
+    }
+
+    async function generateAllStudioThumbs(){
+      let count=0;
+      for(const c of state.stagedClips){
+        if(c.thumbSource==='CUSTOM')continue;
+        await renderHighCtrThumbnail(c,c.thumbnailTheme||'crimson');
+        c.thumbSource='STUDIO_CTR';
+        c.thumbNote='';
+        count++;
+      }
+      renderPackager();
+      showToast(`Created ${count} Free Studio CTR thumbnail(s) — ₹0 Gemini quota used!`,'success');
+    }
+
+    async function generateAllAiThumbnails(){
+      if(!state.stagedClips.length)return;
+      if(!state.apiKey){showToast('Add your Gemini API key in Settings first!','warn');navigate('vault');return;}
+      const btn=document.getElementById('btn-gen-ai-thumbs');
+      if(btn){btn.disabled=true;btn.innerHTML='<span class="animate-spin inline-block">↻</span><span>Generating AI Thumbnails...</span>';}
+      let ok=0,fb=0;
+      for(let i=0;i<state.stagedClips.length;i++){
+        const c=state.stagedClips[i];
+        if(c.thumbSource==='CUSTOM')continue;
+        c.thumbBusy=true;renderPackager();
+        const res=await generateGeminiAiThumbnail(c,state.apiKey);
+        if(res.ok){ok++;}
+        else{
+          await renderHighCtrThumbnail(c,c.thumbnailTheme||'crimson');
+          c.thumbSource='STUDIO_CTR';
+          c.thumbNote='AI quota hit — created Free Studio CTR thumb instead.';
+          fb++;
+        }
+        c.thumbBusy=false;renderPackager();
+        if(i<state.stagedClips.length-1)await new Promise(r=>setTimeout(r,1500));
+      }
+      if(btn){btn.disabled=false;btn.innerHTML='<i data-lucide="image-plus" class="w-4 h-4 shrink-0"></i><span>Generate AI Thumbnails (Uses Quota)</span>';if(window.lucide?.createIcons)lucide.createIcons();}
+      showToast(`AI thumbnails: ${ok} generated${fb?`, ${fb} switched to Free Studio CTR`:''}!`,fb?'warn':'success');
     }
 
     // Real Full Video + Audio Analysis via Official Gemini Files API (zero extra servers!)
@@ -2806,16 +2900,7 @@
           c.thumbnailBadge=String(parsed.thumbnailBadge||'MUST WATCH').trim().slice(0,18);
           c.thumbnailTheme=THUMB_THEMES[parsed.thumbnailTheme]?parsed.thumbnailTheme:'crimson';
           c.thumbnailPrompt=String(parsed.thumbnailPrompt||'').trim().slice(0,700);
-          if(c.thumbSource!=='CUSTOM'){
-            c.thumbBusy=true;c.packagingStatus='Generating custom AI thumbnail...';renderPackager();
-            const imgRes=await generateGeminiAiThumbnail(c,state.apiKey);
-            if(!imgRes.ok){
-              await renderHighCtrThumbnail(c,c.thumbnailTheme);
-              c.thumbSource='STUDIO_CTR';
-              c.thumbNote='Gemini image quota unavailable — Studio CTR thumb created.';
-            }
-            c.thumbBusy=false;
-          }
+          // Step 1 saves Gemini quota: do NOT burn image-generation quota here! Thumbnails are generated/uploaded in Step 2.
           c.aiReady=true;
           okCount++;
         }catch(err){
@@ -2827,8 +2912,8 @@
         }
         if(idx<total-1)await new Promise(r=>setTimeout(r,1200));
       }
-      state.isPackaging=false;btn.disabled=false;btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Create Title, Thumbnail &amp; SEO</span>';if(window.lucide?.createIcons)lucide.createIcons();
-      showToast(`Created titles, thumbnails & SEO for ${okCount}/${total} video(s)${failCount?` (${failCount} failed)`:''}!`,failCount?'warn':'success');
+      state.isPackaging=false;btn.disabled=false;btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Create Titles, Description &amp; Tags</span>';if(window.lucide?.createIcons)lucide.createIcons();
+      showToast(`Step 1 done for ${okCount}/${total} video(s)! Now pick titles & open Step 2 for thumbnails.`,failCount?'warn':'success');
     }
 
     // Real YouTube Best-Time-to-Post Analyzer (IST, UTC+5:30)
